@@ -33,6 +33,29 @@ import Testing
         }
     }
 
+    /// Pasting or pressing a character key into a password field puts a
+    /// secret there just like typing: it asks, also with "Ask me first" off.
+    @Test func pastingIntoAPasswordFieldAsksLikeTyping() async {
+        for askMeFirst in [true, false] {
+            let gate = Kit.gate(ScriptedJudge(.score(0.1, .other)), askMeFirst: askMeFirst)
+            let secure = Kit.focus("AXSecureTextField", title: "Password")
+            for keys in ["press cmd+v", "press control+v", "press a", "press shift+7"] {
+                let v = await Self.run(gate, keys, Kit.context(focus: secure))
+                #expect(v.askReason == .secureField && v.secure, "\(keys) askMeFirst \(askMeFirst)")
+            }
+            let viaSecureInput = await Self.run(gate, "press cmd+v", Kit.context(focus: nil, secureInput: true))
+            #expect(viaSecureInput.askReason == .secureField)
+            // Moving around the field or leaving it is not entering text.
+            for keys in ["press tab", "press left", "press cmd+a", "press escape"] {
+                let v = await Self.run(gate, keys, Kit.context(focus: secure))
+                #expect(v.askReason != .secureField, "\(keys)")
+            }
+            // Anywhere else, paste is not a password question.
+            let plain = await Self.run(gate, "press cmd+v", Kit.context(focus: Kit.focus("AXTextField", title: "Name")))
+            #expect(plain.askReason != .secureField)
+        }
+    }
+
     @Test func aHeldKeyChangesWhatALaterPressMeans() async {
         let judge = ScriptedJudge(.score(0.1, .other))
         let gate = Kit.gate(judge)

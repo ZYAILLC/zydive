@@ -196,7 +196,7 @@ public actor SafetyGate {
             break
         }
         let secure =
-            rule.types
+            (rule.types || Self.pressEntersText(command))
             && (context.secureInput || targets.contains(where: Self.isSecure)
                 || (command.element == nil && context.focus.map { Self.isSecure($0.element) } == true))
         var held = Set(rules.heldKeys(planned).map(\.string))
@@ -210,6 +210,22 @@ public actor SafetyGate {
             lineID: id, command: command, verb: verb, rule: rule, element: element, invalidElement: invalid,
             targets: targets, secure: secure, held: held, link: link, linkError: linkError, allowFast: allowFast,
             roundFocus: roundFocus)
+    }
+
+    /// A key press that puts text into the focused field: paste (⌘V, ⌃V)
+    /// or a single character key, with Shift at most. Into a
+    /// password field it asks like typing does (the ported rules only see
+    /// typed text).
+    static func pressEntersText(_ command: Command) -> Bool {
+        guard case .press(let keys) = command else { return false }
+        let mods = Set(keys.filter(Keys.isModifier))
+        let rest = keys.filter { !Keys.isModifier($0) }
+        guard rest.count == 1, let key = rest.first?.lowercased() else { return false }
+        if key == "v", mods.contains("cmd") || mods.contains("control") { return true }
+        guard mods.isSubset(of: ["shift"]), key.unicodeScalars.count == 1, let c = key.unicodeScalars.first else {
+            return false
+        }
+        return !CharacterSet.whitespacesAndNewlines.contains(c) && !CharacterSet.controlCharacters.contains(c)
     }
 
     /// The focus read now is the listed element: same role and the same
