@@ -25,22 +25,27 @@ import Testing
         return AppCatalog(apps: apps)
     }()
 
+    /// CPU time of the calling thread. The other suites run in parallel, so wall
+    /// time would also count the moments this thread waits for a core; CPU time
+    /// counts only the matching work itself.
+    static func cpuNanos() -> UInt64 { clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
+
     @Test func matchingIsFarUnderTheBudget() {
         let context = InstantContext(
             lastScroll: LastScroll(at: 0, dx: 0, dy: 360), now: 1, app: InstantApp(name: "Safari"),
             resolver: Self.bigCatalog)
         // Warm up: patterns compile on first use. That cost is measured too.
-        let first = DispatchTime.now().uptimeNanoseconds
+        let first = Self.cpuNanos()
         for p in Self.phrases { _ = Instant.match(p, context: context) }
-        let warmup = Double(DispatchTime.now().uptimeNanoseconds - first) / 1e6
+        let warmup = Double(Self.cpuNanos() - first) / 1e6
 
         var samples: [Double] = []
         for _ in 0..<20 {
             for p in Self.phrases {
-                let t0 = DispatchTime.now().uptimeNanoseconds
+                let t0 = Self.cpuNanos()
                 let intent = Instant.match(p, context: context)
                 if let intent { _ = try? Instant.plan(intent, width: 1280, height: 800, pointer: (10, 10)) }
-                samples.append(Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6)
+                samples.append(Double(Self.cpuNanos() - t0) / 1e6)
             }
         }
         samples.sort()
@@ -49,7 +54,7 @@ import Testing
         let worst = samples.last!
         print(
             String(
-                format: "instant match+plan: median %.3f ms, p99 %.3f ms, max %.3f ms over %d calls; first pass over %d phrases %.1f ms",
+                format: "instant match+plan (thread CPU time): median %.3f ms, p99 %.3f ms, max %.3f ms over %d calls; first pass over %d phrases %.1f ms",
                 median, p99, worst, samples.count, Self.phrases.count, warmup))
         #expect(median < 2, "median \(median) ms")
         #expect(worst < 30, "max \(worst) ms")
