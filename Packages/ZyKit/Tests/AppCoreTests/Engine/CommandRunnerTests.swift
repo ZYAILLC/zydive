@@ -197,6 +197,22 @@ import Testing
         #expect(gone.result.code == .notFound)
         #expect(k.input.calls.isEmpty)
     }
+
+    /// A reader that can only tell "no longer the listed element" (no new
+    /// place to compare) still stops the action, after an allowed confirmation too.
+    @Test func anElementReportedChangedIsStaleEvenAfterTheUserAllowed() async {
+        let k = Kit()
+        let ok = el(1, "AXButton", title: "Delete", dialog: "Delete 12 files?", layer: .sheet)
+        let table = ElementTable(id: "t1", frameSeq: 1, items: [1: ok], truncated: false)
+        k.probe.set { $0.rereads[1] = .changed("frame changed") }
+        let report = await k.runner.run(k.line("press #1", table: table), context: k.context(table: table))
+        #expect(k.users.confirms.count == 1)
+        #expect(report.answer == .allow)
+        #expect(report.result.code == .staleTarget)
+        #expect(report.result.detail?.contains("frame changed") == true)
+        #expect(!report.sent)
+        #expect(k.input.calls.isEmpty)
+    }
 }
 
 @Suite struct FrameStoreTests {

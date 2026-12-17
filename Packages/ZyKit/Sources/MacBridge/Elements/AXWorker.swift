@@ -200,6 +200,16 @@ public actor AXWorker: ElementReading {
         return .same(entry)
     }
 
+    /// Which of `numbers` in table `table` sit inside a web page, as the
+    /// walk saw them. Numbers the table does not (or no longer) know are left out.
+    public func webArea(table: String, numbers: [Int]) -> [Int: Bool] {
+        var out: [Int: Bool] = [:]
+        for n in numbers {
+            if let entry = maker.entry(table: table, n: n) { out[n] = entry.ref.traits.inWebArea }
+        }
+        return out
+    }
+
     /// Forget every table (the task ended or the target changed).
     public func reset() { maker.reset() }
 

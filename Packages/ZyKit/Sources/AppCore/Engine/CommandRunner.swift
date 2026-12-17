@@ -220,6 +220,8 @@ public actor CommandRunner {
                 return .failure(.notFound, detail: "element #\(ref.number) is gone")
             case .found(let now) where Self.changed(listed, now):
                 return .failure(.staleTarget, detail: "element #\(ref.number) changed since it was listed")
+            case .changed(let why):
+                return .failure(.staleTarget, detail: "element #\(ref.number) changed since it was listed (\(why))")
             default:
                 break
             }

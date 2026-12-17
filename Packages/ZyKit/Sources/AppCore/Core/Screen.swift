@@ -32,6 +32,9 @@ public struct Frame: Sendable {
     /// Region that changed since the previous frame; nil when unknown.
     public let changed: PixelRect?
     public let windowCount: Int?
+    /// The app the task acts on: the app in front when the whole screen is
+    /// shared, the shared app when one app is shared (even while another
+    /// app is in front).
     public let frontApp: AppRef?
 
     public init(

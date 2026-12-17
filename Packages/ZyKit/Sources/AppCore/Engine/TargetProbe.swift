@@ -9,6 +9,11 @@ public enum ElementRecheck: Sendable {
     case gone
     /// The element as it is now, in the table's pixel space.
     case found(UIElementInfo)
+    /// Still there, but no longer what the table listed (it moved, was
+    /// renamed, or another element took its place); the reason is for logs
+    /// and the model. Used when the reader cannot give the element's new
+    /// place in the table's pixel space.
+    case changed(String)
 }
 
 /// Live facts about the target app that the runner reads just before a line

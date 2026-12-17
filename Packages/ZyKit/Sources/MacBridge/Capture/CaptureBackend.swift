@@ -1,4 +1,5 @@
 import AppCore
+import AppKit
 import CoreGraphics
 import Foundation
 import LegacyCapture
@@ -143,8 +144,11 @@ public final class LiveCaptureBackend: CaptureBackend {
         options.app = request.app
         let system = self.system
         let masker = self.masker
+        let shared = request.app
+        let sharedName = shared.flatMap { NSRunningApplication(processIdentifier: $0.pid)?.localizedName }
         let c = ScreenCapturer(options: options, clock: clock) { f in
-            sink.frame(Self.image(f, frontApp: system.frontApp()))
+            let app = Self.reportedApp(shared: shared, front: system.frontApp()) { _ in sharedName }
+            sink.frame(Self.image(f, frontApp: app))
         }
         c.processAlive = { system.isAlive($0) }
         c.secureFields = { scope in
@@ -185,6 +189,16 @@ public final class LiveCaptureBackend: CaptureBackend {
 
     public func setFrameRate(_ fps: Double) {
         capturer.withLock { $0 }?.setFrameRate(fps)
+    }
+
+    /// The app a frame names as `frontApp`, which the task loop takes as the
+    /// app to act on. Sharing one app: always that app, whatever the user
+    /// has in front, so the user's own app in front never becomes the
+    /// target. Whole screen: the app in front.
+    static func reportedApp(shared: TargetProcess?, front: AppRef?, name: (pid_t) -> String?) -> AppRef? {
+        guard let shared else { return front }
+        if let front, front.pid == shared.pid { return front }
+        return AppRef(name: name(shared.pid) ?? "", bundleID: shared.bundleID, pid: shared.pid)
     }
 
     static func image(_ f: CapturedFrame, frontApp: AppRef?) -> CapturedImage {
