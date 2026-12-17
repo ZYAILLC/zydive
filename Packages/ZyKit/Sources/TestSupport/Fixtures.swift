@@ -34,3 +34,30 @@ public enum Fixtures {
 public func printSkipped(_ test: String, reason: String) {
     print("SKIPPED \(test): \(reason)")
 }
+
+/// Tests that open windows, post real mouse or keyboard events, or capture
+/// the screen get in the way of whoever is using the Mac, so they run only
+/// when `ZY_LIVE_TESTS=1` is set on purpose (for example
+/// `ZY_LIVE_TESTS=1 scripts/e2e.sh`). Having the permissions is not enough.
+public enum LiveTests {
+    public static let switchName = "ZY_LIVE_TESTS"
+
+    /// Whether live tests were asked for in this test process.
+    public static var allowed: Bool {
+        ProcessInfo.processInfo.environment[switchName] == "1"
+    }
+
+    /// The reason a live test is skipped, or nil when live tests may run.
+    public static var offReason: String? {
+        allowed ? nil : "live tests are off (set \(switchName)=1 to run tests that open windows, post input or capture the screen)"
+    }
+
+    /// True when live tests may run; otherwise prints a SKIPPED line for `test`.
+    public static func ready(_ test: String) -> Bool {
+        if let reason = offReason {
+            printSkipped(test, reason: reason)
+            return false
+        }
+        return true
+    }
+}

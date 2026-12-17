@@ -1,9 +1,13 @@
 #!/bin/sh
 # Integration tests against the real FixtureApp.
 #
-#   scripts/e2e.sh                 build FixtureApp (Debug) and run every
-#                                  end-to-end suite
-#   scripts/e2e.sh --filter NAME   only the suites or tests matching NAME
+#   ZY_LIVE_TESTS=1 scripts/e2e.sh                build FixtureApp (Debug) and
+#                                                 run every end-to-end suite
+#   ZY_LIVE_TESTS=1 scripts/e2e.sh --filter NAME  only the suites or tests
+#                                                 matching NAME
+#
+# Without ZY_LIVE_TESTS=1 every live test is reported as SKIPPED: they put
+# windows on screen, so they run only when the person at the Mac asks for it.
 #
 # The tests start their own FixtureApp processes, drive them through
 # accessibility and check the app's action log. They read and drive only

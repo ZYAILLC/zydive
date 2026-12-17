@@ -35,6 +35,7 @@ public final class FixtureAppSession: @unchecked Sendable {
     /// reach the screen without activating it, which a short probe launch
     /// checks (they do not while the display sleeps, for example).
     public static let unavailableReason: String? = {
+        if let off = LiveTests.offReason { return off }
         guard let app = appURL else { return "ZY_FIXTURE_APP is not set (run scripts/e2e.sh)" }
         guard FileManager.default.isExecutableFile(atPath: executable(in: app).path) else {
             return "no FixtureApp at \(app.path)"

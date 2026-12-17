@@ -28,6 +28,7 @@ enum FixtureCapture {
     }()
 
     static func ready(_ test: String, needsApp: Bool = true) -> Bool {
+        guard LiveTests.ready(test) else { return false }
         if !CGPreflightScreenCaptureAccess() {
             printSkipped(test, reason: "no Screen Recording permission")
             return false
