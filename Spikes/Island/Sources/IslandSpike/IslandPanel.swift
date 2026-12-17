@@ -64,7 +64,8 @@ final class IslandController: NSObject {
     private var autoConfirm: Timer?
     private var tickCount = 0
     private var previousApp: NSRunningApplication?
-    private var observers: [NSObjectProtocol] = []
+    /// Block-based observers with the center each was added to, so `stop()` can remove them.
+    private var observers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
 
     init(copy: Copy, reduceMotion: Bool?, sharingNone: Bool) {
         let s = Self.pickScreen(keeping: nil)
@@ -92,21 +93,23 @@ final class IslandController: NSObject {
         panel.orderFrontRegardless()
         OwnWindows.set(panel.windowNumber, ignoresMouseEvents: panel.ignoresMouseEvents)
         OwnWindows.setExcluded([UInt32(panel.windowNumber)])
-        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { _ in MainActor.assumeIsolated { [weak self] in self?.tick() } }
+        timer?.invalidate()
+        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
         RunLoop.main.add(t, forMode: .common)
         timer = t
 
+        removeObservers()
         let nc = NotificationCenter.default
-        observers.append(nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { [weak self] in self?.place("screen-parameters") }
-        })
+        observers.append((nc, nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.place("screen-parameters") }
+        }))
         let ws = NSWorkspace.shared.notificationCenter
-        observers.append(ws.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { [weak self] in self?.place("active-space") }
-        })
-        observers.append(ws.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { [weak self] in self?.updateReduceMotion() }
-        })
+        observers.append((ws, ws.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.place("active-space") }
+        }))
+        observers.append((ws, ws.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateReduceMotion() }
+        }))
         // Distributed notifications are suspended while an app is inactive,
         // and this app is never active, so ask for immediate delivery.
         DistributedNotificationCenter.default().addObserver(self, selector: #selector(onCommand(_:)), name: Self.commandName,
@@ -114,10 +117,30 @@ final class IslandController: NSObject {
         Log.line("started", dump())
     }
 
+    /// Undoes `start()` and `startCycle(every:)`: invalidates every timer,
+    /// removes every observer and hides the panel. Safe to call more than once.
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+        cycleTimer?.invalidate()
+        cycleTimer = nil
+        autoConfirm?.invalidate()
+        autoConfirm = nil
+        removeObservers()
+        DistributedNotificationCenter.default().removeObserver(self, name: Self.commandName, object: nil)
+        panel.orderOut(nil)
+        Log.line("stopped", ["pid": Int(getpid())])
+    }
+
+    private func removeObservers() {
+        for o in observers { o.center.removeObserver(o.token) }
+        observers.removeAll()
+    }
+
     /// Cycle idle → listening → acting → confirm every `interval` seconds.
     func startCycle(every interval: TimeInterval) {
         cycleTimer?.invalidate()
-        let t = Timer(timeInterval: interval, repeats: true) { _ in MainActor.assumeIsolated { [weak self] in self?.next() } }
+        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.next() } }
         RunLoop.main.add(t, forMode: .common)
         cycleTimer = t
     }
@@ -194,8 +217,8 @@ final class IslandController: NSObject {
         model.stateStart = Date()
         if s == .acting && source == "island" {
             // As in the design: the demo task reaches the confirm step on its own.
-            let t = Timer(timeInterval: 2.4, repeats: false) { _ in
-                MainActor.assumeIsolated { [weak self] in self?.go(.confirm, source: "auto") }
+            let t = Timer(timeInterval: 2.4, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated { self?.go(.confirm, source: "auto") }
             }
             RunLoop.main.add(t, forMode: .common)
             autoConfirm = t
@@ -283,7 +306,9 @@ final class IslandController: NSObject {
         case "marker-on": model.marker = true
         case "marker-off": model.marker = false
         case "dump": Log.line("dump", dump())
-        case "quit": NSApp.terminate(nil)
+        case "quit":
+            stop()
+            NSApp.terminate(nil)
         default:
             if let s = IslandState(rawValue: cmd) { go(s, source: "command") } else { Log.line("unknown-command", ["command": cmd]) }
         }

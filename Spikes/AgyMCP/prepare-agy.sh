@@ -1,5 +1,5 @@
 #!/bin/bash
-# Creates the isolated agy workspace for one S2 spike run.
+# Creates the isolated agy workspace for one agy MCP spike run.
 #
 #   <base>/agy-workspace/.agents/mcp_config.json   server "zydive-<random>", ZYDIVE_TOKEN = Keychain reference
 #   <base>/agy-workspace/.agents/agents/zydive.md  custom agent, excludeDefaultComponents: true
@@ -13,6 +13,8 @@
 #   AGY_AGENT_VARIANT   strict (default) | named-tools | defaults
 #   AGY_TRUST_VIA_SETTINGS=1  also put the workspace in a session-only trustedWorkspaces
 #   MCP_SPIKE_BIN       server binary (default: .build/release/mcp-spike, built if missing)
+#   ZYDIVE_SPIKE_KEYCHAIN_SUFFIX  Keychain service suffix (tests use a per-run value);
+#                       passed on to the server through mcp_config.json
 #   ZYDIVE_LANG=zh-Hans Chinese messages
 # Last stdout line: RUN_DIR=<path>
 set -euo pipefail
@@ -65,6 +67,9 @@ mcp = {"mcpServers": {name: {
     "tools": {"zydive_look": {"eager": True}, "zydive_click": {"eager": True}},
     "timeoutSeconds": 60,
 }}}
+# The server must look the token up under the same Keychain service it was created in.
+if os.environ.get("ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"):
+    mcp["mcpServers"][name]["env"]["ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"] = os.environ["ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"]
 path = os.path.join(ws, ".agents", "mcp_config.json")
 with open(path, "w") as f:
     json.dump(mcp, f, indent=2)

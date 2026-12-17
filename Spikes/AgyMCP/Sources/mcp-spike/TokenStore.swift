@@ -9,7 +9,17 @@ import Security
 /// prompt, while other processes would trigger a user prompt. The reference is
 /// deleted when the run ends, which makes it one-time.
 enum TokenStore {
-    static let service = "ai.zydive.spike.agy-session"
+    static let baseService = "ai.zydive.spike.agy-session"
+    /// `baseService`, or `baseService.<suffix>` when `ZYDIVE_SPIKE_KEYCHAIN_SUFFIX`
+    /// is set. Tests set a per-run suffix so concurrent runs never see each
+    /// other's tokens; the suffix can only narrow the name, never leave the
+    /// spike's own namespace.
+    static let service: String = {
+        let suffix = ProcessInfo.processInfo.environment["ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"] ?? ""
+        let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
+        guard !suffix.isEmpty, suffix.count <= 64, suffix.allSatisfy(allowed.contains) else { return baseService }
+        return baseService + "." + suffix
+    }()
     static let prefix = "kc:"
 
     enum Status: String { case ok, missing, invalid, expired, keychainError = "keychain_error" }

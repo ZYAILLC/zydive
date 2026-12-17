@@ -379,6 +379,9 @@ def auth(binary, base):
         subprocess.run([binary, "token-delete", token_ref], capture_output=True)
         after = subprocess.run([binary, "token-check", token_ref], capture_output=True, text=True)
         check("keychain: token deleted after use (one-time)", after.returncode != 0, after.stdout)
+        service = KC_BASE_SERVICE + "." + os.environ["ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"]
+        left = subprocess.run(["/usr/bin/security", "find-generic-password", "-s", service], capture_output=True)
+        check("keychain: no tokens left under this run's service", left.returncode != 0)
 
 
 def latency(binary, base, iterations):
@@ -417,7 +420,14 @@ def latency(binary, base, iterations):
     }
 
 
+KC_BASE_SERVICE = "ai.zydive.spike.agy-session"
+
+
 def main():
+    # Per-run Keychain service (inherited by every server and token command this
+    # script starts), so concurrent test runs never share or delete each other's tokens.
+    suffix = f"test-client-{os.getpid()}-{os.urandom(4).hex()}"
+    os.environ["ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"] = suffix
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default=os.path.join(HERE, ".build", "release", "mcp-spike"))
     ap.add_argument("--out", default=None, help="directory for run logs (default: new temp dir)")

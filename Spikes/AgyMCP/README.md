@@ -1,4 +1,6 @@
-# Spike S2: agy + ZyDive MCP tools
+English | [简体中文](README-zh.md)
+
+# agy MCP spike: agy + ZyDive MCP tools
 
 Checks three things about running ZyDive tasks through the Google Antigravity CLI (`agy`):
 
@@ -47,6 +49,8 @@ Logs go to `$ZYDIVE_SPIKE_RUN_DIR` (default `~/Library/Application Support/zydiv
 created and read only by `mcp-spike` (`token-create`, `token-check`, `token-delete`). `run-agy.sh`
 deletes it when the run ends. Without a valid token, `tools/call` returns a tool error.
 `ZYDIVE_SPIKE_ALLOW_NO_TOKEN=1` turns the check off, but only when `ZYDIVE_TOKEN` is unset. The tests use it.
+Tokens use the Keychain service `ai.zydive.spike.agy-session`. `ZYDIVE_SPIKE_KEYCHAIN_SUFFIX` appends a
+suffix to it; the tests set a per-run suffix so concurrent runs never see each other's tokens.
 
 ## Run
 

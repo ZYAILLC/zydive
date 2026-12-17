@@ -12,6 +12,9 @@ public struct SSEEvent: Sendable, Equatable {
 /// `\n`, `\r\n` or `\r` (also when `\r` and `\n` arrive in different chunks),
 /// bytes are buffered so a UTF-8 character split across chunks is decoded only
 /// once complete, and several `data:` lines of one event are joined with `\n`.
+/// An event is dispatched only at its terminating blank line; per the SSE
+/// specification a trailing event cut off by the end of the stream is dropped,
+/// so there is nothing to flush when the stream ends.
 public struct SSEParser: Sendable {
     private var line: [UInt8] = []
     private var lastWasCR = false
@@ -40,20 +43,10 @@ public struct SSEParser: Sendable {
         return out
     }
 
-    /// Call when the stream ends. A trailing event without a blank line is
-    /// discarded, as the SSE specification requires.
-    public mutating func finish() -> [SSEEvent] {
-        line.removeAll()
-        dataLines.removeAll()
-        hasData = false
-        eventName = nil
-        return []
-    }
-
     private mutating func endLine() -> SSEEvent? {
         defer { line.removeAll(keepingCapacity: true) }
         if line.isEmpty {
-            // Per the SSE spec an event without any data line is not dispatched.
+            // Per the SSE specification an event without any data line is not dispatched.
             defer {
                 eventName = nil
                 dataLines.removeAll()

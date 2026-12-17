@@ -1,5 +1,5 @@
 #!/bin/bash
-# S2 spike: runs agy headless against the ZyDive MCP spike server and records
+# agy MCP spike: runs agy headless against the ZyDive MCP spike server and records
 #   - whether agy's answer contains the random code drawn only in the image,
 #   - per-step timing from the stream-json events and the server's own logs,
 #   - which non-zydive tools were exposed / attempted / executed,

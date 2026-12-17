@@ -20,7 +20,8 @@ public struct Endpoints: Sendable {
     }
 }
 
-/// Unified error, roughly the `ProviderError` of the models spec.
+/// Unified error for every provider call: a stable code, a readable message,
+/// and the HTTP status, parameter and request id when the server sent them.
 public struct SpikeError: Error, CustomStringConvertible, Sendable {
     public var code: String
     public var message: String

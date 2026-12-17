@@ -1,3 +1,5 @@
+English | [简体中文](README-zh.md)
+
 # ChatGPT plan spike (`chatgpt-spike`)
 
 A small command-line tool that checks whether ZyDive can use a ChatGPT plan

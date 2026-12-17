@@ -25,7 +25,6 @@ final class MCPServer: @unchecked Sendable {
     private let outLock = NSLock()
     private let stateLock = NSLock()
     private var legacyVersion: String?
-    private var initializedNotified = false
     /// In-flight tools/call requests: id key -> cancelled flag.
     private var inflight: [String: Bool] = [:]
     private let group = DispatchGroup()
@@ -111,7 +110,8 @@ final class MCPServer: @unchecked Sendable {
     private func handleNotification(method: String, params: [String: JSONValue]) {
         switch method {
         case "notifications/initialized":
-            stateLock.withLock { initializedNotified = true }
+            // Nothing to record: this server already answers legacy requests
+            // once `initialize` succeeded, so the notification is only logged.
             log.call(["dir": "in", "kind": "notification", "method": .string(method)])
         case "notifications/cancelled":
             let target = params["requestId"]

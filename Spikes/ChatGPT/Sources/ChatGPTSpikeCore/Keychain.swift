@@ -46,7 +46,10 @@ public enum KeychainError: Error, CustomStringConvertible {
 }
 
 /// Generic-password items in the login keychain, never synchronizable.
-/// `kSecAttrAccessible` is deliberately not set (see the models spec).
+/// `kSecAttrAccessible` is deliberately not set: these items live in the
+/// file-based login keychain (no `kSecUseDataProtectionKeychain`), where that
+/// attribute has no effect; access follows the keychain's lock state and the
+/// item's ACL instead.
 public struct Keychain: Sendable {
     public let service: String
     public static let hostAccount = "ext_agent_host_id"

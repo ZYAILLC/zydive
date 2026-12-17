@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drives one headless agy run for the S2 spike and analyses it (stdlib only).
+"""Drives one headless agy run for the agy MCP spike and analyses it (stdlib only).
 
   python3 -I agy_driver.py run --agy PATH --workspace DIR --run-dir DIR --agent NAME
                                --settings JSON --task TEXT [--model M] [--timeout SEC]
@@ -144,7 +144,7 @@ def cmd_run(a):
             last = state["last_event_ms"] or 0
         if not idle_warned and now_ms(t0) - last > 60_000:
             idle_warned = True
-            log("no event for 60 s (spec: tell the user and offer Stop)")
+            log("no event for 60 s (the app would tell the user and offer Stop here)")
 
     timed_out = not state["result_seen"].is_set() and proc.poll() is None
     if state["result_seen"].is_set() and not interrupted["flag"]:
@@ -326,7 +326,7 @@ def cmd_summarize(a):
 
     v = summary["verdict"]
     yn = (lambda b: t("yes", "是") if b else t("NO", "否"))
-    print(t("== agy S2 result ==", "== agy S2 结果 =="))
+    print(t("== agy MCP spike result ==", "== agy MCP 小样结果 =="))
     print(t("agy status / exit:", "agy 状态 / 退出码："), status, run.get("exit_code"))
     print(t("generated code:", "生成的验证码："), generated, t(" | codes in answer:", " | 回答里的验证码："), candidates)
     print(t("image seen:", "看到了图片："), yn(v["image_seen"]))

@@ -16,6 +16,10 @@ jq_py() { /usr/bin/python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])
 
 export ZYDIVE_DEV_BASE="$TMP/Application Support/zydive-dev"  # space on purpose, like the real path
 export ZYDIVE_GEMINI_DIR="$TMP/gemini"
+# Per-run Keychain service, so a concurrent test_client.py or selftest run can
+# neither leave tokens that this run counts nor delete this run's tokens.
+export ZYDIVE_SPIKE_KEYCHAIN_SUFFIX="selftest-$$-$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
+KC_SERVICE="ai.zydive.spike.agy-session.$ZYDIVE_SPIKE_KEYCHAIN_SUFFIX"
 mkdir -p "$ZYDIVE_GEMINI_DIR/antigravity-cli" "$ZYDIVE_GEMINI_DIR/config"
 echo '{"fake": true}' > "$ZYDIVE_GEMINI_DIR/antigravity-cli/settings.json"
 echo '{"mcpServers": {}}' > "$ZYDIVE_GEMINI_DIR/config/mcp_config.json"
@@ -124,7 +128,7 @@ TAG="$(sed -n 's/^RUN_ID=//p' "$(latest_result)run.env")"
 sleep 1
 expect "orphan: leftover server was ended by the script" '! pgrep -f -- "--tag $TAG" >/dev/null'
 
-LEFT=0; security find-generic-password -s ai.zydive.spike.agy-session >/dev/null 2>&1 && LEFT=1
+LEFT=0; security find-generic-password -s "$KC_SERVICE" >/dev/null 2>&1 && LEFT=1
 expect "no spike tokens left in the Keychain" '[[ $LEFT -eq 0 ]]'
 
 echo

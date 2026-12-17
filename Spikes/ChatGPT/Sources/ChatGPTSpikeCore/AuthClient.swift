@@ -62,7 +62,7 @@ public actor AuthClient {
     public nonisolated let keychain: Keychain
     let lockFile: URL
     private var cachedDiscovery: Discovery?
-    private var inflight: Task<(CredentialRecord, RefreshOutcome), Error>?
+    private var inflight: InflightRefresh?
     public private(set) var refreshNetworkCalls = 0
 
     public init(endpoints: Endpoints, keychain: Keychain, lockFile: URL) {
@@ -208,18 +208,44 @@ public actor AuthClient {
             throw SpikeError("plan_usage_not_enabled", L10n.t("login.planDisabled"))
         }
         guard record.refresh_token != nil else { throw SpikeError("missing_refresh_token") }
-        try withRefreshLock { try keychain.saveRecord(record) }
+        // Same non-blocking acquire as refresh: never park the actor's thread in flock.
+        let fd = try await FileLock.acquire(lockFile)
+        defer { FileLock.release(fd) }
+        try keychain.saveRecord(record)
         return LoginResult(record: record, newRegistration: isNew)
     }
 
     // MARK: refresh (single-flight in process, file lock across processes)
 
+    private typealias RefreshTask = Task<(CredentialRecord, RefreshOutcome), Error>
+
+    private struct InflightRefresh {
+        var force: Bool
+        var ignoreEarliest: Bool
+        var task: RefreshTask
+    }
+
+    /// Callers with the same `force` / `ignoreEarliest` share one in-flight
+    /// refresh. A caller with different flags waits for the in-flight one to
+    /// finish and then runs its own, so its flags are never silently dropped
+    /// (a forced refresh still happens after a non-forced one returned
+    /// `notNeeded`).
     public func refresh(force: Bool, ignoreEarliest: Bool = false) async throws -> (CredentialRecord, RefreshOutcome) {
-        if let t = inflight { return try await t.value }
-        let t = Task { try await self.performRefresh(force: force, ignoreEarliest: ignoreEarliest) }
-        inflight = t
-        defer { inflight = nil }
+        while let cur = inflight {
+            if cur.force == force && cur.ignoreEarliest == ignoreEarliest { return try await cur.task.value }
+            _ = try? await cur.task.value
+            clearInflight(cur.task)
+            try Task.checkCancellation()
+        }
+        let t = RefreshTask { try await self.performRefresh(force: force, ignoreEarliest: ignoreEarliest) }
+        inflight = InflightRefresh(force: force, ignoreEarliest: ignoreEarliest, task: t)
+        defer { clearInflight(t) }
         return try await t.value
+    }
+
+    /// Clears the in-flight slot only if it still holds `task`, never a newer refresh.
+    private func clearInflight(_ task: RefreshTask) {
+        if inflight?.task == task { inflight = nil }
     }
 
     private func performRefresh(force: Bool, ignoreEarliest: Bool) async throws -> (CredentialRecord, RefreshOutcome) {
@@ -298,12 +324,6 @@ public actor AuthClient {
         try keychain.saveRecord(r)
         return confirmed
     }
-
-    private func withRefreshLock<T>(_ body: () throws -> T) throws -> T {
-        let fd = try FileLock.acquireBlocking(lockFile)
-        defer { FileLock.release(fd) }
-        return try body()
-    }
 }
 
 /// Advisory lock so two processes never refresh the same rotating token at once.
@@ -315,17 +335,24 @@ enum FileLock {
         return fd
     }
 
+    /// Polls a non-blocking `flock` so no thread is parked while another
+    /// process holds the lock. The descriptor is closed on every error,
+    /// including cancellation of the waiting task.
     static func acquire(_ url: URL) async throws -> Int32 {
         let fd = try open(url)
-        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
-            try await Task.sleep(for: .milliseconds(20))
+        do {
+            while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+                let err = errno
+                if err == EINTR { continue }
+                guard err == EWOULDBLOCK else {
+                    throw SpikeError("lock_failed", "flock \(url.path): \(String(cString: strerror(err)))")
+                }
+                try await Task.sleep(for: .milliseconds(20))
+            }
+        } catch {
+            close(fd)
+            throw error
         }
-        return fd
-    }
-
-    static func acquireBlocking(_ url: URL) throws -> Int32 {
-        let fd = try open(url)
-        flock(fd, LOCK_EX)
         return fd
     }
 
