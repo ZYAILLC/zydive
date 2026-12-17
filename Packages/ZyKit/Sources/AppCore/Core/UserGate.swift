@@ -1,24 +1,71 @@
 import Foundation
 
+/// Interface text by key: the UI looks `key` up in its string tables (English
+/// and Simplified Chinese) and fills in `args` in order. Keys and their
+/// placeholders are chosen by code; `args` carry trusted names only (an
+/// element's name as the system reports it, an app name, a web site's host).
+public struct LocalizedText: Hashable, Sendable {
+    public let key: String
+    public let args: [String]
+
+    public init(_ key: String, _ args: [String] = []) {
+        self.key = key
+        self.args = args
+    }
+}
+
 /// A confirmation shown in the island before a risky action.
 ///
-/// The title is chosen by the UI from `reason` only. `detail` is built by the
-/// safety policy from trusted data (element role, app name); for secure fields
-/// it never contains the text to be typed.
+/// The title is built by the safety policy from `kind` and the target's
+/// name, never from a sentence a model wrote (screen content may try to
+/// steer the model). A model's explanation may only appear as `aiNote`,
+/// shown as secondary text marked as coming from the AI. For a password
+/// field `preview` is always nil.
 public struct ConfirmRequest: Identifiable, Sendable {
     public let id: UUID
+    public let kind: RiskKind
     public let reason: AskReason
+    /// "Send “Reply” in Mail?"
+    public let title: LocalizedText
+    /// "It cannot be taken back once sent."
+    public let consequence: LocalizedText
+    /// The button that performs the action ("Send"); never the default.
+    public let allowLabel: LocalizedText
+    /// The button that declines ("Don't Send"); the default focus.
+    public let refuseLabel: LocalizedText
+    /// What the action lands on: the element's name, a web site's host, or
+    /// "" when nothing is known (the title then names the app only).
+    public let target: String
     /// Localized name of the target app, from the system.
     public let appName: String?
-    public let detail: String?
-    /// Seconds to wait for an answer before treating it as no answer (15, 30 or 60).
+    /// Text that will be typed or sent, at most 200 characters; nil for
+    /// password fields and for actions that type nothing.
+    public let preview: String?
+    /// A model's own explanation, shown as secondary text marked as AI
+    /// written. Never used by the safety checks.
+    public let aiNote: String?
+    /// `SessionClock` seconds after which no answer counts as `.timeout`.
+    public let deadline: Double
+    /// Seconds to wait for an answer (15, 30 or 60).
     public let timeout: Double
 
-    public init(id: UUID = UUID(), reason: AskReason, appName: String?, detail: String?, timeout: Double) {
+    public init(
+        id: UUID = UUID(), kind: RiskKind, reason: AskReason, title: LocalizedText, consequence: LocalizedText,
+        allowLabel: LocalizedText, refuseLabel: LocalizedText, target: String, appName: String?, preview: String?,
+        aiNote: String? = nil, deadline: Double, timeout: Double
+    ) {
         self.id = id
+        self.kind = kind
         self.reason = reason
+        self.title = title
+        self.consequence = consequence
+        self.allowLabel = allowLabel
+        self.refuseLabel = refuseLabel
+        self.target = target
         self.appName = appName
-        self.detail = detail
+        self.preview = preview
+        self.aiNote = aiNote
+        self.deadline = deadline
         self.timeout = timeout
     }
 }
