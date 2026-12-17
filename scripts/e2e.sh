@@ -1,0 +1,35 @@
+#!/bin/sh
+# Integration tests against the real FixtureApp.
+#
+#   scripts/e2e.sh                 build FixtureApp (Debug) and run every
+#                                  end-to-end suite
+#   scripts/e2e.sh --filter NAME   only the suites or tests matching NAME
+#
+# The tests start their own FixtureApp processes, drive them through
+# accessibility and check the app's action log. They read and drive only
+# those FixtureApp processes, never other apps, and post no mouse or keyboard
+# events. FixtureApp's windows float at the bottom right of the main display
+# for the few seconds each test runs, without taking focus. The tests need
+# Accessibility permission for the process running them (Terminal, or the
+# tool that started this script); without it they are reported as SKIPPED
+# with the reason, never as passed.
+set -eu
+. "$(dirname "$0")/env.sh"
+cd "$ROOT"
+
+FILTER="EndToEndTests"
+if [ "${1:-}" = "--filter" ] && [ -n "${2:-}" ]; then
+  FILTER="$2"
+fi
+
+need xcodegen "install it with: brew install xcodegen"
+xcodegen generate --quiet --spec project.yml
+
+echo "==> building FixtureApp (Debug, unsigned)"
+xcbuild e2e-fixture FixtureApp Debug -derivedDataPath build/DerivedData-e2e CODE_SIGNING_ALLOWED=NO
+
+ZY_FIXTURE_APP="$ROOT/build/DerivedData-e2e/Build/Products/Debug/FixtureApp.app"
+export ZY_FIXTURE_APP
+[ -x "$ZY_FIXTURE_APP/Contents/MacOS/FixtureApp" ] || { echo "error: FixtureApp was not built" >&2; exit 1; }
+
+exec "$ROOT/scripts/test.sh" swift --filter "$FILTER"
