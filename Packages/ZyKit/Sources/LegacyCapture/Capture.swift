@@ -197,6 +197,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         fullDisplay = Displays.geometry(for: scDisplay.displayID)
         display = fullDisplay
         let filter: SCContentFilter
+        var exclusion: (SCDisplay, ExclusionPlan)?
         switch plan {
         case .targetApp:
             // Bind to this process instance (pid + start time) for the whole
@@ -213,8 +214,10 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         case .display:
             // Whole display: only without a shared app.
             guard options.app == nil else { throw CaptureStartError.stopped }
-            filter = Self.displayFilter(scDisplay, content: content, me: me)
-            followDrawLayer(scDisplay)
+            let made = Self.displayFilter(scDisplay, content: content, me: me, excluded: excluded.current)
+            filter = made.filter
+            exclusion = (scDisplay, made.exclusion)
+            followFilterChanges()
         case .refuse:
             throw CaptureStartError.noCapturableWindow  // handled above; never capture on refuse
         }
@@ -226,6 +229,11 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         lastRegionCheck = clock.now()
         queue.async { [self] in
             snapshotFilter = filter
+            if let (d, plan) = exclusion {
+                filterDisplay = d
+                filterExclusion = plan
+                followsFilter = true
+            }
             lastCallback = clock.now()
             if !stopped { startWatchdog() }
         }
@@ -366,39 +374,170 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     /// The whole display, with this app's own windows left out except the
-    /// drawing layer while the model may see its drawings (OwnWindowFilter).
+    /// drawing layer while the model may see its drawings (OwnWindowFilter),
+    /// and the never-look apps (`excluded`) left out entirely.
     /// Own windows are left out by the filter only; their sharing type stays
     /// at the default so the user's own screenshots and screen sharing still
-    /// show them.
-    static func displayFilter(_ d: SCDisplay, content: SCShareableContent, me: pid_t) -> SCContentFilter {
+    /// show them. `exclusion` says which never-look processes this filter
+    /// covers (see `ExclusionPlan`).
+    static func displayFilter(_ d: SCDisplay, content: SCShareableContent, me: pid_t,
+                              excluded: Set<pid_t>) -> (filter: SCContentFilter, exclusion: ExclusionPlan) {
         let layer = OwnWindows.drawLayer()
         let choice = OwnWindowFilter.choose(includeOwn: false, drawVisible: layer.visible, drawWindows: layer.ids)
+        var byApp = false
+        if case .excludeApp = choice { byApp = true }
+        let plan = ExclusionPlan(excluded: excluded, listed: Set(content.applications.map(\.processID)), byApp: byApp)
         switch choice {
         case .excludeApp(let except):
-            let own = content.applications.filter { $0.processID == me }
-            let keep = content.windows.filter { except.contains($0.windowID) }
-            return SCContentFilter(display: d, excludingApplications: own, exceptingWindows: keep)
+            let left = content.applications.filter { $0.processID == me || plan.apps.contains($0.processID) }
+            let keep = content.windows.filter { except.contains($0.windowID) && $0.owningApplication?.processID == me }
+            return (SCContentFilter(display: d, excludingApplications: left, exceptingWindows: keep), plan)
         case .excludeWindows(let ids):
-            return SCContentFilter(display: d, excludingWindows: content.windows.filter { ids.contains($0.windowID) })
+            // A window list cannot leave out windows an app opens later: the
+            // never-look apps' current windows go too, but the plan covers
+            // none of them, so frames hold while one runs.
+            let left = content.windows.filter {
+                ids.contains($0.windowID) || ($0.owningApplication.map { excluded.contains($0.processID) } ?? false)
+            }
+            return (SCContentFilter(display: d, excludingWindows: left), plan)
         }
     }
 
-    /// The drawing panels were rebuilt or shown to or hidden from the model:
-    /// rebuild the filter of a running full-display capture.
-    func followDrawLayer(_ d: SCDisplay) {
+    /// The drawing panels were rebuilt or shown to or hidden from the model,
+    /// or the never-look apps changed: rebuild the filter of a running
+    /// full-display capture.
+    func followFilterChanges() {
         stopLock.lock()
         defer { stopLock.unlock() }
         guard _drawObserver == nil, !_stopped else { return }
         _drawObserver = NotificationCenter.default.addObserver(forName: OwnWindows.drawWindowsChanged, object: nil,
                                                                queue: nil) { [weak self] _ in
-            guard let self, let s = self.stream else { return }
-            Task {
-                guard let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
-                else { return }
-                let me = ProcessInfo.processInfo.processIdentifier
-                let filter = Self.displayFilter(d, content: content, me: me)
-                try? await s.updateContentFilter(filter)
-                self.queue.async { self.snapshotFilter = filter }  // quiet-stream snapshots see the same windows
+            self?.queue.async { self?.rebuildFilter() }
+        }
+        _excludedObserver = NotificationCenter.default.addObserver(forName: ExcludedProcesses.changed, object: excluded,
+                                                                   queue: nil) { [weak self] _ in
+            self?.queue.async { self?.rebuildFilter() }
+        }
+    }
+
+    // MARK: Never-look apps
+
+    /// The never-look processes a whole-display capture must leave out, read
+    /// for every frame and whenever it changes. Set before `start()`.
+    public var excluded = ExcludedProcesses.shared
+
+    /// Which never-look processes a content filter leaves out. A filter only
+    /// knows the apps ScreenCaptureKit listed when it was made: a process it
+    /// did not list (just launched, or no window yet) is `unlisted`, and
+    /// counts as covered only while it shows no window on screen.
+    public struct ExclusionPlan: Equatable, Sendable {
+        /// Left out by the filter, with every window they open later.
+        public var apps: Set<pid_t>
+        /// Not listed when the filter was made.
+        public var unlisted: Set<pid_t>
+
+        public init(apps: Set<pid_t> = [], unlisted: Set<pid_t> = []) {
+            self.apps = apps
+            self.unlisted = unlisted
+        }
+
+        /// `byApp`: the filter leaves out whole apps (not a window list).
+        init(excluded: Set<pid_t>, listed: Set<pid_t>, byApp: Bool) {
+            apps = byApp ? excluded.intersection(listed) : []
+            unlisted = excluded.subtracting(listed)
+        }
+
+        /// The processes of `wanted` this filter does not leave out, given
+        /// which processes show a window on screen now.
+        public func missing(_ wanted: Set<pid_t>, onScreen: (Set<pid_t>) -> Set<pid_t>) -> Set<pid_t> {
+            var out = wanted.subtracting(apps).subtracting(unlisted)
+            let maybe = wanted.intersection(unlisted)
+            if !maybe.isEmpty { out.formUnion(onScreen(maybe)) }
+            return out
+        }
+    }
+
+    /// Capture-queue state: what the current filter leaves out, and the
+    /// display it was made for.
+    var filterExclusion = ExclusionPlan()
+    var filterDisplay: SCDisplay?
+    var rebuilding = false
+    var rebuildAgain = false
+    private var _excludedObserver: NSObjectProtocol?
+
+    /// Which of `pids` own a window on screen (any layer), from the window
+    /// list. Replaceable in tests.
+    lazy var processesOnScreen: (Set<pid_t>) -> Set<pid_t> = { pids in
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
+        else { return pids }  // cannot tell: assume they do
+        var out = Set<pid_t>()
+        for w in info {
+            guard let pid = w[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
+                  let b = w[kCGWindowBounds as String] as? [String: CGFloat], (b["Width"] ?? 0) > 1, (b["Height"] ?? 0) > 1
+            else { continue }
+            out.insert(pid)
+        }
+        return out
+    }
+
+    /// Whole display: why this frame is held because a never-look app is
+    /// running and the filter does not leave it out yet. Starts a filter
+    /// rebuild unless one is under way. Nil when the filter covers every one
+    /// of them.
+    func exclusionHold() -> CaptureMaskHold? {
+        let wanted = excluded.current
+        guard !wanted.isEmpty else { return nil }
+        let missing = filterExclusion.missing(wanted, onScreen: processesOnScreen)
+        guard !missing.isEmpty else { return nil }
+        if !rebuilding { rebuildFilter() }
+        return CaptureMaskHold(reason: .excludedAppVisible,
+                               detail: "frame held: an app on the never-look list is not left out of the capture yet")
+    }
+
+    /// Makes and applies a new filter for the whole display, then calls back
+    /// with what it leaves out (nil: failed). Replaceable in tests.
+    lazy var applyFilter: (@escaping (ExclusionPlan?) -> Void) -> Void = { [weak self] done in
+        guard let self, let s = self.stream, let d = self.filterDisplay else { return done(nil) }
+        let wanted = self.excluded.current
+        Task {
+            guard let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+            else { return done(nil) }
+            let made = Self.displayFilter(d, content: content, me: ProcessInfo.processInfo.processIdentifier, excluded: wanted)
+            do {
+                try await s.updateContentFilter(made.filter)
+                self.queue.async { self.snapshotFilter = made.filter }  // quiet-stream snapshots see the same windows
+                done(made.exclusion)
+            } catch {
+                done(nil)
+            }
+        }
+    }
+
+    /// Whole display only: set once its filter is made, so the draw layer
+    /// and the never-look apps can be followed.
+    var followsFilter = false
+
+    /// One filter rebuild at a time (capture queue); a request meanwhile runs
+    /// another once it lands. Frames captured before the new filter applied
+    /// are dropped like frames of an old region.
+    func rebuildFilter() {
+        guard !stopped, followsFilter else { return }
+        if rebuilding {
+            rebuildAgain = true
+            return
+        }
+        rebuilding = true
+        rebuildAgain = false
+        applyFilter { [weak self] exclusion in
+            guard let self else { return }
+            let applied = mach_absolute_time()
+            self.queue.async {
+                self.rebuilding = false
+                if let exclusion {
+                    self.filterExclusion = exclusion
+                    self.regionSince = max(self.regionSince, applied)
+                }
+                if self.rebuildAgain { self.rebuildFilter() }
             }
         }
     }
@@ -408,10 +547,13 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         _stopped = true
         let o = _drawObserver
         _drawObserver = nil
+        let x = _excludedObserver
+        _excludedObserver = nil
         let s = _stream
         _stream = nil
         stopLock.unlock()
         if let o { NotificationCenter.default.removeObserver(o) }
+        if let x { NotificationCenter.default.removeObserver(x) }
         queue.async { [self] in
             watchdog?.cancel()
             watchdog = nil
@@ -439,9 +581,10 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     public var holdReportAfter = 2.0
     public var onHold: ((CaptureMaskHold?, Double) -> Void)?
 
-    /// The fields to mask, or nil when this frame is held.
-    func maskFields(_ scope: CaptureMaskScope) -> [CGRect]? {
-        switch secureFields(scope) {
+    /// The fields to mask, or nil when this frame is held. `held`: a hold
+    /// decided before the mask is asked (a never-look app not left out yet).
+    func maskFields(_ scope: CaptureMaskScope, held: CaptureMaskHold? = nil) -> [CGRect]? {
+        switch held.map({ CaptureMaskVerdict.hold($0) }) ?? secureFields(scope) {
         case .mask(let fields):
             if lastHold != nil { onLog?("frames resumed: password fields can be hidden again") }
             lastHold = nil
@@ -585,7 +728,8 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
             // The process may have exited while encoding: drop the frame.
             guard boundAlive(id) else { return }
         } else {
-            guard let fields = maskFields(.screen(front: NSWorkspace.shared.frontmostApplication?.processIdentifier)) else { return }
+            guard let fields = maskFields(.screen(front: NSWorkspace.shared.frontmostApplication?.processIdentifier),
+                                          held: exclusionHold()) else { return }
             let image = Self.redacted(CIImage(cvPixelBuffer: pb), fields: fields, width: width, height: height, area: area)
             jpeg = Self.jpeg(image, quality: options.jpegQuality, context: ci)
         }
