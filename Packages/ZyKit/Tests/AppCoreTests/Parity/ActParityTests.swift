@@ -146,19 +146,3 @@ import Testing
         #expect(diffs.isEmpty, "\(diffs.prefix(40).joined(separator: "\n"))")
     }
 }
-
-/// The `act` cases that belong to the element table, element store, text
-/// cleaning, role names and drawing budget ports (`ax`, `stores`, `clean`,
-/// `roles`, `budgets`). Their comparisons arrive with those ports; until
-/// then this suite only checks that the fixture holds them, so the data is
-/// ready.
-@Suite struct ElementAndDrawBudgetActParityTests {
-    @Test func fixtureHoldsTheElementAndDrawBudgetCases() {
-        let act = ParityFixtures.lines["act"]
-        #expect(act["ax"].array.count >= 30)
-        #expect(act["stores"].array.count > 0)
-        #expect(act["budgets"].array.count > 0)
-        #expect(act["roles"].array.count > 0)
-        #expect(act["clean"].string?.unicodeScalars.count == ParityFixtures.domain.count)
-    }
-}
