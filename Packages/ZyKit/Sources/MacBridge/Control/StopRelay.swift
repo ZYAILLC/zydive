@@ -22,14 +22,22 @@ public enum StopCause: String, Hashable, Sendable {
 /// speech, clear drawings, end agy and the realtime session).
 ///
 /// Fires once until `reset()`, or until input was allowed again (the task
-/// loop resets the input stop flag when a task starts or continues);
-/// later triggers only set the input flag again and return false.
+/// loop resets the input stop flag when a task starts or continues, which
+/// changes its `epoch`); later triggers only set the input flag again and
+/// return false. Whether input is stopped at the moment of the trigger does
+/// not matter: a takeover stops input too, and Esc twice must still stop
+/// everything then.
 public final class StopRelay: Sendable {
+    private struct Fired {
+        /// The input epoch it last fired in; nil: not fired since `reset()`.
+        var epoch: UInt64?
+        var cause: StopCause?
+    }
+
     private let input: InputStopSignal
     private let release: @Sendable () -> Void
     private let rest: @Sendable (StopCause) -> Void
-    private let fired = Atomic<Bool>(false)
-    private let lastCause = Mutex<StopCause?>(nil)
+    private let fired = Mutex(Fired())
 
     /// - Parameters:
     ///   - input: the input path's stop flag.
@@ -48,29 +56,36 @@ public final class StopRelay: Sendable {
     /// Stops everything. True when this call did it (the first since `reset()`).
     @discardableResult
     public func trigger(_ cause: StopCause) -> Bool {
-        // Input allowed again since the last firing: a new task or a
-        // continued one, which Esc twice must be able to stop as well.
-        let allowedAgain = !input.isStopped
         // The input flag first and unconditionally: even a repeated trigger
         // re-asserts it.
         input.stop()
-        if allowedAgain { fired.store(false, ordering: .sequentiallyConsistent) }
-        let (exchanged, _) = fired.compareExchange(expected: false, desired: true, ordering: .sequentiallyConsistent)
-        guard exchanged else { return false }
-        lastCause.withLock { $0 = cause }
+        // Input allowed again since the last firing (a new task or a
+        // continued one) means a new epoch, which Esc twice must be able to
+        // stop as well, even when a takeover has stopped input meanwhile.
+        let epoch = input.epoch
+        let fire = fired.withLock { f -> Bool in
+            if f.epoch == epoch { return false }
+            f.epoch = epoch
+            f.cause = cause
+            return true
+        }
+        guard fire else { return false }
         release()
         rest(cause)
         return true
     }
 
-    public var isTriggered: Bool { fired.load(ordering: .sequentiallyConsistent) }
+    /// Fired, and input was not allowed again since.
+    public var isTriggered: Bool {
+        let epoch = input.epoch
+        return fired.withLock { $0.epoch == epoch }
+    }
 
-    public var cause: StopCause? { lastCause.withLock { $0 } }
+    public var cause: StopCause? { fired.withLock { $0.cause } }
 
     /// A new task starts: stopping works again and input is allowed.
     public func reset() {
-        lastCause.withLock { $0 = nil }
-        fired.store(false, ordering: .sequentiallyConsistent)
+        fired.withLock { $0 = Fired() }
         input.reset()
     }
 }

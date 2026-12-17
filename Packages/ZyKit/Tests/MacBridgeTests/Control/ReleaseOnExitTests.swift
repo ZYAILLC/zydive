@@ -129,6 +129,33 @@ import Testing
         relay.reset()
         #expect(!stop.isStopped && !relay.isTriggered && relay.cause == nil)
     }
+
+    /// A takeover stops input through the same flag. Esc twice after it, in
+    /// a task that started after the last stop, must still stop everything.
+    @Test func firesAgainAfterInputWasAllowedEvenWhenATakeoverStoppedIt() {
+        let stop = InputStopSignal()
+        let rests = Mutex<[StopCause]>([])
+        let relay = StopRelay(input: stop, release: {}, rest: { c in rests.withLock { $0.append(c) } })
+        #expect(relay.trigger(.doubleEscape))  // task 1
+        stop.reset()  // task 2 starts: input allowed
+        #expect(!relay.isTriggered)
+        stop.stop()  // the user takes over
+        #expect(relay.trigger(.doubleEscape))
+        #expect(rests.withLock { $0 } == [.doubleEscape, .doubleEscape])
+        #expect(relay.isTriggered && stop.isStopped)
+        // Still the same epoch: no second run.
+        #expect(!relay.trigger(.stopButton))
+        #expect(rests.withLock { $0 }.count == 2)
+    }
+
+    @Test func everyResetStartsANewEpoch() {
+        let stop = InputStopSignal()
+        let first = stop.epoch
+        stop.stop()
+        #expect(stop.epoch == first)
+        stop.reset()
+        #expect(stop.epoch == first &+ 1 && !stop.isStopped)
+    }
 }
 
 @Suite struct SecureInputWatchTests {

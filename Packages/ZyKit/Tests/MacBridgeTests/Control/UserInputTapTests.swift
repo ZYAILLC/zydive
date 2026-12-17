@@ -78,6 +78,29 @@ import Testing
         #expect(rig.releases.value == 2)
     }
 
+    /// Esc twice in task 1; task 2 starts (input allowed); the user takes
+    /// over (input stopped by the takeover); Esc twice still stops everything.
+    @Test func escTwiceAfterATakeoverInTheNextTaskStillStops() {
+        let rig = TapRig()
+        rig.tap.start()
+        rig.tap.setTask(.init(state: .paused, mode: .takeover, target: 4242))
+        rig.send(.keyDown, SyntheticEvents.key(53, down: true))
+        rig.send(.keyDown, SyntheticEvents.key(53, down: true), after: 0.2)
+        #expect(rig.releases.value == 1)
+        // Task 2: the engine allows input again; the relay is not reset.
+        rig.stop.reset()
+        rig.tap.resetStop()
+        rig.tap.setTask(working)
+        let click = SyntheticEvents.mouse(.leftMouseDown, x: 300, y: 300)
+        rig.send(click.type, click, after: 2)
+        #expect(rig.log.takeovers.count == 1 && rig.stop.isStopped)
+        rig.tap.setTask(.init(state: .paused, mode: .takeover, target: 4242))
+        rig.send(.keyDown, SyntheticEvents.key(53, down: true), after: 2)
+        rig.send(.keyDown, SyntheticEvents.key(53, down: true), after: 0.2)
+        #expect(rig.releases.value == 2)
+        #expect(rig.relay.isTriggered && rig.relay.cause == .doubleEscape)
+    }
+
     @Test func islandMouseThroughTheTapIsNotATakeover() {
         let rig = TapRig()
         rig.tap.start()
