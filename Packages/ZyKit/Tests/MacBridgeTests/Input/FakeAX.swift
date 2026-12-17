@@ -35,6 +35,7 @@ class FakeInputNode: AXInputNode, @unchecked Sendable {
     var pressOutcome: AXOutcome = .done
     var focusOutcome: AXOutcome = .done
     var writeOutcome: AXOutcome = .done
+    var selectOutcome: AXOutcome = .done
     /// Whether an accepted write changes the text.
     var writesApply = true
     var valueReads = 0
@@ -82,6 +83,11 @@ class FakeInputNode: AXInputNode, @unchecked Sendable {
         app?.record("focus \(name)")
         if focusOutcome == .done { app?.focusedNode = self }
         return focusOutcome
+    }
+
+    func select() -> AXOutcome {
+        app?.record("select \(name)")
+        return settable.contains(kAXSelectedAttribute) ? selectOutcome : .refused
     }
 
     func setText(_ attribute: String, _ new: String) -> AXOutcome {

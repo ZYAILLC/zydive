@@ -77,6 +77,44 @@ import Testing
         #expect(poster.count == 3)
     }
 
+    /// A table row with its text inside, as AppKit lists report them.
+    func rowTree(selectable: Bool) -> (app: FakeApp, row: FakeInputNode) {
+        let app = FakeApp()
+        let window = app.window(CGRect(x: 0, y: 0, width: 600, height: 600))
+        let table = window.add(FakeInputNode("AXTable", frame: CGRect(x: 100, y: 100, width: 300, height: 200)))
+        let row = table.add(FakeInputNode("AXRow", frame: CGRect(x: 100, y: 124, width: 300, height: 24)))
+        row.identifier = "row2"
+        if selectable { row.settable = [kAXSelectedAttribute] }
+        let cell = row.add(FakeInputNode("AXCell", frame: CGRect(x: 101, y: 125, width: 298, height: 22)))
+        cell.add(FakeInputNode("AXStaticText", frame: CGRect(x: 104, y: 126, width: 200, height: 20)))
+        return (app, row)
+    }
+
+    /// AppKit tables ignore a press sent to an app that is not active, so a
+    /// click on a row selects it through accessibility, with no event.
+    @Test func aClickOnATableRowSelectsItThroughAccessibilityAndSendsNoEvent() async {
+        let t = rowTree(selectable: true)
+        let poster = RecordingPoster()
+        let backend = InputTesting.axBackend(t.app, poster: poster)
+        let r = await InputTesting.run(backend, click(150, 135))
+        #expect(r.ok && r.via == .accessibility, "\(r)")
+        #expect(t.app.actionsDone == ["select row2"])
+        #expect(poster.count == 0)
+    }
+
+    @Test func aRowThatCannotBeSelectedOrRefusesGetsEvents() async {
+        for (selectable, outcome) in [(false, AXOutcome.done), (true, .refused)] {
+            let t = rowTree(selectable: selectable)
+            t.row.selectOutcome = outcome
+            let poster = RecordingPoster()
+            let backend = InputTesting.axBackend(t.app, poster: poster)
+            let r = await InputTesting.run(backend, click(150, 135))
+            #expect(r.ok && r.via == .events, "\(r)")
+            #expect(poster.log.map(\.event.kind) == [.mouseMove, .mouseDown, .mouseUp])
+            #expect(poster.log.allSatisfy { $0.target == .process(pid) })
+        }
+    }
+
     @Test func clickingAFieldFocusesItAndTextIsWrittenOnceThroughAccessibility() async {
         let t = tree()
         let poster = RecordingPoster()
