@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import LegacyCapture
 import TestSupport
 import Testing
 
@@ -38,14 +39,25 @@ enum InputTesting {
     static func backend(
         stop: InputStopSignal = InputStopSignal(), clock: any SessionClock = ManualClock(),
         windows: [WindowInfo] = [WindowInfo(id: 7, ownerPID: fakeTarget.pid, bounds: CGRect(x: 0, y: 0, width: 1000, height: 1000))],
-        alive: Bool = true, after: (@Sendable (Int) -> Void)? = nil
+        alive: Bool = true, opener: any AppOpening = NoOpener(), neverLook: NeverLookGuard = InputTesting.noNeverLook(),
+        after: (@Sendable (Int) -> Void)? = nil
     ) -> (MacInputBackend, RecordingPoster) {
         let poster = RecordingPoster(stop: stop, after: after)
         let env = InputEnvironment(
             clock: clock, stop: stop, poster: poster, layout: KeyboardLayout(table: [:]), injected: InjectedInput(),
-            windows: { windows }, isAlive: { _ in alive }, canPost: { true }, opener: NoOpener(), useAccessibility: false,
-            textSettle: 0, blockingSleep: { _ in })
+            windows: { windows }, isAlive: { _ in alive }, canPost: { true }, opener: opener, neverLook: neverLook,
+            useAccessibility: false, textSettle: 0, blockingSleep: { _ in })
         return (MacInputBackend(environment: env), poster)
+    }
+
+    /// A never-look guard on its own registry that knows no running apps:
+    /// only `bundleIDs` and the pids in `pids` are refused.
+    static func noNeverLook(_ bundleIDs: Set<String> = [], pids: Set<pid_t> = []) -> NeverLookGuard {
+        let registry = ExcludedProcesses()
+        registry.set(pids)
+        return NeverLookGuard(
+            list: NeverLookList(bundleIDs: bundleIDs), registry: registry, running: { [] }, lookup: { _ in nil },
+            notifications: NotificationCenter())
     }
 
     /// Runs one command with a fresh permit.
@@ -60,4 +72,5 @@ enum InputTesting {
 
 struct NoOpener: AppOpening {
     func open(_ name: String, activate: Bool) async -> OpenOutcome { .notFound }
+    func bundleID(for name: String) async -> String? { nil }
 }

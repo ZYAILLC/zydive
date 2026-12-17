@@ -19,6 +19,10 @@ public struct InputEnvironment: Sendable {
     public var opener: any AppOpening
     /// This app's own process: never a target.
     public var ownPID: pid_t
+    /// The apps the user never lets the model see: commands aimed at them,
+    /// and `open` of them, are refused. The app passes the guard that
+    /// follows its settings; the default refuses the default list.
+    public var neverLook: NeverLookGuard
     /// Accessibility first (off only in tests that check the event path).
     public var useAccessibility: Bool
     /// Seconds to wait for a text write (or a scroll) to show up.
@@ -35,8 +39,9 @@ public struct InputEnvironment: Sendable {
         windows: @escaping @Sendable () -> [WindowInfo] = { WindowStack.onScreenForInput() },
         isAlive: @escaping @Sendable (TargetProcess) -> Bool = { ProcessLookup.isAlive($0) },
         canPost: @escaping @Sendable () -> Bool = { AXIsProcessTrusted() && CGPreflightPostEventAccess() },
-        opener: any AppOpening = WorkspaceOpener(), ownPID: pid_t = getpid(), useAccessibility: Bool = true,
-        textSettle: Double = 0.2,
+        opener: any AppOpening = WorkspaceOpener(), ownPID: pid_t = getpid(),
+        neverLook: NeverLookGuard = NeverLookGuard(list: NeverLookList(bundleIDs: NeverLookList.defaultBundleIDs)),
+        useAccessibility: Bool = true, textSettle: Double = 0.2,
         blockingSleep: @escaping @Sendable (Double) -> Void = { usleep(useconds_t(max(0, $0) * 1_000_000)) }
     ) {
         self.clock = clock
@@ -49,6 +54,7 @@ public struct InputEnvironment: Sendable {
         self.canPost = canPost
         self.opener = opener
         self.ownPID = ownPID
+        self.neverLook = neverLook
         self.useAccessibility = useAccessibility
         self.textSettle = textSettle
         self.blockingSleep = blockingSleep
@@ -66,10 +72,11 @@ public protocol TakeoverPath: AnyObject {
 ///
 /// Every call redeems its `ExecutionPermit` before anything else: no
 /// permit, no action. Explain and dry-run modes never act (checked here a
-/// second time, after the command runner). Then the stop flag, this app's
-/// own process (never a target: it would hang), and whether the target
-/// process is still the same one. Only then does the background or takeover
-/// path run.
+/// second time, after the command runner). Then the stop flag, apps on the
+/// never-look list (refused in both modes, and `open` of them too; letting
+/// go of held keys and buttons still works), this app's own process (never a
+/// target: it would hang), and whether the target process is still the same
+/// one. Only then does the background or takeover path run.
 ///
 /// An actor on its own serial queue: accessibility calls and event posting
 /// block, so they stay off the cooperative pool and the main thread. Each
@@ -128,6 +135,9 @@ public actor MacInputBackend: InputBackend {
         }
         guard mode.performsInput else { return .failure(.modeForbidsInput) }
         if env.stop.isStopped { return .failure(.cancelled, detail: "stopped") }
+        if !Self.onlyLetsGo(line.command), env.neverLook.refuses(target) {
+            return .failure(.denied, detail: Self.neverLookDetail)
+        }
         guard target.pid != env.ownPID else { return .failure(.unsupported, detail: PostError.ownProcess.detail) }
         guard target.pid > 0, env.isAlive(target) else { return .failure(.targetGone) }
 
@@ -163,6 +173,17 @@ public actor MacInputBackend: InputBackend {
         }
     }
 
+    /// What the engine tells the model about a refused never-look app.
+    static let neverLookDetail = "this app is on the user's never-look list: it is never seen or operated"
+
+    /// Lets go of held keys or buttons: never refused, so nothing stays down.
+    private static func onlyLetsGo(_ c: Command) -> Bool {
+        switch c {
+        case .release, .releaseAll, .releaseMouse: true
+        default: false
+        }
+    }
+
     private static func sendsKeys(_ c: Command) -> Bool {
         switch c {
         case .press, .hold, .release, .releaseAll, .type, .typeElement: true
@@ -186,11 +207,21 @@ public actor MacInputBackend: InputBackend {
         return ActionResult(ok: true, via: .none, postedAt: env.clock.now())
     }
 
-    /// `open "app"`: background never brings it forward.
+    /// `open "app"`: background never brings it forward. An app on the
+    /// never-look list, or a file or folder that would open in one, is
+    /// refused before anything launches.
     private func open(_ name: String, mode: RunMode) async -> ActionResult {
+        if let app = await env.opener.bundleID(for: name), env.neverLook.refuses(bundleID: app) {
+            return .failure(.denied, detail: Self.neverLookDetail)
+        }
+        // Awaiting above may have let a stop in.
+        if env.stop.isStopped { return .failure(.cancelled, detail: "stopped") }
         let t = env.clock.now()
         switch await env.opener.open(name, activate: mode == .takeover) {
         case .opened(let bundleID):
+            if let bundleID, env.neverLook.refuses(bundleID: bundleID) {
+                return .failure(.denied, detail: Self.neverLookDetail + "; it opened but will not be operated")
+            }
             return ActionResult(ok: true, detail: "opened \(bundleID ?? "app")", via: .launch, postedAt: t)
         case .notFound: return .failure(.notFound, detail: "no app by that name")
         case .failed: return .failure(.eventFailed, detail: "the app did not open")

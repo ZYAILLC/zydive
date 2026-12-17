@@ -16,6 +16,12 @@ public enum OpenOutcome: Equatable, Sendable {
 /// forward.
 public protocol AppOpening: Sendable {
     func open(_ name: String, activate: Bool) async -> OpenOutcome
+
+    /// The bundle id of the app `open(name)` would start or bring up (for a
+    /// file or folder, the app that opens it), found without launching
+    /// anything; nil when nothing matches. Checked against the never-look
+    /// list before `open`.
+    func bundleID(for name: String) async -> String?
 }
 
 /// Opens apps through Launch Services, found by bundle id or by name
@@ -35,6 +41,18 @@ public struct WorkspaceOpener: AppOpening {
         } catch {
             return .failed
         }
+    }
+
+    public func bundleID(for name: String) async -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.contains("://") || trimmed.lowercased().hasPrefix("mailto:") { return nil }
+        if let url = await Self.resolve(trimmed) { return Bundle(url: url)?.bundleIdentifier }
+        // A path: an app bundle itself, or a file or folder and the app that opens it.
+        let path = (trimmed as NSString).expandingTildeInPath
+        guard path.hasPrefix("/"), FileManager.default.fileExists(atPath: path) else { return nil }
+        let url = URL(fileURLWithPath: path)
+        if url.pathExtension.lowercased() == "app" { return Bundle(url: url)?.bundleIdentifier }
+        return NSWorkspace.shared.urlForApplication(toOpen: url).flatMap { Bundle(url: $0)?.bundleIdentifier }
     }
 
     @MainActor

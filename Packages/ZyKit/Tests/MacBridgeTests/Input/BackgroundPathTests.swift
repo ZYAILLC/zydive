@@ -362,8 +362,15 @@ final class RecordingOpener: AppOpening, Sendable {
     private let log = Mutex<[Call]>([])
     var calls: [Call] { log.withLock { $0 } }
 
+    /// What `bundleID(for:)` answers, by name.
+    let apps: [String: String]
+
+    init(apps: [String: String] = [:]) { self.apps = apps }
+
     func open(_ name: String, activate: Bool) async -> OpenOutcome {
         log.withLock { $0.append(Call(name: name, activate: activate)) }
-        return .opened(bundleID: "com.example.notes")
+        return .opened(bundleID: apps[name] ?? "com.example.notes")
     }
+
+    func bundleID(for name: String) async -> String? { apps[name] }
 }

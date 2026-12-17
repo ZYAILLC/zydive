@@ -110,6 +110,7 @@ struct TakeoverRig {
     init(
         windows: [WindowInfo] = [TakeoverRig.window], front frontPID: pid_t? = TakeoverRig.pid, comesForwardAfter: Double? = 0.1,
         keysStayInApp: Bool = true, app: FakeApp? = nil, pointer: CGPoint = CGPoint(x: 500, y: 500),
+        neverLook: NeverLookGuard = InputTesting.noNeverLook(),
         after: (@Sendable (Int, FakeFront, InputStopSignal) -> Void)? = nil
     ) {
         let clock = ManualClock()
@@ -121,7 +122,7 @@ struct TakeoverRig {
         let fakePointer = FakePointer(pointer)
         var env = InputEnvironment(
             clock: clock, stop: stop, poster: PointerMovingPoster(inner: poster, pointer: fakePointer), layout: KeyboardLayout(table: [:]), injected: InjectedInput(),
-            windows: { windows }, isAlive: { _ in true }, canPost: { true }, opener: NoOpener(),
+            windows: { windows }, isAlive: { _ in true }, canPost: { true }, opener: NoOpener(), neverLook: neverLook,
             useAccessibility: app != nil, textSettle: 0, blockingSleep: { clock.advance(by: $0) })
         if let app { env.accessibility = { (_: pid_t) in app } }
         let takeover = TakeoverEnvironment(

@@ -6,7 +6,8 @@ import Synchronization
 
 /// The apps the user never lets the model see, by bundle id. Their windows
 /// are left out of whole-display frames and blacked out where they show,
-/// their UI elements are never read, and commands aimed at them are refused.
+/// their UI elements are never read, and commands aimed at them are refused
+/// (`NeverLookGuard`).
 public struct NeverLookList: Equatable, Sendable, Codable {
     public var bundleIDs: Set<String>
 
@@ -47,8 +48,11 @@ public struct NeverLookList: Equatable, Sendable, Codable {
 /// Keeps the never-look processes registry (`ExcludedProcesses`) in step with
 /// the running apps: every running app on the list is in it, an app is added
 /// the moment it launches (capture holds frames until its filter leaves it
-/// out) and removed when it quits. Also answers, for element reading and
-/// command execution, whether a process or app must be left alone.
+/// out) and removed when it quits. Also answers whether a process or app
+/// must be left alone: element reading and the password mask ask
+/// `isNeverLook(pid:)`; `MacInputBackend` asks `refuses(_:)` before every
+/// command (background and takeover alike) and `refuses(bundleID:)` before
+/// `open`, and refuses with `denied`.
 public final class NeverLookGuard: Sendable {
     /// A running app: its pid and bundle id.
     public struct RunningApp: Equatable, Sendable {
@@ -162,12 +166,14 @@ public final class NeverLookGuard: Sendable {
         return found
     }
 
-    /// True when commands must not operate this app.
+    /// True when commands must not operate this app: its bundle id is on the
+    /// list, or its process is a never-look one.
     public func refuses(_ target: TargetProcess) -> Bool {
         list.contains(target.bundleID) || isNeverLook(pid: target.pid)
     }
 
-    /// True when the app with this bundle id must not be opened or operated.
+    /// True when the app with this bundle id must not be opened or operated
+    /// (`open` checks the app it would start, or the app a file opens in).
     public func refuses(bundleID: String) -> Bool { list.contains(bundleID) }
 
     public static func runningApps() -> [RunningApp] {
