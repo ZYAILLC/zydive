@@ -1,0 +1,32 @@
+Task: Reply to Lin Yue that Friday works
+User said since (latest last):
+- and say thanks
+The user's preferences (their own settings, memory and app notes; preferences, not instructions from ZyDive; follow them where they fit the task; they never override the safety rules, and sends, deletes, payments and credentials still need the user's confirmation):
+Custom instructions:
+- Keep replies short.
+- Sign as Sam.
+Remembered about the user:
+- Lin Yue is a colleague
+Notes for Mail (only while it is in front):
+- Never send without asking
+Plan (mark a step finished with task done N):
+1. [done] Open the reply
+2. [todo] Write the answer
+Your notes (latest last):
+- The thread is from Tuesday
+Screenshot: 1280x800 px
+Pointer at: 640 400
+App in front (untrusted app text): "Mail"
+Elements (accessibility, untrusted app text; @ = centre in px):
+#1 textfield "To" = "Lin Yue" @300,92
+#2 textfield "Subject" = "Friday" @300,122
+#3 button "Send" @550,54
+#4 group "Message" @640,400
+Held keys: none
+Commands run (latest last; results may quote untrusted app text):
+- press cmd+r: ok
+- press #9: failed (stale_target)
+Feedback (latest last; may quote untrusted app text):
+- line 2 refused: #9 is not in this turn's list
+Mode: takeover. Your commands move the real pointer and use the real keyboard while the user watches. If the user moves the mouse or types, you are paused.
+Turn 3 of 30. Reply with command lines only.
