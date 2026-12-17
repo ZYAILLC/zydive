@@ -267,7 +267,7 @@ extension TakeoverWatch.Desktop {
 
     public static func live(ownPanelHasKeyboard: @escaping @Sendable () -> Bool) -> Self {
         Self(
-            frontmost: { NSWorkspace.shared.frontmostApplication?.processIdentifier },
+            frontmost: { FrontApp.pid() },
             ownerAt: { p in WindowStack.onScreen().first { $0.alpha > 0 && $0.bounds.contains(p) }?.ownerPID },
             ownPanelHasKeyboard: ownPanelHasKeyboard)
     }
