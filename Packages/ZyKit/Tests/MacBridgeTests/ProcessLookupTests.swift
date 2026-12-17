@@ -2,6 +2,7 @@ import AppCore
 import Foundation
 import LegacyCapture
 import MacBridge
+import TestSupport
 import Testing
 
 @Suite struct ProcessLookupTests {
@@ -49,7 +50,16 @@ import Testing
 }
 
 @Suite struct DisplaysTests {
-    @Test func mainDisplayComesFirstAtTheGlobalOrigin() throws {
+    /// The active display list is empty while the display sleeps (and on a
+    /// Mac without one): nothing to check then, reported as skipped.
+    static func ready(_ test: String) -> Bool {
+        guard Displays.all().isEmpty else { return true }
+        printSkipped("DisplaysTests.\(test)", reason: "no active display (asleep, or none attached)")
+        return false
+    }
+
+    @Test(.enabled(if: ready("mainDisplayComesFirstAtTheGlobalOrigin")))
+    func mainDisplayComesFirstAtTheGlobalOrigin() throws {
         let all = Displays.all()
         let first = try #require(all.first)
         #expect(first.x == 0 && first.y == 0)
@@ -57,7 +67,8 @@ import Testing
         #expect(first.scale >= 1)
     }
 
-    @Test func frameMappingKeepsTheLongEdgeCapAndLandsOnTheDisplay() throws {
+    @Test(.enabled(if: ready("frameMappingKeepsTheLongEdgeCapAndLandsOnTheDisplay")))
+    func frameMappingKeepsTheLongEdgeCapAndLandsOnTheDisplay() throws {
         let display = try #require(Displays.all().first)
         let mapping = Displays.mapping(for: display)
         #expect(max(mapping.shotW, mapping.shotH) <= 1280)

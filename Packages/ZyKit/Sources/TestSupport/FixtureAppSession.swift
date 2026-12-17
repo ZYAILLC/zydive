@@ -42,7 +42,7 @@ public final class FixtureAppSession: @unchecked Sendable {
         }
         guard AXIsProcessTrusted() else { return "this process has no Accessibility permission" }
         guard windowsReachScreen(app: app) else {
-            return "FixtureApp's windows do not reach the screen without activating it (is the display asleep?)"
+            return "FixtureApp's windows do not reach the screen without activating it (is the screen locked or the display asleep?)"
         }
         return nil
     }()
@@ -179,12 +179,14 @@ public struct FixtureAX: @unchecked Sendable {
 
     /// The app's windows. Searches start here, not at the application
     /// element, so the menu bar (which includes system menus) is never read.
+    /// Only real windows count: while the screen is locked, accessibility
+    /// lists the application itself in place of each window.
     public var windows: [AXUIElement] {
         var value: CFTypeRef?
         guard AXUIElementCopyAttributeValue(app, kAXWindowsAttribute as CFString, &value) == .success,
             let list = value as? [AXUIElement]
         else { return [] }
-        return list
+        return list.filter { string($0, kAXRoleAttribute) == (kAXWindowRole as String) }
     }
 
     /// The first element (breadth-first, all windows) whose AXIdentifier is `identifier`.
