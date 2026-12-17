@@ -27,7 +27,7 @@ public struct InputEnvironment: Sendable {
     public var blockingSleep: @Sendable (Double) -> Void
     var locator: any ElementLocating = AXElementLocator()
     /// The accessibility element of a process (tests use fake trees).
-    var accessibility: @Sendable (pid_t) -> any AXNode = { AXHandle.application(pid: $0) }
+    var accessibility: @Sendable (pid_t) -> any AXInputNode = { AXHandle.application(pid: $0) }
 
     public init(
         clock: any SessionClock, stop: InputStopSignal = InputStopSignal(), poster: (any EventPosting)? = nil,

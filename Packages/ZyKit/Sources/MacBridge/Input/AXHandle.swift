@@ -27,7 +27,7 @@ public enum AXOutcome: Equatable, Sendable {
 ///
 /// Reads return empty values or nil instead of throwing. Used only on the
 /// input queue.
-protocol AXNode {
+protocol AXInputNode {
     var role: String { get }
     var subrole: String { get }
     var title: String { get }
@@ -37,10 +37,10 @@ protocol AXNode {
     var placeholder: String { get }
     var enabled: Bool { get }
     var pid: pid_t { get }
-    var parent: (any AXNode)? { get }
-    var focused: (any AXNode)? { get }
-    var children: [any AXNode] { get }
-    var windows: [any AXNode] { get }
+    var parent: (any AXInputNode)? { get }
+    var focused: (any AXInputNode)? { get }
+    var children: [any AXInputNode] { get }
+    var windows: [any AXInputNode] { get }
     /// Frame in Quartz global points.
     var frame: CGRect? { get }
     var actions: [String] { get }
@@ -60,10 +60,10 @@ protocol AXNode {
     func setText(_ name: String, _ text: String) -> AXOutcome
     func setSelectedRange(_ range: NSRange) -> AXOutcome
     /// Whether both name the same element.
-    func same(_ other: any AXNode) -> Bool
+    func same(_ other: any AXInputNode) -> Bool
     /// Hit test. Asked of the application element, the app itself answers,
     /// so this works while other windows cover the point.
-    func element(at point: CGPoint) -> (any AXNode)?
+    func element(at point: CGPoint) -> (any AXInputNode)?
 }
 
 enum AXRoles {
@@ -83,7 +83,7 @@ enum AXRoles {
     }
 }
 
-extension AXNode {
+extension AXInputNode {
     var isText: Bool { AXRoles.text.contains(role) }
 
     /// A password field. Its value is never read.
@@ -95,15 +95,15 @@ extension AXNode {
     /// Hit test with a fallback: when the app answers with a container (or
     /// not at all), walk its windows for the smallest element whose frame
     /// holds the point.
-    func elementOrDeepest(at p: CGPoint) -> (any AXNode)? {
+    func elementOrDeepest(at p: CGPoint) -> (any AXInputNode)? {
         // Inactive apps can answer with an element that does not hold the
         // point (often their menu bar); ignore such hits.
-        let hit = element(at: p).flatMap { h -> (any AXNode)? in
+        let hit = element(at: p).flatMap { h -> (any AXInputNode)? in
             if h.role == "AXApplication" { return h }
             return (h.frame?.contains(p) ?? false) ? h : nil
         }
         if let h = hit, !AXRoles.containers.contains(h.role) { return h }
-        var best: (node: any AXNode, area: CGFloat)?
+        var best: (node: any AXInputNode, area: CGFloat)?
         let roots = hit.map { $0.role == "AXApplication" ? windows : [$0] } ?? windows
         var stack = roots.filter { $0.frame?.contains(p) ?? false }
         var seen = 0
@@ -120,7 +120,7 @@ extension AXNode {
     /// The scroll bar values of the scroll area holding this element, for
     /// checking that a scroll moved anything.
     var scrollPosition: (v: Double?, h: Double?)? {
-        var n: (any AXNode)? = self
+        var n: (any AXInputNode)? = self
         for _ in 0..<8 {
             guard let cur = n else { return nil }
             if cur.role == "AXScrollArea" { return cur.scrollBars }
@@ -131,7 +131,7 @@ extension AXNode {
 }
 
 /// The real accessibility element.
-struct AXHandle: AXNode {
+struct AXHandle: AXInputNode {
     let element: AXUIElement
 
     /// Seconds an action or write may take before it counts as ambiguous.
@@ -178,15 +178,15 @@ struct AXHandle: AXNode {
         return p
     }
 
-    var parent: (any AXNode)? { handle(kAXParentAttribute) }
-    var focused: (any AXNode)? { handle(kAXFocusedUIElementAttribute) }
+    var parent: (any AXInputNode)? { handle(kAXParentAttribute) }
+    var focused: (any AXInputNode)? { handle(kAXFocusedUIElementAttribute) }
 
-    var children: [any AXNode] {
+    var children: [any AXInputNode] {
         guard let arr = attr(kAXChildrenAttribute) as? [AXUIElement] else { return [] }
         return arr.map(AXHandle.init)
     }
 
-    var windows: [any AXNode] {
+    var windows: [any AXInputNode] {
         guard let arr = attr(kAXWindowsAttribute) as? [AXUIElement] else { return [] }
         return arr.map(AXHandle.init)
     }
@@ -246,12 +246,12 @@ struct AXHandle: AXNode {
         return set(kAXSelectedTextRangeAttribute, value)
     }
 
-    func same(_ other: any AXNode) -> Bool {
+    func same(_ other: any AXInputNode) -> Bool {
         guard let other = other as? AXHandle else { return false }
         return CFEqual(element, other.element)
     }
 
-    func element(at point: CGPoint) -> (any AXNode)? {
+    func element(at point: CGPoint) -> (any AXInputNode)? {
         var out: AXUIElement?
         guard AXUIElementCopyElementAtPosition(element, Float(point.x), Float(point.y), &out) == .success, let e = out else {
             return nil

@@ -12,7 +12,7 @@ struct AXTextField {
     var readRange: () -> NSRange? = { nil }
     var setRange: (NSRange) -> AXOutcome = { _ in .refused }
 
-    init(_ node: any AXNode) {
+    init(_ node: any AXInputNode) {
         isSecure = node.isSecure
         readValue = { node.value }
         isSettable = { node.isSettable($0) }
@@ -142,7 +142,7 @@ struct SelectedAll {
     let field: AXTextField
     /// Whether the focus is still on that field (and, for `type #N`, whether
     /// the requested element is that field).
-    let matchesFocus: ((any AXNode)?) -> Bool
+    let matchesFocus: ((any AXInputNode)?) -> Bool
     let range: NSRange
     /// Detects edits without keeping the field's text.
     let valueHash: Int
@@ -154,7 +154,7 @@ struct SelectedAll {
 
     /// Selects everything in the field through accessibility and checks
     /// that the selection took. A background app may ignore a posted cmd+a.
-    static func make(field: AXTextField, pid: pid_t, matchesFocus: @escaping ((any AXNode)?) -> Bool) -> Result<SelectedAll, Failure> {
+    static func make(field: AXTextField, pid: pid_t, matchesFocus: @escaping ((any AXInputNode)?) -> Bool) -> Result<SelectedAll, Failure> {
         guard !field.isSecure, matchesFocus(nil), let value = field.readValue() else { return .failure(.stale) }
         let range = NSRange(location: 0, length: value.utf16.count)
         guard field.isSettable(kAXSelectedTextRangeAttribute), field.setRange(range) == .done, field.readRange() == range else {
@@ -167,7 +167,7 @@ struct SelectedAll {
     /// Replaces the selected text with `text` and checks the whole result,
     /// even when the old text already matched. Refocusing can collapse the
     /// selection, so the field, its text and the range must all be unchanged.
-    func replace(with text: String, pid: pid_t, requested: (any AXNode)?, settle: TextSettle) -> Result<Bool, Failure> {
+    func replace(with text: String, pid: pid_t, requested: (any AXInputNode)?, settle: TextSettle) -> Result<Bool, Failure> {
         guard self.pid == pid, matchesFocus(requested), let value = field.readValue(), value.utf16.count == range.length,
             value.hashValue == valueHash, field.readRange() == range
         else { return .failure(.stale) }

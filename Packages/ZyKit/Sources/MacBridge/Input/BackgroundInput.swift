@@ -21,7 +21,7 @@ final class BackgroundInput {
     let env: InputEnvironment
     /// Element focused by the last click or `focus #N`, per process; `type`
     /// falls back to it when the app does not report its focus.
-    private var lastFocused: (pid: pid_t, node: any AXNode)?
+    private var lastFocused: (pid: pid_t, node: any AXInputNode)?
     /// A checked `press cmd+a`; only the very next command may use it.
     private(set) var selectedAll: SelectedAll?
     /// Where the last command went; held keys belong to it.
@@ -224,7 +224,7 @@ final class BackgroundInput {
         return pointerOrKeys(.press(keys: keys), pid: pid, mapping: nil, axOnly: false)
     }
 
-    private func focusedText(app: any AXNode, pid: pid_t) -> (any AXNode)? {
+    private func focusedText(app: any AXInputNode, pid: pid_t) -> (any AXInputNode)? {
         let remembered = lastFocused.flatMap { $0.pid == pid ? $0.node : nil }
         return [app.focused, remembered].compactMap { $0 }.first { $0.isText && $0.pid == pid }
     }
@@ -233,11 +233,11 @@ final class BackgroundInput {
 
     /// Types `text` into `explicit` (a `type #N` field) or the focused text
     /// element: accessibility first, then Unicode key events to the process.
-    private func type(_ text: String, pid: pid_t, into explicit: (any AXNode)?) -> ActionResult {
+    private func type(_ text: String, pid: pid_t, into explicit: (any AXInputNode)?) -> ActionResult {
         if SystemChords.holdsShortcutModifier(session.held.keys) {
             return fail(.denied, InputSession.Failure.modifiedType.detail)
         }
-        var field: (any AXNode)?
+        var field: (any AXInputNode)?
         if env.useAccessibility {
             field = explicit ?? focusedText(app: env.accessibility(pid), pid: pid)
             if let field {
@@ -279,7 +279,7 @@ final class BackgroundInput {
         return ok(.events, "typed; the field could not be read back", at: t)
     }
 
-    private func replace(_ selection: SelectedAll, text: String, pid: pid_t, requested: (any AXNode)?) -> ActionResult {
+    private func replace(_ selection: SelectedAll, text: String, pid: pid_t, requested: (any AXInputNode)?) -> ActionResult {
         guard env.useAccessibility, session.held.isEmpty else {
             return fail(.staleTarget, "the selection is gone")
         }
@@ -307,7 +307,7 @@ final class BackgroundInput {
         guard let info = table[ref.number] else { return fail(.notFound, "no #\(ref.number) in the element table") }
         if case .pointElement = command { return ok(.none) }
         guard env.useAccessibility else { return fail(.accessibilityFailed, "accessibility is off") }
-        let node: any AXNode
+        let node: any AXInputNode
         switch env.locator.locate(info, mapping: frame.mapping, app: env.accessibility(pid), pid: pid) {
         case .success(let found): node = found
         case .failure(.stale(let why)): return fail(.staleTarget, why)

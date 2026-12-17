@@ -17,14 +17,14 @@ import Testing
     /// A window with a button, a text field, a plain view without actions
     /// and a scroll area, in global points (the square mapping puts pixel
     /// (x, y) at global (x + 0.5, y + 0.5)).
-    func tree() -> (app: FakeApp, button: FakeNode, field: FakeNode, pad: FakeNode, list: FakeNode) {
+    func tree() -> (app: FakeApp, button: FakeInputNode, field: FakeInputNode, pad: FakeInputNode, list: FakeInputNode) {
         let app = FakeApp()
         let window = app.window(CGRect(x: 0, y: 0, width: 600, height: 600))
         let button = window.add(.button("ok", CGRect(x: 100, y: 100, width: 80, height: 30)))
         let field = window.add(.textField("name", CGRect(x: 200, y: 100, width: 200, height: 24)))
-        let pad = window.add(FakeNode("AXGroup", frame: CGRect(x: 100, y: 200, width: 100, height: 100)))
+        let pad = window.add(FakeInputNode("AXGroup", frame: CGRect(x: 100, y: 200, width: 100, height: 100)))
         pad.identifier = "pad"
-        let list = window.add(FakeNode("AXScrollArea", frame: CGRect(x: 300, y: 200, width: 200, height: 300)))
+        let list = window.add(FakeInputNode("AXScrollArea", frame: CGRect(x: 300, y: 200, width: 200, height: 300)))
         list.identifier = "list"
         list.scrollBars = (v: 0.5, h: nil)
         return (app, button, field, pad, list)
@@ -241,12 +241,12 @@ import Testing
 @Suite struct ElementCommandTests {
     let pid = InputTesting.fakeTarget.pid
 
-    func tree() -> (app: FakeApp, button: FakeNode, field: FakeNode, label: FakeNode) {
+    func tree() -> (app: FakeApp, button: FakeInputNode, field: FakeInputNode, label: FakeInputNode) {
         let app = FakeApp()
         let window = app.window(CGRect(x: 0, y: 0, width: 600, height: 600))
         let button = window.add(.button("send", CGRect(x: 100, y: 100, width: 80, height: 30)))
         let field = window.add(.textField("to", CGRect(x: 200, y: 100, width: 200, height: 24)))
-        let label = window.add(FakeNode("AXStaticText", frame: CGRect(x: 100, y: 200, width: 100, height: 20)))
+        let label = window.add(FakeInputNode("AXStaticText", frame: CGRect(x: 100, y: 200, width: 100, height: 20)))
         label.identifier = "hint"
         return (app, button, field, label)
     }
@@ -263,7 +263,7 @@ import Testing
             ], truncated: false, width: 1000, height: 1000)
     }
 
-    func ref(_ n: Int, _ table: String = "t1") -> ElementRef { ElementRef(number: n, table: table) }
+    func ref(_ n: Int, _ table: String = "t1") -> AppCore.ElementRef { AppCore.ElementRef(number: n, table: table) }
 
     @Test func pressAndTypeByNumberGoThroughAccessibility() async {
         let t = tree()

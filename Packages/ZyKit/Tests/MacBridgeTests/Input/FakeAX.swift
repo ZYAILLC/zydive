@@ -11,7 +11,7 @@ import TestSupport
 /// controls, in Quartz global points. Records every action and write in
 /// order (`FakeApp.actions`), so tests can check what the input path did
 /// through accessibility. No real app is involved.
-class FakeNode: AXNode, @unchecked Sendable {
+class FakeInputNode: AXInputNode, @unchecked Sendable {
     // @unchecked: a test object used from one test at a time (the input
     // queue while a command runs, the test after it returns).
 
@@ -39,10 +39,10 @@ class FakeNode: AXNode, @unchecked Sendable {
     var writesApply = true
     var valueReads = 0
 
-    weak var parentNode: FakeNode?
+    weak var parentNode: FakeInputNode?
     /// The application element at the root of this node's tree.
     var app: FakeApp? { (self as? FakeApp) ?? parentNode?.app }
-    var kids: [FakeNode] = []
+    var kids: [FakeInputNode] = []
 
     init(_ role: String, pid: pid_t = InputTesting.fakeTarget.pid, frame: CGRect? = nil) {
         self.role = role
@@ -51,7 +51,7 @@ class FakeNode: AXNode, @unchecked Sendable {
     }
 
     @discardableResult
-    func add(_ child: FakeNode) -> FakeNode {
+    func add(_ child: FakeInputNode) -> FakeInputNode {
         child.parentNode = self
         kids.append(child)
         return child
@@ -59,10 +59,10 @@ class FakeNode: AXNode, @unchecked Sendable {
 
     var name: String { identifier.isEmpty ? role : identifier }
 
-    var parent: (any AXNode)? { parentNode }
-    var focused: (any AXNode)? { nil }
-    var children: [any AXNode] { kids }
-    var windows: [any AXNode] { [] }
+    var parent: (any AXInputNode)? { parentNode }
+    var focused: (any AXInputNode)? { nil }
+    var children: [any AXInputNode] { kids }
+    var windows: [any AXInputNode] { [] }
 
     var selectedRange: NSRange? { range }
 
@@ -106,12 +106,12 @@ class FakeNode: AXNode, @unchecked Sendable {
         return .done
     }
 
-    func same(_ other: any AXNode) -> Bool { (other as? FakeNode) === self }
+    func same(_ other: any AXInputNode) -> Bool { (other as? FakeInputNode) === self }
 
-    func element(at point: CGPoint) -> (any AXNode)? { deepest(at: point) }
+    func element(at point: CGPoint) -> (any AXInputNode)? { deepest(at: point) }
 
     /// The smallest node at `point` (children before parents).
-    func deepest(at point: CGPoint) -> FakeNode? {
+    func deepest(at point: CGPoint) -> FakeInputNode? {
         guard frame?.contains(point) ?? true else { return nil }
         for k in kids.reversed() {
             if let hit = k.deepest(at: point) { return hit }
@@ -121,9 +121,9 @@ class FakeNode: AXNode, @unchecked Sendable {
 }
 
 /// The application element of the fake tree.
-final class FakeApp: FakeNode, @unchecked Sendable {
-    var focusedNode: FakeNode?
-    var windowNodes: [FakeNode] = []
+final class FakeApp: FakeInputNode, @unchecked Sendable {
+    var focusedNode: FakeInputNode?
+    var windowNodes: [FakeInputNode] = []
     private let log = Mutex<[String]>([])
 
     init(pid: pid_t = InputTesting.fakeTarget.pid) {
@@ -138,17 +138,17 @@ final class FakeApp: FakeNode, @unchecked Sendable {
 
     /// A window with `frame`, holding the nodes added to it.
     @discardableResult
-    func window(_ frame: CGRect) -> FakeNode {
-        let w = FakeNode("AXWindow", pid: pid, frame: frame)
+    func window(_ frame: CGRect) -> FakeInputNode {
+        let w = FakeInputNode("AXWindow", pid: pid, frame: frame)
         w.parentNode = self
         windowNodes.append(w)
         return w
     }
 
-    override var focused: (any AXNode)? { focusedNode }
-    override var windows: [any AXNode] { windowNodes }
+    override var focused: (any AXInputNode)? { focusedNode }
+    override var windows: [any AXInputNode] { windowNodes }
 
-    override func element(at point: CGPoint) -> (any AXNode)? {
+    override func element(at point: CGPoint) -> (any AXInputNode)? {
         for w in windowNodes {
             if let hit = w.deepest(at: point) { return hit }
         }
@@ -156,17 +156,17 @@ final class FakeApp: FakeNode, @unchecked Sendable {
     }
 }
 
-extension FakeNode {
-    static func button(_ id: String, _ frame: CGRect) -> FakeNode {
-        let b = FakeNode("AXButton", frame: frame)
+extension FakeInputNode {
+    static func button(_ id: String, _ frame: CGRect) -> FakeInputNode {
+        let b = FakeInputNode("AXButton", frame: frame)
         b.identifier = id
         b.title = id
         b.actions = [kAXPressAction]
         return b
     }
 
-    static func textField(_ id: String, _ frame: CGRect, text: String = "") -> FakeNode {
-        let f = FakeNode("AXTextField", frame: frame)
+    static func textField(_ id: String, _ frame: CGRect, text: String = "") -> FakeInputNode {
+        let f = FakeInputNode("AXTextField", frame: frame)
         f.identifier = id
         f.text = text
         f.range = NSRange(location: text.utf16.count, length: 0)

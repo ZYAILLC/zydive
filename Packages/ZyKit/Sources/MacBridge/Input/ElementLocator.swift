@@ -19,7 +19,7 @@ enum ElementLookupFailure: Error, Equatable {
 /// listed); the default below finds the element again by its place, role
 /// and names, which needs nothing but the table row.
 protocol ElementLocating: Sendable {
-    func locate(_ info: UIElementInfo, mapping: Mapping, app: any AXNode, pid: pid_t) -> Result<any AXNode, ElementLookupFailure>
+    func locate(_ info: UIElementInfo, mapping: Mapping, app: any AXInputNode, pid: pid_t) -> Result<any AXInputNode, ElementLookupFailure>
 }
 
 /// Finds an element at the centre of its listed rectangle (asking the
@@ -29,13 +29,13 @@ struct AXElementLocator: ElementLocating {
     /// Screenshot pixels a rectangle may move from rounding alone.
     static let tolerance = 2
 
-    func locate(_ info: UIElementInfo, mapping: Mapping, app: any AXNode, pid: pid_t) -> Result<any AXNode, ElementLookupFailure> {
+    func locate(_ info: UIElementInfo, mapping: Mapping, app: any AXInputNode, pid: pid_t) -> Result<any AXInputNode, ElementLookupFailure> {
         let c = info.rect.center
         let g = mapping.toGlobal(Double(c.x), Double(c.y))
         let point = CGPoint(x: g.x, y: g.y)
-        var candidates: [any AXNode] = []
+        var candidates: [any AXInputNode] = []
         if let hit = app.element(at: point) {
-            var n: (any AXNode)? = hit
+            var n: (any AXInputNode)? = hit
             for _ in 0..<6 {
                 guard let cur = n else { break }
                 candidates.append(cur)
@@ -73,8 +73,8 @@ struct AXElementLocator: ElementLocating {
         return candidates.isEmpty ? .failure(.missing("nothing of the target app at the element")) : .failure(.stale("element changed"))
     }
 
-    private static func descendants(of root: any AXNode, containing p: CGPoint, limit: Int) -> [any AXNode] {
-        var out: [any AXNode] = []
+    private static func descendants(of root: any AXInputNode, containing p: CGPoint, limit: Int) -> [any AXInputNode] {
+        var out: [any AXInputNode] = []
         var stack = root.children
         while let n = stack.popLast(), out.count < limit {
             guard let f = n.frame, f.contains(p) else { continue }
@@ -84,7 +84,7 @@ struct AXElementLocator: ElementLocating {
         return out
     }
 
-    static func sameNames(_ info: UIElementInfo, _ node: any AXNode) -> Bool {
+    static func sameNames(_ info: UIElementInfo, _ node: any AXInputNode) -> Bool {
         let pairs: [(String?, String)] = [
             (info.title, node.title), (info.label, node.label), (info.identifier, node.identifier),
             (info.placeholder, node.placeholder),
@@ -93,7 +93,7 @@ struct AXElementLocator: ElementLocating {
     }
 
     /// Whether `node` sits where the row's rectangle is.
-    static func samePlace(_ info: UIElementInfo, _ node: any AXNode, mapping: Mapping) -> Bool {
+    static func samePlace(_ info: UIElementInfo, _ node: any AXInputNode, mapping: Mapping) -> Bool {
         guard let frame = node.frame, let rect = pixelRect(frame, mapping: mapping) else { return false }
         let t = tolerance
         return abs(rect.x - info.rect.x) <= t && abs(rect.y - info.rect.y) <= t && abs(rect.maxX - info.rect.maxX) <= t
@@ -101,7 +101,7 @@ struct AXElementLocator: ElementLocating {
     }
 
     /// nil when `node` is still the listed element; otherwise why not.
-    static func compare(_ info: UIElementInfo, _ node: any AXNode, mapping: Mapping, pid: pid_t) -> String? {
+    static func compare(_ info: UIElementInfo, _ node: any AXInputNode, mapping: Mapping, pid: pid_t) -> String? {
         if node.pid != pid { return "element in another process" }
         if node.role != info.role { return "role changed" }
         if !sameNames(info, node) { return "label changed" }
