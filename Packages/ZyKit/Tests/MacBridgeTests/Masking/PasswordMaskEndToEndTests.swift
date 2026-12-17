@@ -69,7 +69,7 @@ enum MaskLive {
 
 /// The password mask on real apps. Live: these tests open windows and
 /// capture them, so they run only with `ZY_LIVE_TESTS=1` (scripts/e2e.sh).
-@Suite(.serialized) struct PasswordMaskEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct PasswordMaskEndToEndTests {
     // MARK: FixtureApp's password fields in the JPEG
 
     /// FixtureApp's native password field and its web page's password field
@@ -79,8 +79,10 @@ enum MaskLive {
           arguments: [true, false])
     func fixtureAppPasswordFieldsAreBlackInFrames(front: Bool) async throws {
         let app = try #require(FixtureAppSession.appURL)
+        // Normal windows: app capture takes only an app with a window at the
+        // normal level, and a floating FixtureApp has none.
         let fixture = try await FixtureAppSession(
-            app: app, section: "controls", environment: front ? ["ZY_FIXTURE_ACTIVATE": "1"] : [:])
+            app: app, section: "controls", floating: false, environment: front ? ["ZY_FIXTURE_ACTIVATE": "1"] : [:])
         defer { fixture.terminate() }
         let target = try #require(ProcessLookup.target(pid: fixture.pid))
         let ax = FixtureAX(pid: fixture.pid)
@@ -218,7 +220,7 @@ enum MaskLive {
 /// The never-look apps on real windows: a test app stands in for a password
 /// manager by putting its bundle id on the list. Live: run only with
 /// `ZY_LIVE_TESTS=1` (scripts/e2e.sh).
-@Suite(.serialized) struct NeverLookEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct NeverLookEndToEndTests {
     /// The password manager launches after the task started: the registry
     /// learns it at launch, a whole-display capture holds frames until its
     /// filter leaves it out, only its parts no other window covers are

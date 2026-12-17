@@ -13,7 +13,7 @@ import Testing
 /// two and moves the real pointer, so they run only with `ZY_LIVE_TESTS=1`
 /// (for example `ZY_LIVE_TESTS=1 scripts/e2e.sh --filter TakeoverInputEndToEndTests`).
 /// Afterwards the app that was in front and the pointer are put back.
-@Suite(.serialized) struct TakeoverInputEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct TakeoverInputEndToEndTests {
     static let available: Bool = {
         guard LiveTests.ready("TakeoverInputEndToEndTests") else { return false }
         let ok = AXIsProcessTrusted() && CGPreflightPostEventAccess()

@@ -16,8 +16,10 @@ final class TakeoverFixtureApp {
     let process: Process
     let logURL: URL
     let pid: pid_t
-    /// The pad's frame, Quartz global points (the whole content).
-    let rect: CGRect
+    /// The pad's frame, Quartz global points (the whole content): where the
+    /// window really is once it is on screen. The system may move a titled
+    /// window off the Dock, so this can differ from the frame asked for.
+    private(set) var rect: CGRect
 
     private init(process: Process, logURL: URL, rect: CGRect) {
         self.process = process
@@ -117,6 +119,12 @@ final class TakeoverFixtureApp {
             fixture.terminate()
             throw FixtureError.notReady
         }
+        if let ready = fixture.events("ready").first, let x = (ready["x"] as? NSNumber)?.doubleValue,
+            let y = (ready["y"] as? NSNumber)?.doubleValue, let w = (ready["w"] as? NSNumber)?.doubleValue,
+            let h = (ready["h"] as? NSNumber)?.doubleValue
+        {
+            fixture.rect = CGRect(x: x, y: y, width: w, height: h)
+        }
         let pid = fixture.pid
         let listed = await fixture.waitFor(5) {
             WindowStack.onScreen().contains { $0.ownerPID == pid }
@@ -207,7 +215,13 @@ final class TakeoverFixtureApp {
                 window.level = level
                 window.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
                 window.orderFrontRegardless()
-                log(["event": "ready", "pid": Int(getpid())])
+                // Where the content really is, Quartz global points: the
+                // system may have moved the window off the Dock.
+                let content = window.contentRect(forFrameRect: window.frame)
+                log([
+                    "event": "ready", "pid": Int(getpid()), "x": content.minX, "y": mainHeight - content.maxY,
+                    "w": content.width, "h": content.height,
+                ])
             }
             func applicationDidBecomeActive(_ n: Notification) {
                 window.makeKey()
