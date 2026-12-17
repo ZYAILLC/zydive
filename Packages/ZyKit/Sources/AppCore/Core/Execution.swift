@@ -71,6 +71,15 @@ public enum FailureCode: String, Hashable, Sendable, Codable, CaseIterable {
     case permissionMissing = "permission_missing"
     /// The command is not supported in this mode or on this target.
     case unsupported
+    /// The point is covered by another app's window (or by no window of the
+    /// target at all), so the input would not land where the model aimed.
+    case occluded
+    /// A text write was accepted but could not be read back. It is never
+    /// retried as an append, so nothing gets typed twice.
+    case replacementUnverified = "replacement_unverified"
+    /// Neither accessibility nor input sent to the process had any effect;
+    /// only takeover (the real mouse and keyboard) can do this.
+    case needsTakeover = "needs_takeover"
 }
 
 /// How an action was carried out.
