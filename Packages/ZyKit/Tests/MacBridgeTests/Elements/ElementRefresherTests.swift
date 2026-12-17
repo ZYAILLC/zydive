@@ -112,6 +112,23 @@ actor GatedReader: ElementReading {
         }
     }
 
+    /// The first frame of a task: planning waits for the table being read
+    /// instead of planning without one.
+    @Test func theFirstFramesTableIsWaitedForWhileItIsRead() async throws {
+        let reader = GatedReader()
+        let clock = ManualClock()
+        let feed = ElementFeed(clock: clock)
+        let refresher = ElementRefresher(reader: reader, feed: feed)
+        await refresher.frameArrived(Self.request(1))
+        let planning = Task { await feed.waitFor(seq: 1, width: 1000, height: 800, timeout: 0.2) }
+        #expect(await clock.waitForSleepers(1))
+        #expect(await Self.waitForReads(reader, 1))
+        await reader.releaseOne()
+        #expect(await planning.value?.id == "e1")
+        #expect(clock.now() == 0)
+        await refresher.drain()
+    }
+
     @Test func planningDoesNotWaitForASlowRead() async throws {
         let reader = GatedReader()
         let clock = ManualClock()

@@ -28,8 +28,10 @@ public actor ElementRefresher {
         self.feed = feed
     }
 
-    /// A new frame arrived: read its table, or queue it behind the running read.
-    public func frameArrived(_ request: ElementReadRequest) {
+    /// A new frame arrived: read its table, or queue it behind the running
+    /// read. The feed learns at once that a table for this frame is coming.
+    public func frameArrived(_ request: ElementReadRequest) async {
+        await feed.readStarted(seq: request.frameSeq)
         if running {
             if pending != nil { skipped += 1 }
             pending = request

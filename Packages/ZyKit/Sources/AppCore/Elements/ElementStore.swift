@@ -104,19 +104,36 @@ public actor ElementFeed {
         return changed
     }
 
-    public func clear() { store.clear() }
+    /// No table may stand in for the current frames (the read failed); a
+    /// read under way is no longer waited for.
+    public func clear() {
+        store.clear()
+        reading = nil
+    }
+
+    /// A table is being read for frames up to this one (set by the reader
+    /// when a read starts), so planning on such a frame waits for it even
+    /// before the first table ever arrived.
+    public private(set) var reading: UInt32?
+
+    /// The reader started reading the table of frame `seq`.
+    public func readStarted(seq: UInt32) {
+        reading = max(reading ?? 0, seq)
+    }
 
     /// The newest table for a frame of this size, waiting up to `timeout`
     /// seconds (on the session clock) for one read at or after frame `seq`
     /// when the newest is older. Returns at once when no table was ever
-    /// received. After the timeout the newest table of that size is
-    /// returned even if it is older; nil when there is none.
+    /// received and none is being read (no reader, or no permission to
+    /// read): the first frame of a task waits for the read under way. After
+    /// the timeout the newest table of that size is returned even if it is
+    /// older; nil when there is none.
     public func waitFor(seq: UInt32, width: Int, height: Int, timeout: Double) async -> ElementTable? {
         let end = clock.now() + timeout
         while true {
             if let t = store.latest, t.frameSeq >= seq { break }
             let left = end - clock.now()
-            if left <= 0 || store.received == 0 || Task.isCancelled { break }
+            if left <= 0 || (store.received == 0 && reading == nil) || Task.isCancelled { break }
             if await !changed(within: left) { break }
         }
         return store.forFrame(width: width, height: height)

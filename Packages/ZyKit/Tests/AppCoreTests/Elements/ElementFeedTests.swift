@@ -15,6 +15,39 @@ import TestSupport
         #expect(await feed.waitFor(seq: 5, width: S.w, height: S.h, timeout: 0.2) == nil)
     }
 
+    /// The first frame of a task: its table is being read, none arrived yet.
+    /// Planning waits for it (within the timeout) instead of going without.
+    @Test func theFirstTableIsWaitedForWhileItIsBeingRead() async throws {
+        let clock = ManualClock()
+        let feed = ElementFeed(clock: clock)
+        await feed.readStarted(seq: 1)
+        let waiting = Task { await feed.waitFor(seq: 1, width: S.w, height: S.h, timeout: 0.2) }
+        #expect(await clock.waitForSleepers(1))
+        await feed.put(try S.table(S.field, id: "t1", seq: 1))
+        #expect(await waiting.value?.id == "t1")
+        #expect(clock.now() == 0)
+    }
+
+    @Test func theFirstTableIsWaitedForAtMostTheTimeout() async throws {
+        let clock = ManualClock()
+        let feed = ElementFeed(clock: clock)
+        await feed.readStarted(seq: 1)
+        let waiting = Task { await feed.waitFor(seq: 1, width: S.w, height: S.h, timeout: 0.2) }
+        #expect(await clock.waitForSleepers(1))
+        clock.advance(by: 0.2)
+        #expect(await waiting.value == nil)
+    }
+
+    /// A read that failed is not waited for: without a table nothing is waited for again.
+    @Test func afterAFailedReadThereIsNoWait() async {
+        let clock = ManualClock()
+        let feed = ElementFeed(clock: clock)
+        await feed.readStarted(seq: 1)
+        await feed.clear()
+        #expect(await feed.waitFor(seq: 1, width: S.w, height: S.h, timeout: 0.2) == nil)
+        #expect(clock.sleeperCount == 0)
+    }
+
     @Test func aTableAlreadyReadForTheFrameReturnsAtOnce() async throws {
         let clock = ManualClock()
         let feed = ElementFeed(clock: clock)
