@@ -1,0 +1,98 @@
+import Foundation
+
+/// A task the user asked for.
+public struct TaskRequest: Sendable {
+    /// The request in the user's own words.
+    public var text: String
+    public var mode: RunMode
+    public var origin: RequestOrigin
+    /// BCP 47 code of the language the user spoke or typed.
+    public var language: String
+    public var preferences: UserPreferences
+
+    public init(
+        _ text: String, mode: RunMode, origin: RequestOrigin = .user, language: String = "en",
+        preferences: UserPreferences = .none
+    ) {
+        self.text = text
+        self.mode = mode
+        self.origin = origin
+        self.language = language
+        self.preferences = preferences
+    }
+}
+
+/// Why a task ended. The UI looks up its text by this value; `canContinue`
+/// says whether "Continue" is offered.
+public enum EndReason: String, Hashable, Sendable, Codable {
+    /// Finished and the completion check agreed (or nothing had to be checked).
+    case done
+    /// The model said it finished but the check could not confirm it.
+    case unverified
+    /// A dry run listed its steps.
+    case planned
+    /// Guide mode answered.
+    case answered
+    case roundLimit = "round_limit"
+    case timeLimit = "time_limit"
+    case noProgress = "no_progress"
+    /// The same actions a third time with nothing changing on screen.
+    case repeating
+    /// Actions failed several times in a row.
+    case failures
+    /// A hard safety rule refused actions twice.
+    case hardDenied = "hard_denied"
+    /// The user declined a confirmation.
+    case declined
+    /// The model's usage limit is reached.
+    case quota
+    /// The model kept failing, or cannot be used as set up.
+    case modelFailed = "model_failed"
+    /// No screen frame arrived.
+    case noFrames = "no_frames"
+    /// The user dismissed the model's question.
+    case questionDismissed = "question_dismissed"
+    /// The user stopped the task.
+    case stopped
+
+    /// Limits that the user may lift by continuing; the counts start again.
+    public var canContinue: Bool {
+        switch self {
+        case .roundLimit, .timeLimit, .noProgress: true
+        default: false
+        }
+    }
+}
+
+/// How the last task ended, with what the island shows next to it.
+public struct EngineEnd: Hashable, Sendable {
+    public let outcome: TaskOutcome
+    public let reason: EndReason
+    public let rounds: Int
+    /// Plan steps marked finished.
+    public let stepsDone: Int
+    /// Actions that ran.
+    public let actions: Int
+}
+
+/// One line of a dry run, as listed to the user.
+public struct PlannedStep: Hashable, Sendable {
+    /// The line as the model wrote it (typed text left out).
+    public let text: String
+    /// The line would ask the user first.
+    public let asksFirst: Bool
+    /// A safety rule would refuse it.
+    public let refused: Bool
+}
+
+/// Text for the island's step list: the line as written, without the text a
+/// line would type (it may be a secret).
+enum StepText {
+    static func of(_ line: ParsedLine) -> String {
+        switch line.command {
+        case .type: return "type"
+        case .typeElement(let e, _): return "type #\(e.number)"
+        default: return line.asWritten
+        }
+    }
+}
