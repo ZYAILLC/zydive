@@ -61,31 +61,3 @@ public enum OwnWindows {
         return (drawWindows, drawVisible)
     }
 }
-
-/// What the whole-display capture filter does with this app's own windows.
-public enum OwnWindowFilter: Equatable, Sendable {
-    /// Leave out this app, except these windows (the drawing layer).
-    case excludeApp(except: [UInt32])
-    /// Show this app's windows, except these.
-    case excludeWindows([UInt32])
-
-    /// `includeOwn`: the model may see this app's windows (never set by the
-    /// capture: the island, settings and history are always left out).
-    /// `drawVisible`: the model sees its own drawings (only while explaining).
-    public static func choose(includeOwn: Bool, drawVisible: Bool, drawWindows: [UInt32]) -> OwnWindowFilter {
-        switch (includeOwn, drawVisible) {
-        case (false, true): return .excludeApp(except: drawWindows)
-        case (false, false): return .excludeApp(except: [])
-        case (true, true): return .excludeWindows([])
-        case (true, false): return .excludeWindows(drawWindows)
-        }
-    }
-
-    /// True when a window with this id ends up in the frames.
-    public func shows(_ id: UInt32, isOurs: Bool) -> Bool {
-        switch self {
-        case .excludeApp(let except): return !isOurs || except.contains(id)
-        case .excludeWindows(let ids): return !ids.contains(id)
-        }
-    }
-}
