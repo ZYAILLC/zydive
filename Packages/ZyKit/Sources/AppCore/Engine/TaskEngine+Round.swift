@@ -374,6 +374,8 @@ extension TaskEngine {
             return
         }
 
+        // A line that failed may still have moved the focus part way.
+        if command.usesInput, command.mayLeaveFocus { round?.focusSet = nil }
         let code = report.result.code ?? .eventFailed
         if showStep {
             let status: StepUpdate.Status = code == .cancelled ? .skipped : .failed
@@ -493,12 +495,17 @@ extension TaskEngine {
 
     /// After `focus #N` or `press #N` on a text input: does the focus now sit
     /// there? Then a plain `type` later in the round counts as `type #N`.
+    /// Any other line that may move the focus (a click, Tab, `open` ...)
+    /// forgets it, whether it ran or failed part way.
     func noteFocus(after command: Command) async {
         let number: Int
         switch command {
         case .focusElement(let e), .pressElement(let e): number = e.number
-        default: return
+        default:
+            if command.mayLeaveFocus { round?.focusSet = nil }
+            return
         }
+        round?.focusSet = nil
         guard let el = round?.table?.items[number], let focus = await deps.probe?.focus() else { return }
         let f = focus.element
         if f.role == el.role, (f.title ?? f.label) == (el.title ?? el.label) { round?.focusSet = number }

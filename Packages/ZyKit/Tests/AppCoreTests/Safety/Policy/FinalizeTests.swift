@@ -113,6 +113,67 @@ import Testing
         #expect(f.askReason == .returnMaySend && f.step == .inOrder)
     }
 
+    /// A table whose #1 is a search field, where Return never sends.
+    static let searchTable = ElementTable(
+        id: Kit.tableID, frameSeq: 1, items: [1: Kit.el(1, "AXSearchField", title: "Search")], truncated: false)
+
+    /// `focus #1` focused the search field earlier in the round (`focusSet`);
+    /// `focus` is the focus read now.
+    static func afterFocusOne(_ focus: FocusInfo?) -> PolicyContext {
+        var c = Kit.context(focus: focus, focusSet: 1)
+        c.table = searchTable
+        return c
+    }
+
+    /// `focus #1` (a search field), then a click into the message body, then
+    /// Return: the Return goes to the message body, so it may send. The
+    /// round's focused element no longer stands for the focus.
+    @Test func returnAfterAClickMovedTheFocusOnAsksAgainstTheLiveFocus() async {
+        let judge = ScriptedJudge(.score(0.1, .other))
+        let gate = Kit.gate(judge)
+        let search = Kit.focus("AXSearchField", title: "Search")
+        let body = Kit.focus("AXTextArea", title: "Message body")
+        let enter = Kit.line("press return", table: Self.searchTable)
+        // Assessed while the focus still sat in the search field: harmless.
+        let early = await gate.assess(enter, context: Self.afterFocusOne(search))
+        #expect(early.allowed)
+        // As it runs, the focus is in the message body.
+        let f = await gate.finalize(early, line: enter, context: Self.afterFocusOne(body))
+        #expect(f.askReason == .returnMaySend && f.kind == .send && f.step == .inOrder)
+        #expect(f.targetName == "Message body")
+        // Assessed afresh with the focus moved: the same, without the judge.
+        let fresh = await gate.assess(enter, context: Self.afterFocusOne(body))
+        #expect(fresh.askReason == .returnMaySend && fresh.targetName == "Message body")
+    }
+
+    /// The focus could not be read when Return runs: unknown focus asks,
+    /// even though `focus #1` set it earlier in the round.
+    @Test func returnWithTheFocusUnknownAsksEvenAfterFocusSet() async {
+        let gate = Kit.gate(ScriptedJudge(.score(0.1, .other)))
+        let enter = Kit.line("press return", table: Self.searchTable)
+        let v = await gate.assess(enter, context: Self.afterFocusOne(nil))
+        #expect(v.askReason == .unknownFocus)
+        let space = await gate.assess(Kit.line("press space", table: Self.searchTable), context: Self.afterFocusOne(nil))
+        #expect(space.askReason == .unknownFocus)
+    }
+
+    /// Typing after the focus moved is no `type #1`: no fast lane, and the
+    /// judge is told about the element that has the focus now.
+    @Test func typingAfterTheFocusMovedOnIsJudgedOnTheLiveFocus() async {
+        let judge = ScriptedJudge(.score(0.1, .other))
+        let gate = Kit.gate(judge)
+        let body = Kit.focus("AXTextArea", title: "Message body")
+        let type = Kit.line(#"type "hello""#, table: Self.searchTable)
+        let v = await gate.assess(type, context: Self.afterFocusOne(body))
+        #expect(v.step == .judge && !v.axOnly)
+        #expect(judge.asked.count == 1)
+        #expect(judge.asked.first?.contains("Message body") == true, "\(judge.asked)")
+        #expect(judge.asked.first?.contains("Search") == false)
+        // Still on the search field: the round's element stands for it.
+        let still = await gate.assess(type, context: Self.afterFocusOne(Kit.focus("AXSearchField", title: "Search")))
+        #expect(still.step == .fastLane && still.axOnly)
+    }
+
     @Test func finalizeNeverLoosensARefusal() async {
         let gate = Kit.gate()
         let line = Kit.line("press cmd+option+escape")

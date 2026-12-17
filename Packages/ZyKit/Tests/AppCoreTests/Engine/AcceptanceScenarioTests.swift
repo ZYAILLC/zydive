@@ -161,6 +161,30 @@ import Testing
         #expect(h.context(1).contains("stale_target"))
     }
 
+    /// `focus #1` puts the focus in the search field, a click then moves it
+    /// into the message body. Return must be checked against where the focus
+    /// is now (the body, where it may send), not the field `focus #1` set.
+    @Test func returnAfterAClickMovedTheFocusAsksFirst() async throws {
+        let users = ScriptedUsers(.answer(.refuse))
+        let h = try await Harness([.lines("focus #1", "click 210 310", "press return")], users: users, front: Self.fixture)
+        let search = Self.item(1, "AXSearchField", title: "Search mail", identifier: "mail-search", x: 40, y: 60)
+        let body = Self.item(2, "AXTextArea", title: "Message body", identifier: "message-body", x: 200, y: 300)
+        h.probe.set { $0.focus = Self.focus("AXSearchField", name: "Search mail", identifier: "mail-search") }
+        h.input.onPerformed { line in
+            if case .click = line.command {
+                h.probe.set { $0.focus = Self.focus("AXTextArea", name: "Message body", identifier: "message-body") }
+            }
+        }
+        await h.show(front: Self.fixture, elements: [search, body])
+        await h.start("Find the invoice from Lin")
+        let end = await h.finish()
+        #expect(h.recording.performedLines == ["focus #1", "click 210 310"], "Return never sent")
+        #expect(users.confirms.count == 1, "\(users.confirms.map(\.reason))")
+        #expect(users.confirms.first?.reason == .returnMaySend)
+        #expect(users.confirms.first?.kind == .send)
+        #expect(end?.reason == .declined)
+    }
+
     @Test func returnInTheChatAsksFirst() async throws {
         let users = ScriptedUsers(.answer(.refuse))
         let h = try await Harness([.lines("type #4 \"See you then\"", "press return")], users: users, front: Self.fixture)

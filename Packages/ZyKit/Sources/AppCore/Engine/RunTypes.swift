@@ -21,7 +21,8 @@ public struct RunContext: Sendable {
     /// Keys and buttons earlier lines of this round hold (not yet run).
     public var plannedHeld: Set<String>
     /// The element number this round's `focus #N` / `press #N` gave keyboard
-    /// focus, after the runner saw the focus arrive there.
+    /// focus, after the runner saw the focus arrive there; forgotten after
+    /// any later line that may move the focus.
     public var focusSetThisRound: Int?
     /// In takeover mode keys go to the app in front: the app they must go
     /// to (the one `open` started, or the round's app). Nil: not checked.

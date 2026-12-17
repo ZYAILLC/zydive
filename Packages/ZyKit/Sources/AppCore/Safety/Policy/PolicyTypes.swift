@@ -113,6 +113,8 @@ public struct PolicyContext: Sendable {
     public var secureInput: Bool
     /// The element number that `focus #N` or `press #N` of this round gave
     /// keyboard focus, after the runner checked focus really moved there.
+    /// The gate uses it only while `focus` (read now) is still that element;
+    /// otherwise the live focus is the target.
     public var focusSetThisRound: Int?
     /// Keys and buttons earlier lines of this round hold down (not yet run).
     public var plannedHeld: Set<String>

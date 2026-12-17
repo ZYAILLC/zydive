@@ -53,6 +53,16 @@ extension Command {
         }
     }
 
+    /// After this line the element a `focus #N` or `press #N` of the round
+    /// focused may no longer have the focus: everything that may move it,
+    /// except typing plain text (no Tab or line break) into it.
+    var mayLeaveFocus: Bool {
+        if case .type(let text) = self {
+            return text.unicodeScalars.contains { $0 == "\t" || $0 == "\n" || $0 == "\r" }
+        }
+        return movesFocus
+    }
+
     /// The safety check of this line reads the focused element.
     var readsFocus: Bool {
         switch self {

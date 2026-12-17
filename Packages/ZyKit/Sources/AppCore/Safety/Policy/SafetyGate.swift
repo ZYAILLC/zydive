@@ -25,6 +25,9 @@ struct LineFacts: Sendable {
     /// The fast lane may decide (off when the runner assesses again after
     /// accessibility could not set the focus).
     let allowFast: Bool
+    /// The table element this round's `focus #N` / `press #N` focused, only
+    /// while the focus read just now is still that element.
+    let roundFocus: UIElementInfo?
 
     var targetName: String { targets.first?.name ?? "" }
 
@@ -166,10 +169,16 @@ public actor SafetyGate {
         }
         let rule = RuleCommand(command, element: element)
         var targets: [RuleElement] = []
-        let focusTarget: RuleElement? = {
-            if let n = context.focusSetThisRound, let e = context.table?.items[n] { return RuleElement(e) }
-            return context.focus?.element
+        // The round's focused element stands for the focus only while the
+        // focus read just now is still on it: a later click, Tab or `open`
+        // may have moved it, and then the live focus is the target.
+        let roundFocus: UIElementInfo? = {
+            guard let n = context.focusSetThisRound, let e = context.table?.items[n], let live = context.focus,
+                Self.sameElement(live.element, e)
+            else { return nil }
+            return e
         }()
+        let focusTarget: RuleElement? = roundFocus.map(RuleElement.init) ?? context.focus?.element
         switch command {
         case .pressElement, .typeElement, .focusElement:
             targets = element.map { [RuleElement($0)] } ?? []
@@ -197,7 +206,21 @@ public actor SafetyGate {
         }
         return LineFacts(
             lineID: id, command: command, verb: verb, rule: rule, element: element, invalidElement: invalid,
-            targets: targets, secure: secure, held: held, link: link, linkError: linkError, allowFast: allowFast)
+            targets: targets, secure: secure, held: held, link: link, linkError: linkError, allowFast: allowFast,
+            roundFocus: roundFocus)
+    }
+
+    /// The focus read now is the listed element: same role and the same
+    /// non-empty name (title, else label).
+    static func sameElement(_ focus: RuleElement, _ e: UIElementInfo) -> Bool {
+        func name(_ title: String?, _ label: String?) -> String? {
+            let n = (title ?? label)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return n?.isEmpty == false ? n : nil
+        }
+        guard focus.role == e.role, let a = name(focus.title, focus.label), let b = name(e.title, e.label) else {
+            return false
+        }
+        return a == b
     }
 
     static func isSecure(_ el: RuleElement) -> Bool {
@@ -229,7 +252,7 @@ public actor SafetyGate {
         case .elementType:
             if allowFast, let v = fastLane(facts, rule: facts.rule, planned: planned) { return v }
         case .typeFocused:
-            if allowFast, let n = context.focusSetThisRound, let e = context.table?.items[n] {
+            if allowFast, let e = facts.roundFocus {
                 let asTyped = RuleCommand(verb: "el_type", text: facts.rule.text, element: RuleElement(e))
                 if let v = fastLane(facts, rule: asTyped, planned: planned) { return v }
             }
@@ -354,7 +377,9 @@ public actor SafetyGate {
             }
             let plain = rules.keysDown(facts.rule, planned).isSubset(of: GateRules.keys(["return", "shift"]))
             let app = plain ? context.app?.bundleID : nil
-            if facts.targets.contains(where: { FieldRules.returnMaySend($0, app: app) }) {
+            // The focus read now as well as the target: Return goes wherever the focus is.
+            let live = facts.rule.element == nil ? context.focus.map { [$0.element] } ?? [] : []
+            if (facts.targets + live).contains(where: { FieldRules.returnMaySend($0, app: app) }) {
                 return ask(.returnMaySend, .send, "return_may_send")
             }
         }
