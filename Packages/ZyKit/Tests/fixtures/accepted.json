@@ -1,0 +1,27 @@
+{
+ "about": "Cases of the parity data where ZyDive deliberately answers differently from Freefall's Python reference. Each entry names the case by its input and says why. Only differences in the stricter or safer direction are allowed; the parity tests check each entry for what makes it acceptable and fail when an entry no longer differs.",
+ "act.plans": [
+  {
+   "in": {
+    "verb": "type",
+    "args": {
+     "text": "ééééééééééééééééééééé🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂x"
+    },
+    "m": [
+     1440,
+     900,
+     0.0,
+     0.0,
+     720.0,
+     450.0,
+     1
+    ],
+    "held": [
+     [],
+     null
+    ]
+   },
+   "reason": "Typing is split into unicode events of at most 20 UTF-16 units, never inside a character. macOS CGEventKeyboardSetUnicodeString takes at most 20 UTF-16 units per event; Python counts 20 code points, so a chunk of emoji (2 units each) would be cut short by the OS and characters lost. The same text is typed, in smaller events."
+  }
+ ]
+}

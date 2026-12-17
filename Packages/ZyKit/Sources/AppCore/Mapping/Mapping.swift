@@ -31,7 +31,8 @@ public struct DisplayGeometry: Equatable, Sendable, Codable {
     }
 }
 
-/// Screenshot pixels <-> Quartz global points. Pure math; mirrors `act/mapping.py`.
+/// Screenshot pixels <-> Quartz global points. Pure math, as Freefall's
+/// `act/mapping.py` computes it.
 /// Retina is handled by mapping to points, never backing pixels.
 public struct Mapping: Equatable, Sendable {
     public var shotW: Int
@@ -52,12 +53,22 @@ public struct Mapping: Equatable, Sendable {
         return (max(1, Int((pw * k).rounded())), max(1, Int((ph * k).rounded())))
     }
 
+    /// The centre of screenshot pixel (x, y), clamped to the screenshot, in
+    /// global points rounded to 0.1.
     public func toGlobal(_ x: Double, _ y: Double) -> (x: Double, y: Double) {
         let cx = min(max(x, 0), Double(shotW - 1))
         let cy = min(max(y, 0), Double(shotH - 1))
         let gx = display.x + (cx + 0.5) * display.widthPt / Double(shotW)
         let gy = display.y + (cy + 0.5) * display.heightPt / Double(shotH)
-        return ((gx * 10).rounded() / 10, (gy * 10).rounded() / 10)
+        return (Self.round1(gx), Self.round1(gy))
+    }
+
+    /// Python's `round(x, 1)`: the one-decimal value nearest to the exact
+    /// binary value of `x`, ties to even (0.25 -> 0.2, 2.675 -> 2.7).
+    /// `(x * 10).rounded() / 10` differs: the product is rounded first.
+    public static func round1(_ x: Double) -> Double {
+        guard x.isFinite else { return x }
+        return Double(String(format: "%.1f", x)) ?? x
     }
 
     /// Global point -> screenshot pixel, or nil if not on this display.
