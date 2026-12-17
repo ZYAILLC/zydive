@@ -16,7 +16,9 @@ import Dispatch
 ///
 /// Like `AXWorker`, an actor on its own serial queue: the accessibility
 /// calls block, so they never run on the main thread or the shared pool.
-/// Values (typed text) are never read.
+/// Values (typed text) are never read, with one exception: the value of a
+/// focused browser address bar (never a password field), which the
+/// new-site check of Return needs.
 public actor MacTargetProbe: TargetProbe {
     private let queue: DispatchSerialQueue
     public nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
@@ -81,8 +83,27 @@ public actor MacTargetProbe: TargetProbe {
 
     public func focus() async -> FocusInfo? {
         guard let t = readable() else { return nil }
-        guard let focused = ElementWalk.focus(root: AXNode.application(pid: t.pid)) else { return nil }
-        return Self.focusInfo(focused)
+        let app = AXNode.application(pid: t.pid)
+        guard let focused = ElementWalk.focus(root: app) else { return nil }
+        var info = Self.focusInfo(focused)
+        let running = NSRunningApplication(processIdentifier: t.pid)
+        let ref = AppRef(name: running?.localizedName ?? "", bundleID: t.bundleID ?? running?.bundleIdentifier, pid: t.pid)
+        if Self.readsValue(info, app: ref) {
+            // Read again from the same focused node only when it is still
+            // the address bar the rules recognised.
+            if let node = app.focused, let again = ElementWalk.focus(root: app), Self.focusInfo(again) == info {
+                info.value = node.value
+            }
+        }
+        return info
+    }
+
+    /// The focused element's value is read only for a browser address bar:
+    /// Return there checks the address about to open. Never for a password
+    /// field (its role is reported as `AXSecureTextField`, which no address
+    /// bar rule accepts).
+    static func readsValue(_ info: FocusInfo, app: AppRef?) -> Bool {
+        info.element.role != "AXSecureTextField" && ReturnRule.isAddressBar(info, app: app)
     }
 
     public func secureInput() async -> Bool { SecureInput.isEnabled }

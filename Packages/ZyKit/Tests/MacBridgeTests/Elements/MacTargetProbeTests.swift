@@ -38,7 +38,7 @@ import Testing
         }
     }
 
-    @Test func theFocusKeepsRoleNameDialogAndPlaceButNoValue() {
+    @Test func theFocusKeepsRoleNameDialogAndPlaceButNoValueOfItsOwn() {
         let focused = FocusedElement(
             role: "AXSecureTextField", subrole: "", name: "Password", identifier: "password-field", dialog: "",
             traits: ElementTraits(inWebArea: true, inToolbar: false))
@@ -52,6 +52,26 @@ import Testing
         #expect(info.value == nil)
         // The rules see it as a password field.
         #expect(SafetyGate.isSecure(info.element))
+    }
+
+    /// Values are read only for a browser's address bar (the new-site
+    /// check of Return needs the address), never for a password field or
+    /// any other field.
+    @Test func onlyAnAddressBarHasItsValueRead() {
+        let chrome = AppRef(name: "Google Chrome", bundleID: "com.google.Chrome", pid: 7)
+        let notes = AppRef(name: "Notes", bundleID: "com.apple.Notes", pid: 8)
+        func info(_ role: String, name: String = "", id: String = "", toolbar: Bool = false, web: Bool = false) -> FocusInfo {
+            MacTargetProbe.focusInfo(
+                FocusedElement(
+                    role: role, name: name, identifier: id, traits: ElementTraits(inWebArea: web, inToolbar: toolbar)))
+        }
+        #expect(MacTargetProbe.readsValue(info("AXTextField", name: "Address and search bar"), app: chrome))
+        #expect(MacTargetProbe.readsValue(info("AXTextField", toolbar: true), app: chrome))
+        #expect(!MacTargetProbe.readsValue(info("AXTextField", toolbar: true, web: true), app: chrome))
+        #expect(!MacTargetProbe.readsValue(info("AXTextField", name: "Message"), app: chrome))
+        #expect(!MacTargetProbe.readsValue(info("AXTextField", toolbar: true), app: notes))
+        #expect(!MacTargetProbe.readsValue(info("AXSecureTextField", name: "Address and search bar", toolbar: true), app: chrome))
+        #expect(!MacTargetProbe.readsValue(info("AXTextArea", name: "Address and search bar"), app: chrome))
     }
 
     @Test func aPidOfAnotherAppIsNotTheNamedApp() {
