@@ -1,4 +1,5 @@
 // Portions derived from Freefall (MIT). See NOTICE.
+import AppCore
 import AppKit
 import Foundation
 
@@ -8,12 +9,12 @@ public enum OpenOutcome: Equatable, Sendable {
     case opened(bundleID: String?)
     case notFound
     case failed
-    /// Not something this opener handles (links go through the link rules).
+    /// A link the link rules refuse.
     case unsupported
 }
 
-/// Opens apps for `open "name"`. Background mode never brings anything
-/// forward.
+/// Opens what `open "name"` names. Background mode asks Launch Services
+/// not to bring anything forward.
 public protocol AppOpening: Sendable {
     func open(_ name: String, activate: Bool) async -> OpenOutcome
 
@@ -24,30 +25,90 @@ public protocol AppOpening: Sendable {
     func bundleID(for name: String) async -> String?
 }
 
-/// Opens apps through Launch Services, found by bundle id or by name
-/// (running apps first, then the usual Applications folders).
+/// Opens what `open "name"` names through Launch Services: an http(s) link
+/// or a mailto draft in the default app, a plain folder in Finder, or an app
+/// found by bundle id or by name (running apps first, then the usual
+/// Applications folders). Never a file, a package or a program by path, and
+/// never a link the link rules refuse (`OpenTarget`); the safety gate has
+/// asked about new web sites before this runs.
 public struct WorkspaceOpener: AppOpening {
     public init() {}
 
-    public func open(_ name: String, activate: Bool) async -> OpenOutcome {
+    /// What `open(name)` will open, decided without touching anything.
+    public enum Plan: Equatable, Sendable {
+        case link(URL)
+        case folder(URL)
+        /// An app by name or bundle id, looked up when it opens.
+        case app(String)
+        /// A link the link rules refuse.
+        case refused
+    }
+
+    /// Pure: links first (a name with a URL scheme never falls through to an
+    /// app), then plain folders (paths and well-known home folders), else an app.
+    public static func plan(
+        _ name: String, home: String, isFolder: (String) -> Bool, list: (String) -> [String] = { _ in [] }
+    ) -> Plan {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.contains("://") || trimmed.lowercased().hasPrefix("mailto:") { return .unsupported }
-        guard let url = await Self.resolve(trimmed) else { return .notFound }
+        do {
+            if let url = try OpenTarget.linkURL(trimmed) { return .link(url) }
+        } catch {
+            return .refused
+        }
+        if case .folder(let path)? = OpenTarget.resolve(trimmed, home: home, isFolder: isFolder, list: list) {
+            return .folder(URL(fileURLWithPath: path, isDirectory: true))
+        }
+        return .app(trimmed)
+    }
+
+    /// An existing directory that is not a package (an app, a bundle).
+    static func isPlainFolder(_ path: String) -> Bool {
+        var dir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: path, isDirectory: &dir), dir.boolValue else { return false }
+        return !NSWorkspace.shared.isFilePackage(atPath: path)
+    }
+
+    static func plan(_ name: String) -> Plan {
+        plan(name, home: FileManager.default.homeDirectoryForCurrentUser.path, isFolder: isPlainFolder)
+    }
+
+    public func open(_ name: String, activate: Bool) async -> OpenOutcome {
         let config = NSWorkspace.OpenConfiguration()
         config.activates = activate
-        do {
-            let app = try await NSWorkspace.shared.openApplication(at: url, configuration: config)
-            return .opened(bundleID: app.bundleIdentifier)
-        } catch {
-            return .failed
+        switch Self.plan(name) {
+        case .refused:
+            return .unsupported
+        case .link(let url), .folder(let url):
+            do {
+                let app = try await NSWorkspace.shared.open(url, configuration: config)
+                return .opened(bundleID: app.bundleIdentifier)
+            } catch {
+                return .failed
+            }
+        case .app(let trimmed):
+            guard let url = await Self.resolve(trimmed) else { return .notFound }
+            do {
+                let app = try await NSWorkspace.shared.openApplication(at: url, configuration: config)
+                return .opened(bundleID: app.bundleIdentifier)
+            } catch {
+                return .failed
+            }
         }
     }
 
     public func bundleID(for name: String) async -> String? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.contains("://") || trimmed.lowercased().hasPrefix("mailto:") { return nil }
+        switch Self.plan(trimmed) {
+        case .refused:
+            return nil
+        case .link(let url), .folder(let url):
+            return NSWorkspace.shared.urlForApplication(toOpen: url).flatMap { Bundle(url: $0)?.bundleIdentifier }
+        case .app:
+            break
+        }
         if let url = await Self.resolve(trimmed) { return Bundle(url: url)?.bundleIdentifier }
-        // A path: an app bundle itself, or a file or folder and the app that opens it.
+        // A path: an app bundle itself, or a file and the app that opens it
+        // (checked against the never-look list; `open` itself refuses files).
         let path = (trimmed as NSString).expandingTildeInPath
         guard path.hasPrefix("/"), FileManager.default.fileExists(atPath: path) else { return nil }
         let url = URL(fileURLWithPath: path)

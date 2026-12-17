@@ -4,7 +4,7 @@ import Foundation
 
 /// Modifier keys left down by a run that crashed or was killed while it
 /// held them: macOS still thinks ⌘ or ⇧ is pressed, and every key the user
-/// types becomes a shortcut. Checked at launch (and at exit).
+/// types becomes a shortcut. The app calls `release` at launch.
 ///
 /// A modifier is stray when the session's combined state has it but the
 /// hardware keyboard does not (nobody is physically holding it). Each one
@@ -63,8 +63,9 @@ public enum StrayModifiers {
 }
 
 /// A small file naming the keys this app holds down right now, so the next
-/// launch can let go of them after a crash. Written when keys go down,
-/// removed when everything is let go. Key names only, nothing typed.
+/// launch can let go of them after a crash. The input backend writes it
+/// whenever its held keys change (`InputEnvironment.heldRecord`) and
+/// removes it when everything is let go. Key names only, nothing typed.
 public struct HeldKeysRecord: Sendable {
     public let url: URL
 

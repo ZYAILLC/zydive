@@ -29,6 +29,10 @@ public struct InputEnvironment: Sendable {
     public var textSettle: Double
     /// Blocking sleep on the input queue, in seconds.
     public var blockingSleep: @Sendable (Double) -> Void
+    /// Where the keys held right now are written, so the next launch can let
+    /// go of them after a crash (`StrayModifiers.release`); nil: not written.
+    /// The app passes `HeldKeysRecord.standard()`.
+    public var heldRecord: HeldKeysRecord?
     var locator: any ElementLocating = AXElementLocator()
     /// The accessibility element of a process (tests use fake trees).
     var accessibility: @Sendable (pid_t) -> any AXInputNode = { AXHandle.application(pid: $0) }
@@ -42,8 +46,10 @@ public struct InputEnvironment: Sendable {
         opener: any AppOpening = WorkspaceOpener(), ownPID: pid_t = getpid(),
         neverLook: NeverLookGuard = NeverLookGuard(list: NeverLookList(bundleIDs: NeverLookList.defaultBundleIDs)),
         useAccessibility: Bool = true, textSettle: Double = 0.2,
-        blockingSleep: @escaping @Sendable (Double) -> Void = { usleep(useconds_t(max(0, $0) * 1_000_000)) }
+        blockingSleep: @escaping @Sendable (Double) -> Void = { usleep(useconds_t(max(0, $0) * 1_000_000)) },
+        heldRecord: HeldKeysRecord? = nil
     ) {
+        self.heldRecord = heldRecord
         self.clock = clock
         self.stop = stop
         self.poster = poster ?? CGEventPoster(stop: stop, layout: layout, windows: windows, ownPID: ownPID)
@@ -101,6 +107,7 @@ public actor MacInputBackend: InputBackend {
         env = environment
         let sleep = environment.blockingSleep
         let session = InputSession(poster: environment.poster, stop: environment.stop, clock: environment.clock) { sleep($0) }
+        if let record = environment.heldRecord { session.onHeldKeys = { record.write($0) } }
         self.session = session
         background = BackgroundInput(session: session, env: environment)
         self.takeover = takeover?(session)
@@ -210,7 +217,7 @@ public actor MacInputBackend: InputBackend {
         return ActionResult(ok: true, via: .none, postedAt: env.clock.now())
     }
 
-    /// `open "app"`: background never brings it forward. An app on the
+    /// `open "app"`, a folder or a link: background asks not to bring it forward. An app on the
     /// never-look list, or a file or folder that would open in one, is
     /// refused before anything launches.
     private func open(_ name: String, mode: RunMode) async -> ActionResult {
@@ -226,9 +233,9 @@ public actor MacInputBackend: InputBackend {
                 return .failure(.denied, detail: Self.neverLookDetail + "; it opened but will not be operated")
             }
             return ActionResult(ok: true, detail: "opened \(bundleID ?? "app")", via: .launch, postedAt: t)
-        case .notFound: return .failure(.notFound, detail: "no app by that name")
-        case .failed: return .failure(.eventFailed, detail: "the app did not open")
-        case .unsupported: return .failure(.unsupported, detail: "links open through the link rules")
+        case .notFound: return .failure(.notFound, detail: "no app or folder by that name")
+        case .failed: return .failure(.eventFailed, detail: "it did not open")
+        case .unsupported: return .failure(.denied, detail: "the link rules refuse this link")
         }
     }
 }

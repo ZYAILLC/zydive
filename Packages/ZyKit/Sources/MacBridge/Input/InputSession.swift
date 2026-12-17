@@ -27,6 +27,9 @@ public final class InputSession {
     public private(set) var postedCount = 0
     /// `SessionClock` time of the last posted event.
     public private(set) var lastPostedAt: Double?
+    /// Hears the names of the keys held whenever they change (the held-keys
+    /// record for the next launch).
+    var onHeldKeys: (([String]) -> Void)?
 
     init(poster: any EventPosting, stop: InputStopSignal, clock: any SessionClock, sleep: @escaping (Double) -> Void) {
         self.poster = poster
@@ -110,6 +113,8 @@ public final class InputSession {
     }
 
     private func track(_ e: OSEvent, target: PostTarget) {
+        let keysBefore = held.keys
+        defer { if held.keys != keysBefore { onHeldKeys?(held.keys) } }
         let at = e.x.flatMap { x in e.y.map { CGPoint(x: x, y: $0) } }
         switch e.kind {
         case .keyDown:
@@ -134,6 +139,8 @@ public final class InputSession {
     @discardableResult
     public func releaseAll() -> [String] {
         let names = held.names
+        let hadKeys = !held.keys.isEmpty
+        defer { if hadKeys { onHeldKeys?([]) } }
         // Nothing held, or nothing of it was ever posted anywhere.
         guard !names.isEmpty, let target = heldTarget else {
             held = HeldState()

@@ -40,13 +40,13 @@ enum InputTesting {
         stop: InputStopSignal = InputStopSignal(), clock: any SessionClock = ManualClock(),
         windows: [WindowInfo] = [WindowInfo(id: 7, ownerPID: fakeTarget.pid, bounds: CGRect(x: 0, y: 0, width: 1000, height: 1000))],
         alive: Bool = true, opener: any AppOpening = NoOpener(), neverLook: NeverLookGuard = InputTesting.noNeverLook(),
-        after: (@Sendable (Int) -> Void)? = nil
+        after: (@Sendable (Int) -> Void)? = nil, heldRecord: HeldKeysRecord? = nil
     ) -> (MacInputBackend, RecordingPoster) {
         let poster = RecordingPoster(stop: stop, after: after)
         let env = InputEnvironment(
             clock: clock, stop: stop, poster: poster, layout: KeyboardLayout(table: [:]), injected: InjectedInput(),
             windows: { windows }, isAlive: { _ in alive }, canPost: { true }, opener: opener, neverLook: neverLook,
-            useAccessibility: false, textSettle: 0, blockingSleep: { _ in })
+            useAccessibility: false, textSettle: 0, blockingSleep: { _ in }, heldRecord: heldRecord)
         return (MacInputBackend(environment: env), poster)
     }
 

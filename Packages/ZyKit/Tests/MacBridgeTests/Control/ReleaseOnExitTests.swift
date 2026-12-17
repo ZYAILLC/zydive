@@ -95,6 +95,21 @@ import Testing
         #expect(poster.log.map(\.event.key) == ["control"])
     }
 
+    /// The input backend keeps the record up to date: the keys it holds
+    /// while it holds them, nothing once everything is let go.
+    @Test func theBackendWritesTheKeysItHolds() async throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "stray-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let record = HeldKeysRecord(url: dir.appending(path: "held-keys.json"))
+        let (backend, _) = InputTesting.backend(heldRecord: record)
+        #expect(await InputTesting.run(backend, .hold(key: "shift")).ok)
+        #expect(record.read() == ["shift"])
+        #expect(await InputTesting.run(backend, .press(keys: ["a"])).ok)
+        #expect(record.read() == ["shift"])
+        await backend.releaseAll()
+        #expect(!FileManager.default.fileExists(atPath: record.url.path))
+    }
+
     @Test func anEmptyWriteRemovesTheRecord() {
         let dir = FileManager.default.temporaryDirectory.appending(path: "stray-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
