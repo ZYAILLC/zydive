@@ -100,8 +100,8 @@ extension TaskEngine {
             switch abort {
             case .finish(let state, let reason, let failure):
                 return .finish(state, reason, failure, nil)
-            case .pause(let hint):
-                return .pause(hint)
+            case .pause(let reason):
+                return .pause(reason)
             case .failed, .replan, .diverged:
                 break
             }
@@ -310,6 +310,13 @@ extension TaskEngine {
             }
         }
 
+        if command.usesInput, !dry, !command.letsGo, await secureInputOn() {
+            // Secure input: no line runs that the user has not allowed, and
+            // none can be allowed now; the task pauses.
+            abortRound(.pause(.secureInput))
+            return
+        }
+
         let stepID = nextStep()
         let showStep = !command.isShow
         if showStep, !dry { emit(.step(StepUpdate(id: stepID, text: StepText.of(line), status: .active))) }
@@ -322,6 +329,8 @@ extension TaskEngine {
         let seqBefore = await deps.frames.latestSeq
         if command.usesInput {
             round?.inFlight = true
+            round?.inFlightSendsKeys = command.sendsKeys
+            round?.inFlightAllowed = false
             job?.lastActionAt = deps.clock.now()
         }
         let context = runContext(job ?? j, round ?? r, line: line)
@@ -330,6 +339,8 @@ extension TaskEngine {
             await self?.runnerNote(note, job: id)
         }
         round?.inFlight = false
+        round?.inFlightSendsKeys = false
+        round?.inFlightAllowed = false
         if command.usesInput { job?.lastActionAt = deps.clock.now() }
         guard job?.id == j.id, job?.ended == false else { return }
         job?.userWait += report.userWait
@@ -340,6 +351,11 @@ extension TaskEngine {
             return
         }
         await handle(report, item: item, stepID: stepID, showStep: showStep, seqBefore: seqBefore)
+        // A step the user allowed ran while secure input was on (or turned
+        // it on): nothing more runs, the task pauses.
+        if command.usesInput, job?.id == j.id, job?.ended == false, await secureInputOn() {
+            abortRound(.pause(.secureInput))
+        }
     }
 
     func handle(_ report: RunReport, item: RoundItem, stepID: Int, showStep: Bool, seqBefore: UInt32) async {
@@ -390,9 +406,12 @@ extension TaskEngine {
             job?.feedback.append(LoopText.userDeclined)
             abortRound(.finish(.stopped, .declined, .refused))
         case .confirmTimeout:
-            abortRound(.pause(LoopText.confirmUnanswered))
+            abortRound(.pause(.confirmUnanswered))
         case .userTookOver:
-            abortRound(.pause(LoopText.userTookOver))
+            abortRound(.pause(.userTookOver))
+        case .secureInput:
+            // Nothing was sent: the task pauses until the user continues.
+            abortRound(.pause(.secureInput))
         case .cancelled:
             abortRound(.failed)
         case .denied:
@@ -448,7 +467,8 @@ extension TaskEngine {
         case .confirming(let request):
             move(.confirming)
             emit(.confirm(request))
-        case .answered:
+        case .answered(let answer):
+            if answer == .allow { round?.inFlightAllowed = true }
             if machine.state == .confirming { move(.working) }
         }
     }

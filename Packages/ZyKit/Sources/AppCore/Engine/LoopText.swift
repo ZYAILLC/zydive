@@ -28,6 +28,20 @@ enum LoopText {
     static let userTookOver =
         "The user just used the mouse or keyboard. Look at the new screenshot before acting; earlier positions may be stale."
 
+    static let resumedAfterSecureInput =
+        "A password field had keyboard focus (secure input), so the task paused and the rest of your last reply did "
+        + "not run. The user has now continued: look at the new screenshot before acting."
+
+    /// What the model is told when a paused task continues.
+    static func afterPause(_ reason: PauseReason) -> String {
+        switch reason {
+        case .userTookOver: userTookOver
+        case .captureHeld: resumedAfterHold
+        case .confirmUnanswered: confirmUnanswered
+        case .secureInput: resumedAfterSecureInput
+        }
+    }
+
     static let resumedAfterHold =
         "Screen capture was paused for a while. Look at the new screenshot before acting."
 

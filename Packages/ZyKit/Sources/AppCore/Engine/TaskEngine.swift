@@ -91,6 +91,8 @@ public actor TaskEngine {
     var waiter: CheckedContinuation<LoopSignal, Never>?
     var endWaiters: [CheckedContinuation<TaskOutcome, Never>] = []
     var stopToken: StopSwitch.Token?
+    /// Secure input as `SecureInputWatch` last reported it.
+    var secureInputSeen = false
 
     public init(_ deps: EngineDependencies, limits: EngineLimits = EngineLimits()) {
         self.deps = deps
@@ -197,6 +199,36 @@ public actor TaskEngine {
         if job.request.mode.performsInput { await deps.runner.stop() }
     }
 
+    /// macOS secure input turned on or off (from `SecureInputWatch`, through
+    /// `followSecureInput`). While it is on, keys are hidden from the event
+    /// tap, so Esc twice may not arrive: only the step the user already
+    /// allowed may run, then the task pauses until Continue or Stop.
+    /// A line in flight that the user did not allow and that sends keys is
+    /// stopped at once (its keys could land in the password field).
+    public func secureInputChanged(_ on: Bool) async {
+        secureInputSeen = on
+        guard on, let job, !job.ended, job.request.mode.performsInput else { return }
+        guard let r = round, !r.settled, r.abort == nil else { return }
+        guard [.starting, .working, .confirming].contains(machine.state) else { return }
+        if r.inFlight, r.inFlightSendsKeys, !r.inFlightAllowed, machine.state != .confirming {
+            deps.runner.stopInput()
+        }
+        abortRound(.pause(.secureInput))
+    }
+
+    /// Follows secure input changes, in order, until the stream ends. The
+    /// app feeds it from `SecureInputWatch`.
+    public func followSecureInput(_ changes: AsyncStream<Bool>) async {
+        for await on in changes { await secureInputChanged(on) }
+    }
+
+    /// Secure input is on, as the watch last reported it or as the probe
+    /// reads it now.
+    func secureInputOn() async -> Bool {
+        if secureInputSeen { return true }
+        return await deps.probe?.secureInput() ?? false
+    }
+
     /// Stops the task: input stops at once, the model request, a waiting
     /// confirmation and the queue end, held keys are let go, and nothing
     /// more is sent.
@@ -230,7 +262,13 @@ public actor TaskEngine {
             if case .takeover? = interrupt {
                 // Taken over between rounds: pause, then look again.
                 interrupt = nil
-                guard await pause(id, hint: LoopText.userTookOver) else { return }
+                guard await pause(id, reason: .userTookOver) else { return }
+                continue
+            }
+            if j.request.mode.performsInput, await secureInputOn() {
+                // Secure input: nothing is planned or run until the user continues.
+                interrupt = nil
+                guard await pause(id, reason: .secureInput) else { return }
                 continue
             }
             interrupt = nil
@@ -248,14 +286,14 @@ public actor TaskEngine {
             case .modelFailed:
                 await end(.failed, .modelFailed, failure: nil)
                 return
-            case .pause(let hint):
-                guard await pause(id, hint: hint) else { return }
+            case .pause(let reason):
+                guard await pause(id, reason: reason) else { return }
             case .interrupted:
                 let why = interrupt
                 interrupt = nil
                 switch why {
                 case .takeover?:
-                    guard await pause(id, hint: LoopText.userTookOver) else { return }
+                    guard await pause(id, reason: .userTookOver) else { return }
                 case .followUp?, nil:
                     self.job?.feedback.append(LoopText.followUp)
                 }
@@ -292,7 +330,7 @@ public actor TaskEngine {
                 let since = max(hold.since, heldFrom ?? hold.since)
                 let left = since + limits.heldPauseAfter - clock.now()
                 if left <= 0 {
-                    guard await pause(id, hint: LoopText.resumedAfterHold) else { return nil }
+                    guard await pause(id, reason: .captureHeld) else { return nil }
                     heldFrom = clock.now()
                     continue
                 }
@@ -333,16 +371,17 @@ public actor TaskEngine {
     }
 
     /// Pauses until the user continues. False when the task stopped instead.
-    func pause(_ id: UInt64, hint: String) async -> Bool {
+    func pause(_ id: UInt64, reason: PauseReason) async -> Bool {
         guard job?.id == id, job?.ended == false else { return false }
         if job?.request.mode.performsInput == true { await deps.runner.releaseAll() }
         move(.paused)
+        emit(.paused(reason))
         let t0 = deps.clock.now()
         let got = await waitForUser()
         job?.userWait += deps.clock.now() - t0
         guard case .resume = got, job?.id == id, job?.ended == false else { return false }
         if job?.request.mode.performsInput == true { allowInput() }
-        job?.hints.append(hint)
+        job?.hints.append(LoopText.afterPause(reason))
         job?.freshAfter = deps.clock.now()
         move(.working)
         return true

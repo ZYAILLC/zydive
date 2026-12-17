@@ -80,6 +80,9 @@ public enum FailureCode: String, Hashable, Sendable, Codable, CaseIterable {
     /// Neither accessibility nor input sent to the process had any effect;
     /// only takeover (the real mouse and keyboard) can do this.
     case needsTakeover = "needs_takeover"
+    /// macOS secure input is on (a password field has focus): only a step
+    /// the user allowed runs, then the task pauses.
+    case secureInput = "secure_input"
 }
 
 /// How an action was carried out.

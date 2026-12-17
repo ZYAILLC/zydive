@@ -43,6 +43,14 @@ extension Command {
         }
     }
 
+    /// Lets go of keys or mouse buttons: always allowed to run.
+    var letsGo: Bool {
+        switch self {
+        case .release, .releaseAll, .releaseMouse: true
+        default: false
+        }
+    }
+
     /// After this line the keyboard focus may be somewhere else.
     var movesFocus: Bool {
         switch self {

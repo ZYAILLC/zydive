@@ -53,9 +53,13 @@ public struct ListenAccess: Equatable, Sendable {
 }
 
 /// Secure input: while a password field has focus (or an app such as a
-/// terminal turns it on), macOS hides the keyboard from event taps, so Esc
-/// twice may never arrive. The engine then runs only the step the user
-/// already confirmed and pauses, and the island keeps a clickable Stop.
+/// terminal turns it on), macOS hides the keyboard from event taps and
+/// hot keys, so Esc twice and the global shortcuts may never arrive. The
+/// task engine reads it before every round and line (`TargetProbe.secureInput`,
+/// `MacTargetProbe`) and hears changes from `SecureInputWatch`: only the
+/// step the user already allowed runs, then the task pauses
+/// (`PauseReason.secureInput`) until Continue or Stop. Stop stays usable
+/// from the island, which does not need the keyboard.
 public enum SecureInput {
     /// Whether secure input is on anywhere in this session.
     public static var isEnabled: Bool { IsSecureEventInputEnabled() }
@@ -67,7 +71,15 @@ public enum SecureInput {
     }
 }
 
-/// Polls secure input on the session clock and reports changes.
+/// Polls secure input on the session clock and reports changes. The app
+/// hands them to the engine in order through a stream:
+///
+/// ```swift
+/// let (changes, feed) = AsyncStream<Bool>.makeStream()
+/// let watch = SecureInputWatch(clock: clock) { feed.yield($0) }
+/// Task { await watch.run() }
+/// Task { await engine.followSecureInput(changes) }
+/// ```
 public final class SecureInputWatch: Sendable {
     private let clock: any SessionClock
     private let interval: Double

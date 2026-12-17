@@ -51,6 +51,24 @@ public struct StepUpdate: Hashable, Sendable {
     }
 }
 
+/// Why a task paused. The island shows the reason and keeps Stop and
+/// Continue clickable; the task waits for one of them.
+public enum PauseReason: String, Hashable, Sendable, Codable {
+    /// The user used the mouse or keyboard (takeover mode), or worked in
+    /// the target app (background mode).
+    case userTookOver = "user_took_over"
+    /// Screen capture was held for too long (a password field it could not
+    /// mask, a never-look app starting, the screen locked).
+    case captureHeld = "capture_held"
+    /// A confirmation got no answer in time; its line did not run.
+    case confirmUnanswered = "confirm_unanswered"
+    /// macOS secure input is on (a password field has focus): keys are
+    /// hidden from the event tap, so Esc twice and the global shortcuts may
+    /// not work. Only the step the user already allowed ran; the island's
+    /// Stop button stays clickable.
+    case secureInput = "secure_input"
+}
+
 /// Things the user should know that are not steps. The UI looks up the text by case.
 public enum Notice: Hashable, Sendable {
     case captureHeld(HoldReason)
@@ -107,5 +125,8 @@ public enum EngineEvent: Sendable {
     case answer(AnswerCard)
     case draw(DrawOp)
     case notice(Notice)
+    /// The task paused (the state moves to `paused` with it) and waits for
+    /// Continue or Stop.
+    case paused(PauseReason)
     case finished(TaskOutcome)
 }

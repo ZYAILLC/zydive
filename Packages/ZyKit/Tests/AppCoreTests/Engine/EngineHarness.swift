@@ -18,6 +18,12 @@ final class FakeProbe: TargetProbe {
         var webArea: [Int: Bool] = [:]
         /// Front app reported once by the next `frontApp()` call.
         var frontOnce: AppRef?
+        /// macOS secure input is on.
+        var secure = false
+        /// How often secure input was read.
+        var secureReads = 0
+        /// The element under any point.
+        var hit: PointHit?
     }
 
     let state: Mutex<State>
@@ -47,6 +53,15 @@ final class FakeProbe: TargetProbe {
     }
 
     func appForOpen(_ target: String) async -> AppRef? { state.withLock { $0.openApps[target] } }
+    func secureInput() async -> Bool {
+        state.withLock { s in
+            s.secureReads += 1
+            return s.secure
+        }
+    }
+    func element(atX x: Int, y: Int, frame: Frame) async -> PointHit? {
+        state.withLock { s in s.hit.map { PointHit(x: x, y: y, element: $0.element, rect: $0.rect, inWebArea: $0.inWebArea) } }
+    }
     func focus() async -> FocusInfo? { state.withLock { $0.focus } }
     func reread(_ element: UIElementInfo, in table: ElementTable) async -> ElementRecheck {
         state.withLock { $0.rereads[element.id] ?? .found(element) }

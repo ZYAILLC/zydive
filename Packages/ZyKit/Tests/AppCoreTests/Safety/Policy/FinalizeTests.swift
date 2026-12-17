@@ -16,6 +16,23 @@ import Testing
         return f
     }
 
+    /// Assessed while the model wrote, before a password field had the
+    /// focus: the check just before typing asks about the password field
+    /// instead, so the confirmation hides the text and "Ask me first" off
+    /// does not let it through.
+    @Test func secureInputSeenOnlyAtRunTimeTurnsTheQuestionIntoAPasswordOne() async {
+        for askMeFirst in [true, false] {
+            let gate = Kit.gate(ScriptedJudge(.score(0.9, .send)), askMeFirst: askMeFirst)
+            let line = Kit.line(#"type "hunter2""#)
+            let focus = Kit.focus("AXTextField", title: "Message")
+            let early = await gate.assess(line, context: Kit.context(focus: focus))
+            #expect(early.askReason == .judged(.send) || early.allowed)
+            let f = await gate.finalize(early, line: line, context: Kit.context(focus: focus, secureInput: true))
+            #expect(f.askReason == .secureField, "askMeFirst \(askMeFirst)")
+            #expect(f.secure && f.kind == .credential)
+        }
+    }
+
     @Test func aHeldKeyChangesWhatALaterPressMeans() async {
         let judge = ScriptedJudge(.score(0.1, .other))
         let gate = Kit.gate(judge)

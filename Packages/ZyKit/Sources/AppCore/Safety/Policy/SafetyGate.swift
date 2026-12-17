@@ -129,7 +129,9 @@ public actor SafetyGate {
             // Assessed with other keys down: assess again as it runs now.
             let again = await evaluate(facts, canonical: line.canonical, context: context, planned: [])
             v = again.decision == v.decision && again.step == v.step ? again : again.redecided(by: .inOrder)
-        } else if let strict = firstSteps(facts, context: context, planned: []), rank(strict.decision) > rank(v.decision) {
+        } else if let strict = firstSteps(facts, context: context, planned: []),
+            rank(strict.decision) > rank(v.decision) || Self.moreSensitive(strict, than: v)
+        {
             // The focus moved or the target changed since the assessment.
             v = strict.redecided(by: .inOrder)
         }
@@ -221,6 +223,17 @@ public actor SafetyGate {
             return false
         }
         return a == b
+    }
+
+    /// Two reads of what a line acts on are the same element: same role and
+    /// subrole, the same name (title, else label; both empty counts as the
+    /// same), and the same placeholder, identifier and dialog.
+    static func sameTarget(_ a: RuleElement, _ b: RuleElement) -> Bool {
+        func name(_ e: RuleElement) -> String {
+            (e.title ?? e.label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return a.role == b.role && a.subrole == b.subrole && name(a) == name(b) && a.placeholder == b.placeholder
+            && a.identifier == b.identifier && a.dialog == b.dialog
     }
 
     static func isSecure(_ el: RuleElement) -> Bool {
@@ -559,6 +572,15 @@ public actor SafetyGate {
             !AskMeFirst.stillAsks(reason: reason, kind: v.kind, permanent: v.permanent)
         else { return v }
         return v.allowedWithAskMeFirstOff()
+    }
+
+    /// Both ask, but `strict` (read now) asks about a password field or a
+    /// delete that cannot be undone and `v` (assessed earlier) did not: the
+    /// confirmation must hide the text and say so, and "Ask me first" being
+    /// off must not let it through.
+    static func moreSensitive(_ strict: GateVerdict, than v: GateVerdict) -> Bool {
+        guard case .ask = strict.decision, case .ask = v.decision else { return false }
+        return (strict.secure && !v.secure) || (strict.permanent && !v.permanent)
     }
 
     private func rank(_ d: Decision) -> Int {

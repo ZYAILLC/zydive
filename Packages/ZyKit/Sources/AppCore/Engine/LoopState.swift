@@ -24,14 +24,14 @@ enum RoundAbort: Sendable {
     case replan
     /// The reply started over with different lines.
     case diverged
-    case pause(String)
+    case pause(PauseReason)
     case finish(TaskState, EndReason, FailureCode?)
 }
 
 enum RoundEnd: Sendable {
     case next
     case finish(TaskState, EndReason, FailureCode?, String?)
-    case pause(String)
+    case pause(PauseReason)
     case interrupted
     case modelFailed(PlannerFailure, executed: Bool)
 }
@@ -82,6 +82,10 @@ struct RoundState: Sendable {
     var sent = 0
     var acted = false
     var inFlight = false
+    /// The line in flight sends keys.
+    var inFlightSendsKeys = false
+    /// The user allowed the line in flight.
+    var inFlightAllowed = false
     var progress = false
     /// The reply and the queue are through: only `afterRound` decides now.
     var settled = false

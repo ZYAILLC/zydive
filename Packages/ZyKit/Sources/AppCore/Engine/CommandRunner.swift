@@ -13,11 +13,15 @@ import Foundation
 ///    writing, checked again in command order with the focus and the element
 ///    under the point read now);
 /// 3. a line that asks waits for the user's answer in the island; no answer
-///    in time means it does not run;
+///    in time means it does not run. After Allow the focus, the element
+///    under the point and secure input are read again: a different target,
+///    or a check that now refuses or asks about something else, fails the
+///    line as `staleTarget` so the task plans again;
 /// 4. explain mode and dry runs stop here: the input backend is never called;
 /// 5. checks just before acting: a frame that went stale near the point, an
 ///    element that changed since it was listed, keys about to go to an app
-///    that is not in front (brought back once, then refused);
+///    that is not in front (brought back once, then refused), secure input
+///    (only a line the user just allowed runs, and releases);
 /// 6. only now is an `ExecutionPermit` issued, for this line, target and mode,
 ///    and the backend acts.
 ///
@@ -142,9 +146,10 @@ public actor CommandRunner {
         if halted(gen) { return trace.end(.failure(.cancelled, detail: "stopped"), clock.now()) }
 
         var allowFast = true
+        var confirmed = false
         var current = verdict?.lineID == line.id ? verdict : nil
         for _ in 0..<2 {
-            let policy = await policyContext(line.command, context)
+            var policy = await policyContext(line.command, context)
             let assessed: GateVerdict
             if let current, allowFast {
                 assessed = current
@@ -187,11 +192,28 @@ public actor CommandRunner {
                 case .refuse: return trace.end(.failure(.refused, detail: "the user declined"), clock.now())
                 case .timeout: return trace.end(.failure(.confirmTimeout, detail: "no answer in time"), clock.now())
                 }
+                // The answer may come up to the confirmation timeout later:
+                // read the focus, the element under the point and secure
+                // input again. The user allowed this line on that target;
+                // anything else is planned again.
+                let now = await policyContext(line.command, context)
+                if let moved = Self.targetMoved(line.command, before: policy, after: now) {
+                    return trace.end(.failure(.staleTarget, detail: moved), clock.now())
+                }
+                let again = await gate.finalize(assessed, line: line, context: now)
+                if halted(gen) { return trace.end(.failure(.cancelled, detail: "stopped"), clock.now()) }
+                if !Self.stillAllowed(again, asked: final) {
+                    return trace.end(
+                        .failure(.staleTarget, detail: "the check changed while the confirmation waited"), clock.now())
+                }
+                policy = now
+                confirmed = true
             case .allow:
                 break
             }
 
-            let result = await act(line, context: context, verdict: final, policy: policy, gen: gen, trace: &trace)
+            let result = await act(
+                line, context: context, verdict: final, policy: policy, confirmed: confirmed, gen: gen, trace: &trace)
             if !result.ok, result.code == .accessibilityFailed, final.axOnly, allowFast {
                 // The fast lane promised accessibility only: never fall back
                 // to a click; check the line again without the fast lane.
@@ -207,8 +229,8 @@ public actor CommandRunner {
     /// Steps 4 to 6: no input in explain mode and dry runs; the checks just
     /// before acting; the permit; the backend.
     private func act(
-        _ line: ParsedLine, context: RunContext, verdict: GateVerdict, policy: PolicyContext, gen: UInt64,
-        trace: inout Trace
+        _ line: ParsedLine, context: RunContext, verdict: GateVerdict, policy: PolicyContext, confirmed: Bool,
+        gen: UInt64, trace: inout Trace
     ) async -> ActionResult {
         let command = line.command
         if command.isShow || command.isMeta { return ActionResult(ok: true, via: .none, postedAt: clock.now()) }
@@ -248,6 +270,11 @@ public actor CommandRunner {
         if context.mode == .takeover, command.sendsKeys, let expected = context.keysGoTo {
             if let problem = await keysTargetProblem(expected) { return problem }
         }
+        // Secure input (a password field has focus): only the line the user
+        // just allowed may run; letting go of keys and buttons always may.
+        if !confirmed, !command.letsGo, let probe, await probe.secureInput() {
+            return .failure(.secureInput, detail: "secure input is on; only a step the user allowed runs")
+        }
         if halted(gen) { return .failure(.cancelled, detail: "stopped") }
 
         let target: TargetProcess
@@ -278,6 +305,55 @@ public actor CommandRunner {
         if expected.matches(front) { return nil }
         if await probe.activate(expected), let again = await probe.frontApp(), expected.matches(again) { return nil }
         return .failure(.targetNotFrontmost, detail: "\(expected.name) is not in front; nothing was typed")
+    }
+
+    /// What the line acts on, read again after the user allowed it, is not
+    /// what was assessed: for a line without `#N` that goes to the focus,
+    /// the focused element; for a click, the element under the point.
+    /// Returns why, or nil when it is the same. `#N` elements are read again
+    /// just before acting in any case.
+    static func targetMoved(_ command: Command, before: PolicyContext, after: PolicyContext) -> String? {
+        if command.element == nil, command.readsFocus {
+            switch (before.focus, after.focus) {
+            case (nil, nil):
+                break
+            case (let a?, let b?)
+            where SafetyGate.sameTarget(a.element, b.element) && a.inWebArea == b.inWebArea
+                && a.inToolbar == b.inToolbar:
+                break
+            default:
+                return "the focus moved while the confirmation waited"
+            }
+        }
+        switch (before.pointHit, after.pointHit) {
+        case (nil, nil):
+            break
+        case (let a?, let b?)
+        where a.x == b.x && a.y == b.y && SafetyGate.sameTarget(a.element, b.element) && a.inWebArea == b.inWebArea
+            && abs(a.rect.x - b.rect.x) <= 2 && abs(a.rect.y - b.rect.y) <= 2
+            && abs(a.rect.width - b.rect.width) <= 2 && abs(a.rect.height - b.rect.height) <= 2:
+            break
+        default:
+            return "the element under the point changed while the confirmation waited"
+        }
+        return nil
+    }
+
+    /// The check made again after the user allowed a line still asks the
+    /// same question (or now allows it). Anything stricter, or a question
+    /// about something else (another reason, kind, target, site or text),
+    /// was never put to the user.
+    static func stillAllowed(_ again: GateVerdict, asked: GateVerdict) -> Bool {
+        switch again.decision {
+        case .allow:
+            return true
+        case .deny:
+            return false
+        case .ask:
+            return again.decision == asked.decision && again.kind == asked.kind && again.permanent == asked.permanent
+                && again.secure == asked.secure && again.targetName == asked.targetName && again.host == asked.host
+                && again.url == asked.url && again.typed == asked.typed
+        }
     }
 
     /// Role, any name or the position differs (positions within 2 pixels count as equal).
