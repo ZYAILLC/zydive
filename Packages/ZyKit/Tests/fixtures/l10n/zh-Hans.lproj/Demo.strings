@@ -1,0 +1,4 @@
+/* Present in both languages. */
+"demo.greeting" = "你好，%@";
+/* Positional placeholders, reordered in Chinese. */
+"demo.order" = "先 %2$@ 后 %1$@";

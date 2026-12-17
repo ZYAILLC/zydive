@@ -1,0 +1,12 @@
+// Signing for every target. The defaults sign ad hoc, which builds but makes
+// macOS forget privacy permissions after each rebuild. scripts/bootstrap.sh
+// writes Config/Local.xcconfig (not tracked) with this Mac's signing identity,
+// which overrides the defaults below.
+
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+PROVISIONING_PROFILE_SPECIFIER =
+ENABLE_HARDENED_RUNTIME = YES
+
+#include? "Local.xcconfig"

@@ -1,0 +1,6 @@
+/* Present in both languages. */
+"demo.greeting" = "Hello, %@";
+/* Present only in English, to test the fallback. */
+"demo.englishOnly" = "Only in English";
+/* Positional placeholders. */
+"demo.order" = "%1$@ then %2$@";

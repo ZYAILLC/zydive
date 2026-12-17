@@ -1,0 +1,137 @@
+// swift-tools-version: 6.2
+// Local package with everything except the app shell.
+//
+// Dependency direction (never reversed):
+//   App -> AgentHost -> Providers -> AppCore
+//   App -> MacBridge -> LegacyCapture -> AppCore
+//   MacBridge -> AppCore
+// Providers and MacBridge never import each other. AppCore imports Foundation only.
+// scripts/check_source.py enforces the import rules on top of the declared
+// dependencies below.
+import PackageDescription
+
+/// Swift 6 language mode (complete concurrency checking) with warnings as errors.
+let strict: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .treatAllWarnings(as: .error),
+]
+
+/// Code carried over unchanged from Freefall keeps its original Swift 5 mode.
+let legacy: [SwiftSetting] = [
+    .swiftLanguageMode(.v5),
+]
+
+let package = Package(
+    name: "ZyKit",
+    platforms: [.macOS(.v26)],
+    products: [
+        .library(name: "AppCore", targets: ["AppCore"]),
+        .library(name: "MacBridge", targets: ["MacBridge"]),
+        .library(name: "Providers", targets: ["Providers"]),
+        .library(name: "AgentHost", targets: ["AgentHost"]),
+    ],
+    targets: [
+        // Commands, task loop, safety, instant commands, data. Foundation only.
+        .target(
+            name: "AppCore",
+            exclude: ["Resources/.gitkeep"],
+            resources: [.copy("Resources")],
+            swiftSettings: strict
+        ),
+
+        // Capture and masking code carried over from Freefall as-is (Swift 5 mode).
+        // Only MacBridge wraps it; nothing else imports it.
+        .target(
+            name: "LegacyCapture",
+            dependencies: ["AppCore"],
+            swiftSettings: legacy,
+            linkerSettings: [
+                .linkedFramework("ScreenCaptureKit"),
+                .linkedFramework("CoreMedia"),
+                .linkedFramework("CoreImage"),
+                .linkedFramework("ImageIO"),
+                .linkedFramework("UniformTypeIdentifiers"),
+                .linkedFramework("ApplicationServices"),
+                .linkedFramework("AppKit"),
+                .linkedFramework("Carbon"),
+            ]
+        ),
+
+        // Screen capture, UI elements, input, masking, hot keys, audio, overlay.
+        .target(
+            name: "MacBridge",
+            dependencies: ["AppCore", "LegacyCapture"],
+            swiftSettings: strict,
+            linkerSettings: [
+                .linkedFramework("ScreenCaptureKit"),
+                .linkedFramework("AVFoundation"),
+                .linkedFramework("ApplicationServices"),
+                .linkedFramework("AppKit"),
+                .linkedFramework("Carbon"),
+                .linkedFramework("CoreAudio"),
+                .linkedFramework("AudioToolbox"),
+                .linkedFramework("CoreImage"),
+                .linkedFramework("ImageIO"),
+                .linkedFramework("UniformTypeIdentifiers"),
+                .linkedFramework("Speech"),
+                .linkedFramework("ServiceManagement"),
+            ]
+        ),
+
+        // Model protocols, sign-in, vendor tables, realtime voice.
+        .target(
+            name: "Providers",
+            dependencies: ["AppCore"],
+            exclude: ["Resources/vendors/.gitkeep"],
+            resources: [.copy("Resources/vendors")],
+            swiftSettings: strict,
+            linkerSettings: [
+                .linkedFramework("Security"),
+                .linkedFramework("Network"),
+            ]
+        ),
+
+        // MCP server and the hosted Antigravity runner.
+        .target(
+            name: "AgentHost",
+            dependencies: ["AppCore", "Providers"],
+            swiftSettings: strict,
+            linkerSettings: [
+                .linkedFramework("Security"),
+                .linkedFramework("Network"),
+            ]
+        ),
+
+        // Shared helpers for the test targets (controllable clock, fixture paths, fakes).
+        .target(
+            name: "TestSupport",
+            dependencies: ["AppCore"],
+            swiftSettings: strict
+        ),
+
+        .testTarget(
+            name: "AppCoreTests",
+            dependencies: ["AppCore", "TestSupport"],
+            resources: [.copy("../fixtures")],
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "MacBridgeTests",
+            dependencies: ["MacBridge", "LegacyCapture", "AppCore", "TestSupport"],
+            resources: [.copy("../fixtures")],
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "ProvidersTests",
+            dependencies: ["Providers", "AppCore", "TestSupport"],
+            resources: [.copy("../fixtures")],
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "AgentHostTests",
+            dependencies: ["AgentHost", "Providers", "AppCore", "TestSupport"],
+            resources: [.copy("../fixtures")],
+            swiftSettings: strict
+        ),
+    ]
+)

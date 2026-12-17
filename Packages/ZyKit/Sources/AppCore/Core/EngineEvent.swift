@@ -1,0 +1,111 @@
+import Foundation
+
+/// Task states, as shown in the island.
+public enum TaskState: String, Hashable, Sendable, Codable, CaseIterable {
+    case idle
+    case listening
+    case starting
+    case working
+    case confirming
+    case asking
+    case paused
+    case done
+    /// The model said it finished but the check could not confirm it.
+    case unverified
+    case failed
+    case stopped
+
+    public var isTerminal: Bool {
+        switch self {
+        case .done, .unverified, .failed, .stopped: true
+        default: false
+        }
+    }
+
+    /// States in which the user's own mouse and keyboard count as taking over.
+    /// While confirming, asking or paused the user is expected to use them.
+    public var userInputMeansTakeover: Bool {
+        self == .starting || self == .working
+    }
+}
+
+/// One row of the step list in the island.
+public struct StepUpdate: Hashable, Sendable {
+    public enum Status: String, Hashable, Sendable, Codable {
+        case pending, active, done, failed, skipped
+        /// Waits for the user's confirmation.
+        case confirming
+    }
+
+    /// Stable per task; an update with the same id replaces the row.
+    public let id: Int
+    public let text: String
+    public let status: Status
+    public let durationMs: Int?
+
+    public init(id: Int, text: String, status: Status, durationMs: Int? = nil) {
+        self.id = id
+        self.text = text
+        self.status = status
+        self.durationMs = durationMs
+    }
+}
+
+/// Things the user should know that are not steps. The UI looks up the text by case.
+public enum Notice: Hashable, Sendable {
+    case captureHeld(HoldReason)
+    case captureResumed
+    case quotaExhausted(vendor: String)
+    case permissionMissing
+    case noVisibleChange
+    case tracingEnabled
+}
+
+/// A text answer shown as a card (explain mode, read-only tasks).
+public struct AnswerCard: Hashable, Sendable {
+    public let title: String?
+    public let body: String
+
+    public init(title: String?, body: String) {
+        self.title = title
+        self.body = body
+    }
+}
+
+/// A drawing on the overlay. Carries the canonical drawing command line for
+/// now; the drawing port replaces it with typed shapes.
+public struct DrawOp: Hashable, Sendable {
+    public let line: String
+
+    public init(line: String) {
+        self.line = line
+    }
+}
+
+public struct TaskOutcome: Hashable, Sendable {
+    /// One of the terminal states.
+    public let state: TaskState
+    public let summary: String?
+    public let failure: FailureCode?
+
+    public init(state: TaskState, summary: String?, failure: FailureCode?) {
+        self.state = state
+        self.summary = summary
+        self.failure = failure
+    }
+}
+
+/// Everything the UI learns about a task. The UI only reads this stream and
+/// never calls into the engine's internals.
+public enum EngineEvent: Sendable {
+    case state(TaskState)
+    case heard(String, final: Bool)
+    case step(StepUpdate)
+    case confirm(ConfirmRequest)
+    case question(QuestionRequest)
+    case say(String)
+    case answer(AnswerCard)
+    case draw(DrawOp)
+    case notice(Notice)
+    case finished(TaskOutcome)
+}
