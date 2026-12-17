@@ -26,7 +26,9 @@
 # failure exits with status 1.
 #
 # Live tests run one at a time (--no-parallel): they share the screen, the
-# pointer and the front app. Do not start two live runs at once.
+# pointer and the front app; the live suites also take one lock between
+# them, so they never overlap even in a parallel run. Do not start two
+# live runs at once.
 set -eu
 . "$(dirname "$0")/env.sh"
 cd "$ROOT"

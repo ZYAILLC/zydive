@@ -152,8 +152,13 @@ final class BackgroundInput {
         return true
     }
 
-    /// Presses a button-like element or focuses a text element under the
-    /// point, through accessibility. nil when it has neither (events next).
+    /// Presses a button-like element, focuses a text element or selects a
+    /// table row under the point, through accessibility. nil when it has
+    /// none of these (events next).
+    ///
+    /// Rows are selected this way because AppKit tables ignore a mouse
+    /// press sent to an app that is not active: the event arrives, but no
+    /// row is selected.
     private func axClick(at p: CGPoint, pid: pid_t) -> ActionResult? {
         let app = env.accessibility(pid)
         var node = app.elementOrDeepest(at: p)
@@ -171,6 +176,14 @@ final class BackgroundInput {
                 case .done: return ok(.accessibility, "pressed", at: t)
                 // Pressed or not, it is never pressed again another way.
                 case .ambiguous: return ok(.accessibility, "pressed; the app did not answer in time", at: t)
+                case .refused: return nil
+                }
+            }
+            if AXRoles.rows.contains(n.role), n.isSettable(kAXSelectedAttribute) {
+                let t = env.clock.now()
+                switch n.select() {
+                case .done: return ok(.accessibility, "selected", at: t)
+                case .ambiguous: return ok(.accessibility, "selected; the app did not answer in time", at: t)
                 case .refused: return nil
                 }
             }

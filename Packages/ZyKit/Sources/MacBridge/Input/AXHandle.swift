@@ -56,6 +56,9 @@ protocol AXInputNode {
     func isSettable(_ name: String) -> Bool
     func perform(_ action: String) -> AXOutcome
     func setFocused() -> AXOutcome
+    /// Sets AXSelected. On a table or outline row this selects that row
+    /// alone, as a click on it does.
+    func select() -> AXOutcome
     /// Writes a text attribute (AXSelectedText, AXValue).
     func setText(_ name: String, _ text: String) -> AXOutcome
     func setSelectedRange(_ range: NSRange) -> AXOutcome
@@ -72,6 +75,8 @@ enum AXRoles {
         "AXButton", "AXCheckBox", "AXRadioButton", "AXMenuItem", "AXMenuButton", "AXPopUpButton",
         "AXLink", "AXDisclosureTriangle", "AXMenuBarItem", "AXTab",
     ]
+    /// Rows of tables and outlines: a click on one selects it.
+    static let rows: Set<String> = ["AXRow"]
     static let containers: Set<String> = [
         "AXApplication", "AXWindow", "AXGroup", "AXScrollArea", "AXSplitGroup", "AXLayoutArea",
     ]
@@ -237,6 +242,8 @@ struct AXHandle: AXInputNode {
     }
 
     func setFocused() -> AXOutcome { set(kAXFocusedAttribute, kCFBooleanTrue) }
+
+    func select() -> AXOutcome { set(kAXSelectedAttribute, kCFBooleanTrue) }
 
     func setText(_ name: String, _ text: String) -> AXOutcome { set(name, text as CFString) }
 

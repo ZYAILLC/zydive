@@ -18,6 +18,9 @@ import AppKit
 //                                they stay on screen (and reachable through
 //                                accessibility) next to a full-screen app
 //
+// The windows always use the light appearance, whatever the Mac is set to,
+// so tests that check pixels of a capture see the same colors everywhere.
+//
 // `FixtureApp --describe` prints the fixed test data (search catalog,
 // contacts, icon meanings, about-page key points in both languages) as JSON.
 
@@ -32,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let env = ProcessInfo.processInfo.environment
+        NSApp.appearance = NSAppearance(named: .aqua)
         FixtureStrings.shared.setLanguage(FixtureLanguage(code: env["ZY_FIXTURE_LANG"]))
         if let name = env["ZY_FIXTURE_SECTION"], let section = Section(rawValue: name) {
             state.section = section

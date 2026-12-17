@@ -30,7 +30,7 @@ public struct TakeoverEnvironment: Sendable {
     public var watchInterval: Double
 
     public init(
-        frontmostPID: @escaping @Sendable () -> pid_t? = { NSWorkspace.shared.frontmostApplication?.processIdentifier },
+        frontmostPID: @escaping @Sendable () -> pid_t? = { FrontApp.pid() },
         activate: @escaping @Sendable (pid_t) -> Void = TakeoverEnvironment.bringForward,
         pointer: @escaping @Sendable () -> CGPoint = { CGEvent(source: nil)?.location ?? .zero },
         keysStayInApp: @escaping @Sendable () -> Bool = { true },

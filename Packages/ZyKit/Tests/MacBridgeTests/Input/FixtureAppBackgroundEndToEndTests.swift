@@ -15,7 +15,7 @@ import Testing
 ///
 /// Live: runs only with `ZY_LIVE_TESTS=1` (it opens windows and posts input
 /// to FixtureApp), `ZY_FIXTURE_APP` set (scripts/e2e.sh) and Accessibility.
-@Suite(.serialized) struct FixtureAppBackgroundEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct FixtureAppBackgroundEndToEndTests {
     static let reason: String? = {
         let reason =
             FixtureAppSession.unavailableReason
@@ -108,8 +108,11 @@ import Testing
         expectUntouched(since: before, fixture, poster: poster, watch: watch)
     }
 
+    /// A click on a list row selects it through accessibility (AppKit
+    /// tables ignore a press sent to an app that is not active); the scroll
+    /// arrives as an event. Both reach FixtureApp only.
     @Test(.enabled(if: available))
-    func listClickAndScrollArriveAsEventsForFixtureAppOnly() async throws {
+    func listRowClickSelectsItAndScrollArrivesAsAnEventForFixtureAppOnly() async throws {
         let fixture = try await Self.launch(section: "list")
         defer { fixture.terminate() }
         let ax = FixtureAX(pid: fixture.pid)
@@ -124,9 +127,10 @@ import Testing
         let row = CGPoint(x: list.minX + 60, y: list.minY + 33)  // second row
         let m = try mapping(at: row)
         var r = try await run(backend, try click(row, m), fixture, mapping: m)
-        #expect(r.ok && r.via == .events, "\(r)")
-        _ = try await fixture.waitFor("input.mouseDown")
-        _ = try await fixture.waitFor("list.selected")
+        #expect(r.ok && r.via == .accessibility, "\(r)")
+        let selected = try await fixture.waitFor("list.selected")
+        #expect(selected["row"]?.int == 2)
+        #expect(fixture.entries("input.mouseDown").isEmpty)
 
         let s = try #require(m.toShot(row.x, row.y + 100))
         r = try await run(backend, .scroll(x: s.x, y: s.y, dx: 0, dy: -5), fixture, mapping: m)
