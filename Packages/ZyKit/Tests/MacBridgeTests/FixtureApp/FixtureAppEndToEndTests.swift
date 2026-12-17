@@ -13,7 +13,7 @@ import Testing
 /// runs and are never activated. Needs `ZY_FIXTURE_APP` (set by
 /// `scripts/e2e.sh`, which builds the app) and Accessibility permission;
 /// otherwise the tests are skipped and say why.
-@Suite(.serialized) struct FixtureAppEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct FixtureAppEndToEndTests {
     static let reason: String? = {
         let reason = FixtureAppSession.unavailableReason
         if let reason { printSkipped("FixtureAppEndToEndTests", reason: reason) }

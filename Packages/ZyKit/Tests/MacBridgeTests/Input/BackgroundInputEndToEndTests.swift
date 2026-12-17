@@ -14,7 +14,7 @@ import Testing
 /// own process and never activated. Whatever app the user has in front
 /// stays in front, and the pointer does not move. Only the fixture is
 /// driven; nothing is captured.
-@Suite(.serialized) struct BackgroundInputEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct BackgroundInputEndToEndTests {
     /// Off unless `ZY_LIVE_TESTS=1`: these tests open windows and post input.
     static let available: Bool = {
         guard LiveTests.ready("BackgroundInputEndToEndTests") else { return false }

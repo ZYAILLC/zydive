@@ -15,7 +15,7 @@ import Testing
 /// post a few tagged events (a pointer "move" to where the pointer already
 /// is, and ⌃⌥⇧⌘F19, which nothing uses). Run them with
 /// `ZY_LIVE_TESTS=1 scripts/e2e.sh` (or `--filter ControlEndToEndTests`) when the Mac is free.
-@Suite(.serialized) struct ControlEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct ControlEndToEndTests {
     static let available: Bool = {
         guard LiveTests.ready("ControlEndToEndTests") else { return false }
         let access = ListenAccess.current()

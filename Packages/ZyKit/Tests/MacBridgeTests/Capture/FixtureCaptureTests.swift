@@ -59,7 +59,7 @@ struct NoPasswordFields: FrameMasker {
     func verdict(_ scope: FrameMaskScope) -> FrameMaskVerdict { .mask([]) }
 }
 
-@Suite(.serialized) struct FixtureCaptureTests {
+@Suite(.serialized, .liveExclusive) struct FixtureCaptureTests {
     /// Sharing FixtureApp captures its windows only, cropped to them and black
     /// everywhere else; without a window nothing is captured at all; and the
     /// capture ends when FixtureApp quits.

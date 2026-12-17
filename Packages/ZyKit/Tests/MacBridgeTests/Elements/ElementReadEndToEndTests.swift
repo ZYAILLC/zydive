@@ -9,7 +9,7 @@ import Testing
 /// and a probe window with more than 150 elements. No input events are
 /// posted; values are set and buttons pressed through accessibility on the
 /// test's own process only. Run with `ZY_LIVE_TESTS=1 scripts/e2e.sh`.
-@Suite(.serialized) struct ElementReadEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct ElementReadEndToEndTests {
     static func launchFixture(section: String) async throws -> FixtureAppSession {
         let app = try #require(FixtureAppSession.appURL)
         return try await FixtureAppSession(app: app, section: section)

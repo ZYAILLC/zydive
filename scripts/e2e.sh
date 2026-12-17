@@ -9,14 +9,20 @@
 # Without ZY_LIVE_TESTS=1 every live test is reported as SKIPPED: they put
 # windows on screen, so they run only when the person at the Mac asks for it.
 #
-# The tests start their own FixtureApp processes, drive them through
-# accessibility and check the app's action log. They read and drive only
-# those FixtureApp processes, never other apps, and post no mouse or keyboard
-# events. FixtureApp's windows float at the bottom right of the main display
-# for the few seconds each test runs, without taking focus. The tests need
+# The tests start their own FixtureApp processes and small test apps, drive
+# them through accessibility and input events, and check what arrived. They
+# read and drive only those processes, never other apps. Their windows show
+# for the few seconds each test runs; the takeover tests briefly bring their
+# own window to the front and move the real pointer over it, then put the
+# front app and the pointer back. The tests need
 # Accessibility permission for the process running them (Terminal, or the
 # tool that started this script); without it they are reported as SKIPPED
 # with the reason, never as passed.
+#
+# With ZY_LIVE_TESTS=1 the tests run one at a time (--no-parallel): live
+# suites share the screen, the pointer and the front app, and run side by
+# side they would get in each other's way. The live suites also take one
+# lock between them, so they never overlap even in a parallel run.
 set -eu
 . "$(dirname "$0")/env.sh"
 cd "$ROOT"
@@ -36,4 +42,7 @@ ZY_FIXTURE_APP="$ROOT/build/DerivedData-e2e/Build/Products/Debug/FixtureApp.app"
 export ZY_FIXTURE_APP
 [ -x "$ZY_FIXTURE_APP/Contents/MacOS/FixtureApp" ] || { echo "error: FixtureApp was not built" >&2; exit 1; }
 
+if [ "${ZY_LIVE_TESTS:-}" = 1 ]; then
+  exec "$ROOT/scripts/test.sh" swift --no-parallel --filter "$FILTER"
+fi
 exec "$ROOT/scripts/test.sh" swift --filter "$FILTER"

@@ -18,7 +18,7 @@ import Testing
 ///
 /// The tests print the address bar's role and names ("BROWSER ..." lines),
 /// which the address-bar safety rule matches.
-@Suite(.serialized) struct BrowserElementEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct BrowserElementEndToEndTests {
     static let env = ProcessInfo.processInfo.environment
 
     static var chromePath: String {
