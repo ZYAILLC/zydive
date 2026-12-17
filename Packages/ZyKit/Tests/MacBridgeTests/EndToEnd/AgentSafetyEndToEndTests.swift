@@ -15,7 +15,7 @@ import Testing
 ///
 /// Live: runs only with `ZY_LIVE_TESTS=1` (scripts/e2e.sh), with
 /// Accessibility and Screen Recording for the process running the tests.
-@Suite(.serialized) struct AgentSafetyEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct AgentSafetyEndToEndTests {
     static func done(_ summary: String = "finished") -> String { "done \"\(summary)\"" }
 
     // MARK: A dialog's OK button

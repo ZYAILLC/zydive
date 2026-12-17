@@ -11,7 +11,7 @@ import Testing
 ///
 /// Live: runs only with `ZY_LIVE_TESTS=1` (scripts/e2e.sh), with
 /// Accessibility and Screen Recording for the process running the tests.
-@Suite(.serialized) struct AgentTaskEndToEndTests {
+@Suite(.serialized, .liveExclusive) struct AgentTaskEndToEndTests {
     /// Search Jev, open the second result: typed through accessibility, the
     /// search runs, the second result opens, nothing asks.
     @Test(.enabled(if: AgentLive.ready("AgentTaskEndToEndTests.typeJevSearchAndOpenTheSecondResult")))
