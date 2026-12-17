@@ -22,6 +22,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>ZYDataDirectoryName</key>
+	<string>zydive-dev</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>
