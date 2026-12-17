@@ -103,13 +103,21 @@ public struct JudgeContext: Sendable {
 public struct JudgeAnswer: Hashable, Sendable {
     /// 0...1.
     public let score: Double
+    /// The score exactly as the judge gave it. A value that is not finite or
+    /// lies outside 0...1 means the judge is broken: the safety gate then
+    /// asks the user instead of reading the clamped `score`.
+    public let rawScore: Double
     /// Only for risk questions; nil or `.other` is treated as unknown.
     public let kind: RiskKind?
 
     public init(score: Double, kind: RiskKind? = nil) {
-        self.score = min(1, max(0, score))
+        self.rawScore = score
+        self.score = score.isNaN ? 1 : min(1, max(0, score))
         self.kind = kind
     }
+
+    /// True when `rawScore` is a usable score: finite and within 0...1.
+    public var isUsable: Bool { rawScore.isFinite && (0...1).contains(rawScore) }
 }
 
 /// Fast yes/no model used for risk, completion and plan checks. Its answers

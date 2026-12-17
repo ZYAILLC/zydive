@@ -53,6 +53,12 @@ public enum AskReason: Hashable, Sendable {
     case judgeUnavailable
     /// No judge is configured and the local word list matched.
     case localWordList
+    /// Typed text starts another agent, or spells a command in escape codes,
+    /// or a typed terminal line grew too long to check.
+    case riskyTypedText
+    /// A key or mouse button held by an earlier line turns this line into
+    /// something the earlier check never saw.
+    case heldInput
 }
 
 /// Why an action is refused outright. These are never offered to the user
@@ -70,6 +76,12 @@ public enum DenyReason: Hashable, Sendable {
     case modeForbidsActions
     /// The command is not valid against the current frame or element table.
     case invalidTarget
+    /// Text shown for the model asks for a password or code, holds a live
+    /// link or wears the system's marks.
+    case unsafeShownText
+    /// `open` with a refused link: `file:`, another scheme, a user name or
+    /// password in it, or a malformed address.
+    case refusedLink
 }
 
 public enum Decision: Hashable, Sendable {
