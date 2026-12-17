@@ -128,7 +128,8 @@ public struct PolicyContext: Sendable {
     public var visitedSites: Set<String>
     /// Counts planning rounds; drawing on a canvas asks the judge once per round.
     public var round: Int
-    /// The line draws on the canvas of a painting app.
+    /// The line draws on the canvas of a painting app. The command runner
+    /// does not set it yet, so every stroke asks the judge.
     public var paintCanvas: Bool
 
     public init(

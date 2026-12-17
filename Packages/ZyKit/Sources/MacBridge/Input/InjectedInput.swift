@@ -4,10 +4,12 @@ import CoreGraphics
 import Foundation
 import Synchronization
 
-/// Input this app posts itself, so nothing it posts can answer its own
-/// question (a confirmation) or count as the user taking over: every event
-/// carries `InputEventTag`, and the input path marks the time it spends
-/// acting, plus a short grace for events still in flight once it returns.
+/// Input this app posts itself. Every event carries `InputEventTag`, which
+/// is how the event tap tells it from the user's (it never counts as the
+/// user taking over). The input path also marks the time it spends acting,
+/// plus a short grace for events still in flight once it returns:
+/// `posting` is for checks that see input without its tag, such as the
+/// confirmation buttons, which must only take the user's own clicks.
 public final class InjectedInput: Sendable {
     public static let shared = InjectedInput()
     /// Seconds after the input path returns during which input still counts as its own.

@@ -1,7 +1,8 @@
 import Foundation
 
-/// The process-wide stop. Esc twice, the island's Stop button, quitting and
-/// termination signals all trip it; it cannot be turned off.
+/// The process-wide stop; it cannot be turned off. The app trips it from Esc
+/// twice (the rest of `StopRelay` in MacBridge), the island's Stop button,
+/// quitting and termination signals.
 ///
 /// Tripping it sets the flag and runs the actions added with `onTrip`, on
 /// the tripping thread, before `trip` returns and before any hook. The
