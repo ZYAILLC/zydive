@@ -124,6 +124,8 @@ import Testing
         }
 
         func releaseAll() async {}
+        nonisolated func stop() {}
+        nonisolated func resetStop() {}
     }
 
     @Test func aBackendCannotBeDrivenTwiceWithOnePermit() async throws {

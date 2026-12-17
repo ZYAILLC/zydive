@@ -285,6 +285,27 @@ import Testing
         #expect(end?.outcome.state == .done)
     }
 
+    /// A takeover stops the input at once; Continue lets it out again, so
+    /// the next round's line is carried out instead of ending as stopped.
+    @Test func continuingAfterATakeoverAllowsInputAgain() async throws {
+        let h = try await Harness(
+            [FakeReply([.text("click 100 200\n"), .stall]), .lines("click 300 300", "done \"ok\"")],
+            judge: EngineJudge(), inputDuration: 0)
+        Self.reacting(h)
+        await h.show()
+        await h.start("click", mode: .takeover)
+        #expect(await h.drive { h.recording.performed.count == 1 })
+        await h.engine.userTookOver()
+        #expect(h.recording.isStopped && h.recording.stopCount >= 1)
+        #expect(await h.drive(upTo: 1) { await h.state() == .paused })
+        await h.engine.resume()
+        await h.show(changed: Harness.small)
+        let end = await h.finish()
+        #expect(!h.recording.isStopped)
+        #expect(h.recording.performedLines == ["click 100 200", "click 300 300"])
+        #expect(end?.outcome.state == .done)
+    }
+
     @Test func timingsCoverEveryStage() async throws {
         let h = try await Harness([.lines("click 100 200", "done \"ok\"")], judge: EngineJudge())
         Self.reacting(h)

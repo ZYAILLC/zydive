@@ -180,6 +180,8 @@ final class ReactingInput: InputBackend {
     }
 
     func releaseAll() async { await recording.releaseAll() }
+    func stop() { recording.stop() }
+    func resetStop() { recording.resetStop() }
 }
 
 /// Collects the engine's events with the clock time they arrived.

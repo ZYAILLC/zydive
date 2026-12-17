@@ -117,10 +117,15 @@ import Testing
         #expect(!relay.trigger(.doubleEscape))
         #expect(order.withLock { $0 } == ["release after stop", "rest stopButton"])
         #expect(relay.cause == .stopButton)
-        // A later trigger still re-asserts the input flag.
+        // Input allowed again (a task started or continued): Esc twice
+        // stops it again, all steps.
         stop.reset()
-        relay.trigger(.doubleEscape)
-        #expect(stop.isStopped)
+        #expect(relay.trigger(.doubleEscape))
+        #expect(stop.isStopped && relay.cause == .doubleEscape)
+        #expect(order.withLock { $0 }.count == 4)
+        // While input stays stopped, a later trigger only re-asserts the flag.
+        #expect(!relay.trigger(.stopButton))
+        #expect(stop.isStopped && order.withLock { $0 }.count == 4)
         relay.reset()
         #expect(!stop.isStopped && !relay.isTriggered && relay.cause == nil)
     }

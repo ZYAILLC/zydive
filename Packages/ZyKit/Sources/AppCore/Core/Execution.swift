@@ -127,6 +127,15 @@ public protocol InputBackend: Sendable {
         mode: RunMode, axOnly: Bool
     ) async -> ActionResult
 
-    /// Releases every key and mouse button this backend holds.
+    /// Releases every key and mouse button this backend holds. May wait for
+    /// the command in flight: call `stop()` first.
     func releaseAll() async
+
+    /// Stops input at once, from any thread: no further event goes out
+    /// (releases still do) and a command in flight ends as `.cancelled`,
+    /// until `resetStop()`. Never waits for the command in flight.
+    func stop()
+
+    /// Allows input again after `stop()`.
+    func resetStop()
 }

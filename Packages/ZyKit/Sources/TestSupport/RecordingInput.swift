@@ -10,6 +10,12 @@ import Synchronization
 /// permit error and returns `.permitRejected` or `.modeForbidsInput`).
 /// Tests check `performed` for what would have reached the target app and
 /// `calls` for every attempt.
+///
+/// It stops like the real backend too: `stop()` takes effect at once, from
+/// any thread, ends a call in flight as `.cancelled` without waiting for it,
+/// and refuses every call as `.cancelled` until `resetStop()`. `releaseAll()`
+/// waits for the call in flight, as the real backend's queue does, so a
+/// stop that only released would wait for the whole `duration`.
 public final class RecordingInput: InputBackend {
     public struct Call: Sendable {
         public let line: ParsedLine
@@ -38,6 +44,13 @@ public final class RecordingInput: InputBackend {
         var releases = 0
         var queued: [ActionResult] = []
         var inFlight = 0
+        var stopped = false
+        var stops = 0
+        /// The waits of the calls in flight, by call.
+        var waits: [UInt64: Task<Void, any Error>] = [:]
+        var nextWait: UInt64 = 0
+        /// `releaseAll` callers waiting for the call in flight to end.
+        var idle: [CheckedContinuation<Void, Never>] = []
     }
 
     private let clock: any SessionClock
@@ -70,6 +83,10 @@ public final class RecordingInput: InputBackend {
     /// Calls refused because of their permit.
     public var rejected: [Call] { calls.filter { $0.permitError != nil } }
     public var releaseAllCount: Int { state.withLock { $0.releases } }
+    /// How often `stop()` was called.
+    public var stopCount: Int { state.withLock { $0.stops } }
+    /// Stopped by `stop()` and not allowed again since.
+    public var isStopped: Bool { state.withLock { $0.stopped } }
     /// Accepted calls that are still running (inside `duration`).
     public var inFlightCount: Int { state.withLock { $0.inFlight } }
 
@@ -91,16 +108,26 @@ public final class RecordingInput: InputBackend {
         } catch {
             return record(error, .failure(error.failureCode, detail: "permit rejected: \(error)"))
         }
+        if isStopped { return record(nil, .failure(.cancelled, detail: "stopped")) }
 
         if duration > 0 {
-            state.withLock { $0.inFlight += 1 }
-            defer { state.withLock { $0.inFlight -= 1 } }
-            do {
-                try await clock.sleep(seconds: duration)
-            } catch {
+            let clock = self.clock
+            let seconds = duration
+            let wait = Task { try await clock.sleep(seconds: seconds) }
+            let id = state.withLock { s -> UInt64 in
+                s.inFlight += 1
+                s.nextWait += 1
+                s.waits[s.nextWait] = wait
+                if s.stopped { wait.cancel() }
+                return s.nextWait
+            }
+            defer { endWait(id) }
+            let outcome = await withTaskCancellationHandler { await wait.result } onCancel: { wait.cancel() }
+            if case .failure = outcome {
                 return record(nil, .failure(.cancelled, detail: "stopped while performing"))
             }
         }
+        if isStopped { return record(nil, .failure(.cancelled, detail: "stopped while performing")) }
 
         let queued = state.withLock { $0.queued.isEmpty ? nil : $0.queued.removeFirst() }
         let result =
@@ -109,8 +136,39 @@ public final class RecordingInput: InputBackend {
         return record(nil, result)
     }
 
+    /// Counted at once; returns when no call is in flight any more.
     public func releaseAll() async {
-        state.withLock { $0.releases += 1 }
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            let now = state.withLock { s -> Bool in
+                s.releases += 1
+                if s.inFlight == 0 { return true }
+                s.idle.append(c)
+                return false
+            }
+            if now { c.resume() }
+        }
+    }
+
+    public func stop() {
+        let waits = state.withLock { s -> [Task<Void, any Error>] in
+            s.stopped = true
+            s.stops += 1
+            return Array(s.waits.values)
+        }
+        for w in waits { w.cancel() }
+    }
+
+    public func resetStop() { state.withLock { $0.stopped = false } }
+
+    private func endWait(_ id: UInt64) {
+        let idle = state.withLock { s -> [CheckedContinuation<Void, Never>] in
+            s.waits[id] = nil
+            s.inFlight -= 1
+            guard s.inFlight == 0 else { return [] }
+            defer { s.idle = [] }
+            return s.idle
+        }
+        for c in idle { c.resume() }
     }
 
     /// Waits (yielding, no real sleep) until at least `count` calls were

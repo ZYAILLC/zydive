@@ -21,9 +21,10 @@ import Foundation
 /// 6. only now is an `ExecutionPermit` issued, for this line, target and mode,
 ///    and the backend acts.
 ///
-/// Lines run one at a time, in the order they arrive. `stop()` drops what is
-/// waiting, makes lines in flight end without acting, and lets go of every
-/// key and button the backend holds.
+/// Lines run one at a time, in the order they arrive. `stop()` stops the
+/// backend's input at once (without waiting for the line in flight), drops
+/// what is waiting, makes lines in flight end without acting, and lets go of
+/// every key and button the backend holds.
 public actor CommandRunner {
     private let gate: SafetyGate
     private let input: any InputBackend
@@ -57,24 +58,42 @@ public actor CommandRunner {
     }
 
     private var stopToken: StopSwitch.Token?
+    private var tripToken: StopSwitch.Token?
 
     // MARK: control
 
-    /// Lets the process-wide stop (Esc twice, the Stop button, quitting) let
-    /// go of every key and button first, before anything else of the stop runs.
+    /// Lets the process-wide stop (Esc twice, the Stop button, quitting)
+    /// stop the backend's input on the tripping thread, before the trip
+    /// returns, then let go of every key and button before anything else of
+    /// the stop runs.
     public func attachStopSwitch() {
         guard stopToken == nil, let s = stopSwitch else { return }
+        let input = self.input
+        tripToken = s.onTrip { input.stop() }
         stopToken = s.register(.releaseInput) { [weak self] in await self?.stop() }
     }
+
+    /// Stops the backend's input at once, from any thread, without waiting
+    /// for this actor or the line in flight: no further event goes out until
+    /// `allowInput()`. `stop()` does this first.
+    public nonisolated func stopInput() { input.stop() }
+
+    /// Allows input again after a stop: the task loop calls it when a task
+    /// starts or continues after a pause.
+    public nonisolated func allowInput() { input.resetStop() }
 
     /// A new task: the gate forgets the sites it opened and the typed line.
     public func beginTask() async {
         await gate.beginTask()
     }
 
-    /// Lines in flight end without acting, waiting lines are dropped, and
-    /// every key and button is let go.
+    /// Input stops at once, lines in flight end without acting, waiting
+    /// lines are dropped, and every key and button is let go. Input stays
+    /// stopped until `allowInput()`.
     public func stop() async {
+        // First, without queueing: `releaseAll` below waits for the line in
+        // flight, and the stopped backend ends it at its next event.
+        input.stop()
         generation &+= 1
         let waiting = lane
         lane = []

@@ -18,10 +18,10 @@ import Testing
         stop.register(.releaseInput) {
             log.add(stop.isStopped ? "release (stopped)" : "release (still armed)")
         }
-        #expect(stop.mayPost)
+        #expect(!stop.isStopped)
         let task = stop.trip(.doubleEscape)
         // Set on return, before the hooks had a chance to run.
-        #expect(!stop.mayPost && stop.isStopped && stop.stopReason == .doubleEscape)
+        #expect(stop.isStopped && stop.stopReason == .doubleEscape)
         await task?.value
         #expect(log.all == ["release (stopped)"])
     }
@@ -57,7 +57,7 @@ import Testing
         #expect(stop.stopReason == .doubleEscape)
         #expect(count.withLock { $0 } == 1)
         stop.rearm()
-        #expect(stop.mayPost && stop.tripCount == 1)
+        #expect(!stop.isStopped && stop.tripCount == 1)
         #expect(await stop.stop(.signal))
         #expect(count.withLock { $0 } == 2 && stop.tripCount == 2)
     }
@@ -72,15 +72,35 @@ import Testing
         #expect(log.all == ["drawings"])
     }
 
-    /// A poster that checks the switch before every event, as the input
-    /// backends do: after the trip no event goes out, and the last one
-    /// leaves well within 50 ms of the trip.
+    /// The trip actions run on the tripping thread before `trip` returns,
+    /// after the flag is set and before any hook; removed ones do not run.
+    @Test func tripActionsRunBeforeTripReturnsAndBeforeTheHooks() async {
+        let stop = StopSwitch()
+        let log = Log()
+        stop.register(.releaseInput) { log.add("hook") }
+        stop.onTrip { log.add(stop.isStopped ? "action (stopped)" : "action (still armed)") }
+        let removed = stop.onTrip { log.add("removed") }
+        stop.remove(removed)
+        let task = stop.trip(.stopButton)
+        #expect(log.all == ["action (stopped)"])
+        await task?.value
+        #expect(log.all == ["action (stopped)", "hook"])
+        // A second trip while stopped runs nothing.
+        #expect(stop.trip(.doubleEscape) == nil)
+        #expect(log.all.count == 2)
+    }
+
+    /// A poster that checks a flag the trip action clears, as the input
+    /// backend's stop flag works: after the trip no event goes out, and the
+    /// last one leaves well within 50 ms of the trip.
     @Test func noEventGoesOutAfterTheTrip() async {
         let stop = StopSwitch()
+        let mayPost = Mutex(true)
+        stop.onTrip { mayPost.withLock { $0 = false } }
         let posted = Mutex<[ContinuousClock.Instant]>([])
         let started = Mutex(false)
         let poster = Task.detached {
-            while stop.mayPost {
+            while mayPost.withLock({ $0 }) {
                 posted.withLock { $0.append(.now) }
                 started.withLock { $0 = true }
                 await Task.yield()

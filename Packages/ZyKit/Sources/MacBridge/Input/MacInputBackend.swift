@@ -83,8 +83,10 @@ public protocol TakeoverPath: AnyObject {
 /// command's accessibility calls and events run in one synchronous stretch
 /// on that queue, so two commands never interleave their events (the command
 /// runner sends one line at a time anyway). Stopping does not queue behind a
-/// running command: `stop()` sets an atomic flag that is checked before
-/// every event.
+/// running command: `stop()` is nonisolated and sets an atomic flag that is
+/// checked before every event. The command runner calls it first on every
+/// stop path (its own stop, the process-wide stop switch, a takeover), and
+/// `releaseAll()` only afterwards.
 public actor MacInputBackend: InputBackend {
     private let queue: DispatchSerialQueue
     public nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
@@ -108,7 +110,8 @@ public actor MacInputBackend: InputBackend {
     /// `resetStop()`. Callable from any thread; never waits for the queue.
     public nonisolated func stop() { env.stop.stop() }
 
-    /// Allows input again; the engine calls it when a new task starts.
+    /// Allows input again; the task loop calls it (through the command
+    /// runner) when a task starts or continues after a pause.
     public nonisolated func resetStop() { env.stop.reset() }
 
     public nonisolated var isStopped: Bool { env.stop.isStopped }

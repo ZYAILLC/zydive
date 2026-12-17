@@ -123,6 +123,7 @@ public actor TaskEngine {
     public func start(_ request: TaskRequest) async -> Bool {
         if let job, !job.ended { return false }
         if request.origin == .user { deps.stopSwitch?.rearm() }
+        if request.mode.performsInput { allowInput() }
         nextJobID += 1
         let id = nextJobID
         job = LoopJob(id: id, request: request, startedAt: deps.clock.now())
@@ -171,6 +172,7 @@ public actor TaskEngine {
             return
         }
         guard machine.state == .failed, let end = lastEnd, end.reason.canContinue, var j = job else { return }
+        if j.request.mode.performsInput { allowInput() }
         j.ended = false
         j.rounds = 0
         j.noProgress = 0
@@ -190,14 +192,18 @@ public actor TaskEngine {
     /// answer (confirming, asking, paused).
     public func userTookOver() async {
         guard let job, !job.ended, machine.state.userInputMeansTakeover else { return }
+        if job.request.mode.performsInput { deps.runner.stopInput() }
         interruptRound(.takeover)
         if job.request.mode.performsInput { await deps.runner.stop() }
     }
 
-    /// Stops the task: the model request, a waiting confirmation and the
-    /// queue end, held keys are let go, and nothing more is sent.
+    /// Stops the task: input stops at once, the model request, a waiting
+    /// confirmation and the queue end, held keys are let go, and nothing
+    /// more is sent.
     public func stop() async {
         guard let job, !job.ended else { return }
+        // First, without waiting for the line in flight.
+        if job.request.mode.performsInput { deps.runner.stopInput() }
         loopTask?.cancel()
         cancelRound()
         signal(.stop)
@@ -319,6 +325,13 @@ public actor TaskEngine {
         return nil
     }
 
+    /// Lets input go out again (a takeover or a stop left it stopped), unless
+    /// the process-wide stop is still tripped.
+    func allowInput() {
+        if deps.stopSwitch?.isStopped == true { return }
+        deps.runner.allowInput()
+    }
+
     /// Pauses until the user continues. False when the task stopped instead.
     func pause(_ id: UInt64, hint: String) async -> Bool {
         guard job?.id == id, job?.ended == false else { return false }
@@ -328,6 +341,7 @@ public actor TaskEngine {
         let got = await waitForUser()
         job?.userWait += deps.clock.now() - t0
         guard case .resume = got, job?.id == id, job?.ended == false else { return false }
+        if job?.request.mode.performsInput == true { allowInput() }
         job?.hints.append(hint)
         job?.freshAfter = deps.clock.now()
         move(.working)

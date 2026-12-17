@@ -21,7 +21,9 @@ public enum StopCause: String, Hashable, Sendable {
 /// (cancel the model request, pending confirmations and the queue, stop
 /// speech, clear drawings, end agy and the realtime session).
 ///
-/// Fires once until `reset()`; later triggers only return false.
+/// Fires once until `reset()`, or until input was allowed again (the task
+/// loop resets the input stop flag when a task starts or continues);
+/// later triggers only set the input flag again and return false.
 public final class StopRelay: Sendable {
     private let input: InputStopSignal
     private let release: @Sendable () -> Void
@@ -46,9 +48,13 @@ public final class StopRelay: Sendable {
     /// Stops everything. True when this call did it (the first since `reset()`).
     @discardableResult
     public func trigger(_ cause: StopCause) -> Bool {
+        // Input allowed again since the last firing: a new task or a
+        // continued one, which Esc twice must be able to stop as well.
+        let allowedAgain = !input.isStopped
         // The input flag first and unconditionally: even a repeated trigger
         // re-asserts it.
         input.stop()
+        if allowedAgain { fired.store(false, ordering: .sequentiallyConsistent) }
         let (exchanged, _) = fired.compareExchange(expected: false, desired: true, ordering: .sequentiallyConsistent)
         guard exchanged else { return false }
         lastCause.withLock { $0 = cause }

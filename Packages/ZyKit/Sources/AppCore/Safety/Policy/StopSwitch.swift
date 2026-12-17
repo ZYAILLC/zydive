@@ -3,14 +3,17 @@ import Foundation
 /// The process-wide stop. Esc twice, the island's Stop button, quitting and
 /// termination signals all trip it; it cannot be turned off.
 ///
-/// Tripping it sets the flag at once, before anything else runs: whatever
-/// posts input checks `mayPost` before every event, so no event goes out
-/// after the trip even while the rest of the stop sequence still runs. The
-/// sequence then runs the registered hooks stage by stage, in this order:
-/// release keys and mouse buttons, cancel model requests, cancel waiting
-/// confirmations, clear the command queue, stop speaking, clear drawings,
-/// stop Antigravity and the realtime session. Hooks of one stage finish
-/// before the next stage starts.
+/// Tripping it sets the flag and runs the actions added with `onTrip`, on
+/// the tripping thread, before `trip` returns and before any hook. The
+/// command runner adds its input backend's stop there: the backend checks
+/// its own atomic stop flag before every event, so no event goes out after
+/// the trip even while a command is in flight and the rest of the stop
+/// sequence still runs. The command runner also reads `isStopped` before
+/// every line. The sequence then runs the registered hooks stage by stage,
+/// in this order: release keys and mouse buttons, cancel model requests,
+/// cancel waiting confirmations, clear the command queue, stop speaking,
+/// clear drawings, stop Antigravity and the realtime session. Hooks of one
+/// stage finish before the next stage starts.
 ///
 /// The flag is guarded by a lock (AppCore uses Foundation only), so reading
 /// it is atomic and costs well under a microsecond.
@@ -39,13 +42,16 @@ public final class StopSwitch: @unchecked Sendable {
         case signal
     }
 
-    /// Identifies a registered hook, for `remove(_:)`.
+    /// Identifies a registered hook or trip action, for `remove(_:)`.
     public struct Token: Hashable, Sendable {
         let id: UInt64
-        let stage: Stage
+        /// Nil for an action added with `onTrip`.
+        let stage: Stage?
     }
 
     public typealias Hook = @Sendable () async -> Void
+    /// Runs on the tripping thread inside `trip`: must not block or wait.
+    public typealias TripAction = @Sendable () -> Void
 
     private let lock = NSLock()
     private var stopped = false
@@ -53,6 +59,7 @@ public final class StopSwitch: @unchecked Sendable {
     private var generation: UInt64 = 0
     private var nextID: UInt64 = 0
     private var hooks: [Stage: [(id: UInt64, hook: Hook)]] = [:]
+    private var tripActions: [(id: UInt64, action: TripAction)] = []
 
     public init() {}
 
@@ -66,9 +73,6 @@ public final class StopSwitch: @unchecked Sendable {
     /// happened since, even after a rearm.
     public var tripCount: UInt64 { lock.withLock { generation } }
 
-    /// Checked before every event: false once tripped.
-    public var mayPost: Bool { !isStopped }
-
     /// Adds a hook to a stage of the stop sequence.
     @discardableResult
     public func register(_ stage: Stage, _ hook: @escaping Hook) -> Token {
@@ -79,23 +83,44 @@ public final class StopSwitch: @unchecked Sendable {
         }
     }
 
+    /// Adds an action that runs on the tripping thread, inside `trip`, after
+    /// the flag is set and before `trip` returns or any hook runs (stopping
+    /// the input backend without queueing). It must not block or wait.
+    @discardableResult
+    public func onTrip(_ action: @escaping TripAction) -> Token {
+        lock.withLock {
+            nextID += 1
+            tripActions.append((nextID, action))
+            return Token(id: nextID, stage: nil)
+        }
+    }
+
     public func remove(_ token: Token) {
-        lock.withLock { hooks[token.stage]?.removeAll { $0.id == token.id } }
+        lock.withLock {
+            if let stage = token.stage {
+                hooks[stage]?.removeAll { $0.id == token.id }
+            } else {
+                tripActions.removeAll { $0.id == token.id }
+            }
+        }
     }
 
     /// Trips the switch now, from any thread (the key tap calls this). The
-    /// flag is set before it returns; the hooks run in the returned task. A
-    /// second trip while stopped does nothing and returns nil.
+    /// flag is set and the trip actions have run before it returns; the
+    /// hooks run in the returned task. A second trip while stopped does
+    /// nothing and returns nil.
     @discardableResult
     public func trip(_ why: Reason) -> Task<Void, Never>? {
-        let sequence: [[Hook]]? = lock.withLock {
+        let tripped: (actions: [TripAction], sequence: [[Hook]])? = lock.withLock {
             guard !stopped else { return nil }
             stopped = true
             reason = why
             generation += 1
-            return Stage.allCases.map { stage in (hooks[stage] ?? []).map(\.hook) }
+            return (tripActions.map(\.action), Stage.allCases.map { stage in (hooks[stage] ?? []).map(\.hook) })
         }
-        guard let sequence else { return nil }
+        guard let tripped else { return nil }
+        for action in tripped.actions { action() }
+        let sequence = tripped.sequence
         return Task {
             for stage in sequence {
                 await withTaskGroup(of: Void.self) { group in
