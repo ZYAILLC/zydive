@@ -71,8 +71,11 @@ public enum HoldReason: String, Hashable, Sendable, Codable {
     case permissionMissing = "permission_missing"
     /// The shared display or app went away (unplugged, quit).
     case sourceGone = "source_gone"
-    /// The screen is locked or the screen saver is running.
+    /// The screen is locked, asleep (lid closed) or the screen saver is running.
     case screenLocked = "screen_locked"
+    /// The user switched Spaces (or a full-screen app took over), so the
+    /// screen no longer shows what the task was working on.
+    case spaceChanged = "space_changed"
 }
 
 public enum ScreenEvent: Sendable {
