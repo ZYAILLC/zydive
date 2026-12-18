@@ -24,53 +24,35 @@ enum StringTable: String, CaseIterable, Sendable {
 /// English by default, never chosen from the system language. Switching takes
 /// effect at once: views that read `l10n(...)` or `language` are refreshed by
 /// Observation. Do not use `Text("key")`'s own lookup, which follows the
-/// system language; pass `l10n("key")` instead, and set
-/// `.environment(\.locale, l10n.locale)` for dates and numbers.
+/// system language; pass `l10n("key")` instead, and apply
+/// `.interfaceLanguage(l10n)` (App/Theme) so dates and numbers follow too.
+///
+/// The choice itself, first-launch handling and the app's own
+/// `AppleLanguages` live in `LanguagePreference` (AppCore), where they are tested.
 @MainActor @Observable
 final class L10n {
     static let shared = L10n()
 
-    /// The user's choice, stored until the settings store takes over.
-    static let defaultsKey = "interfaceLanguage"
-
-    private(set) var language: AppLanguage
-
-    @ObservationIgnored private var tables: LocalizedTables
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let bundle: Bundle
+    @ObservationIgnored let preference: LanguagePreference
 
     init(defaults: UserDefaults = .standard, bundle: Bundle = .main) {
-        self.defaults = defaults
-        self.bundle = bundle
-        let language = AppLanguage(storedValue: defaults.string(forKey: Self.defaultsKey))
-        self.language = language
-        self.tables = LocalizedTables(bundle: bundle, language: language)
-        syncSystemLanguage()
+        preference = LanguagePreference(defaults: defaults, bundle: bundle)
     }
 
-    var locale: Locale { language.locale }
+    var language: AppLanguage { preference.language }
+
+    var locale: Locale { preference.locale }
 
     func setLanguage(_ newValue: AppLanguage) {
-        guard newValue != language else { return }
-        language = newValue
-        tables = LocalizedTables(bundle: bundle, language: newValue)
-        defaults.set(newValue.rawValue, forKey: Self.defaultsKey)
-        syncSystemLanguage()
+        preference.setLanguage(newValue)
     }
 
     /// The text for `key`, with placeholders filled from `arguments`.
     func callAsFunction(_ key: String, _ arguments: any CVarArg...) -> String {
-        _ = language  // register the dependency so a language switch refreshes the caller
         guard let table = StringTable(key: key) else {
             assertionFailure("string key without a known table prefix: \(key)")
             return key
         }
-        return tables.format(key, table: table.fileName, arguments: arguments)
-    }
-
-    /// System permission prompts read `InfoPlist.strings` in the app's
-    /// preferred language, so keep that preference equal to the user's choice.
-    private func syncSystemLanguage() {
-        defaults.set([language.rawValue], forKey: "AppleLanguages")
+        return preference.text(key, table: table.fileName, arguments: arguments)
     }
 }

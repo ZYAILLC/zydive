@@ -34,8 +34,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private func refresh() {
         withObservationTracking {
             let description = l10n("common.statusItem.description", Brand.appName)
-            item.button?.image = NSImage(
-                systemSymbolName: "cursorarrow.rays", accessibilityDescription: description)
+            item.button?.image =
+                MenuBarImage.make(accessibilityDescription: description)
+                ?? NSImage(systemSymbolName: "cursorarrow.rays", accessibilityDescription: description)
             item.button?.toolTip = description
         } onChange: { [weak self] in
             Task { @MainActor in self?.refresh() }
