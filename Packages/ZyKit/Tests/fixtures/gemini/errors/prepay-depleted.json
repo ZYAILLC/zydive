@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 402,
+    "message": "Your prepayment credits are depleted. Add credits in Google AI Studio to continue.",
+    "status": "RESOURCE_EXHAUSTED"
+  }
+}

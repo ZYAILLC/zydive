@@ -1,0 +1,9 @@
+data: {"candidates":[{"content":{"parts":[{"text":"Looking at the toolbar for the Save button.","thought":true}],"role":"model"},"index":0}],"modelVersion":"gemini-3.8-flash","responseId":"Zm9vYmFyLXJlc3BvbnNlLTAx"}
+
+data: {"candidates":[{"content":{"parts":[{"text":"scroll down 3\n","thoughtSignature":"c2lnbmF0dXJlLW9wYXF1ZS1ieXRlcw=="}],"role":"model"},"index":0}],"usageMetadata":{"promptTokenCount":800,"candidatesTokenCount":5,"totalTokenCount":805},"modelVersion":"gemini-3.8-flash","responseId":"Zm9vYmFyLXJlc3BvbnNlLTAx"}
+
+: keep-alive comment
+
+data: {"candidates":[{"content":{"parts":[{"text":"done"}],"role":"model"},"index":0,"finishReason":"STOP"}],
+data: "usageMetadata":{"promptTokenCount":800,"candidatesTokenCount":7,"totalTokenCount":807},"modelVersion":"gemini-3.8-flash","responseId":"Zm9vYmFyLXJlc3BvbnNlLTAx"}
+

@@ -1,0 +1,4 @@
+data: {"candidates":[{"content":{"parts":[{"text":"click 10 20\n"}],"role":"model"},"index":0}],"usageMetadata":{"promptTokenCount":500,"candidatesTokenCount":4,"totalTokenCount":504},"modelVersion":"gemini-3.8-flash","responseId":"Zm9vYmFyLXJlc3BvbnNlLTAx"}
+
+data: {"candidates":[{"content":{"parts":[{"text":"type \"hel"}],"role":"model"},"index":0}],"usageMetadata":{"promptTokenCount":500,"candidatesTokenCount":7,"totalTokenCount":507},"modelVersion":"gemini-3.8-flash","responseId":"Zm9vYmFyLXJlc3BvbnNlLTAx"}
+
