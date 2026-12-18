@@ -1,0 +1,36 @@
+{
+  "en": {
+    "task": "Reply to Lin Yue and add it to my calendar",
+    "transcript": "Tell Lin Yue Thursday 3 pm works, then add it to my…",
+    "model": "ChatGPT plan",
+    "app": "Mail",
+    "element": "Send",
+    "preview": "Hi Lin Yue, Thursday at 3 pm works for me. See you then.",
+    "steps": ["open \"Mail\"", "type #3", "press #7", "open \"Calendar\""],
+    "dryRunSteps": ["press #2", "type #5", "press cmd+return"],
+    "question": "There are two contacts named Zhang Wei. Which one?",
+    "options": ["Zhang Wei, Finance", "Zhang Wei, Design"],
+    "summary": "Replied to Lin Yue and added the event",
+    "answer": "Thursday 3:00–3:30 pm, with a 10-minute reminder.",
+    "said": "OK, I’ve switched to last month’s sheet",
+    "guideSaid": "The Export button is in the File menu, near the bottom.",
+    "liveRecipient": "Google"
+  },
+  "zh-Hans": {
+    "task": "回复林悦：周四下午三点可以，并加到日历",
+    "transcript": "回复林悦，周四下午三点可以，然后加到日历…",
+    "model": "ChatGPT 订阅",
+    "app": "邮件",
+    "element": "发送",
+    "preview": "林悦你好，周四下午三点可以，到时见。",
+    "steps": ["open \"邮件\"", "type #3", "press #7", "open \"日历\""],
+    "dryRunSteps": ["press #2", "type #5", "press cmd+return"],
+    "question": "有两个“张伟”，发给哪一个？",
+    "options": ["张伟（财务）", "张伟（设计）"],
+    "summary": "已回复林悦，日程也加好了",
+    "answer": "周四 15:00–15:30，提前 10 分钟提醒。",
+    "said": "好，已经切到上个月的表",
+    "guideSaid": "“导出”按钮在“文件”菜单里，靠近底部。",
+    "liveRecipient": "Google"
+  }
+}

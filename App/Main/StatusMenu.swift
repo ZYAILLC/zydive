@@ -8,9 +8,13 @@ import Observation
 final class StatusMenu: NSObject, NSMenuDelegate {
     private let item: NSStatusItem
     private let l10n: L10n
+    private let model: AppModel
+    private let openTextBox: () -> Void
 
-    init(l10n: L10n) {
+    init(l10n: L10n, model: AppModel, openTextBox: @escaping () -> Void) {
         self.l10n = l10n
+        self.model = model
+        self.openTextBox = openTextBox
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
         let menu = NSMenu()
@@ -19,9 +23,21 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         refresh()
     }
 
-    /// Rebuilt every time it opens, so it always shows the current language.
+    /// Rebuilt every time it opens, so it shows the current language and
+    /// offers Stop only while a task runs.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        menu.addItem(entry(l10n("common.menu.talkOrType"), #selector(talkOrType)))
+        if model.taskRunning {
+            menu.addItem(entry(l10n("common.menu.stop"), #selector(stopTask)))
+        }
+        // Live conversations, history and settings come with their own
+        // windows; until then the entries show, disabled.
+        menu.addItem(entry(l10n("common.menu.live"), nil))
+        menu.addItem(.separator())
+        menu.addItem(entry(l10n("common.menu.history"), nil))
+        menu.addItem(entry(l10n("common.menu.settings"), nil, key: ","))
+        menu.addItem(.separator())
         let quit = NSMenuItem(
             title: l10n("common.menu.quit", Brand.appName),
             action: #selector(NSApplication.terminate(_:)),
@@ -29,6 +45,17 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         quit.target = NSApp
         menu.addItem(quit)
     }
+
+    private func entry(_ title: String, _ action: Selector?, key: String = "") -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        item.target = action == nil ? nil : self
+        item.isEnabled = action != nil
+        return item
+    }
+
+    @objc private func talkOrType() { openTextBox() }
+
+    @objc private func stopTask() { model.stop() }
 
     /// Updates the button's description now and again whenever the language changes.
     private func refresh() {
