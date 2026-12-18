@@ -111,16 +111,24 @@ public struct InstantContext: Sendable {
     /// one, Chinese "打开 X" only opens web addresses and English `open X`
     /// passes the name on unchanged.
     public var resolver: (any OpenNameResolver)?
+    /// The text came from speech recognition: "open X" may then fix a
+    /// misheard app name a little more (`NameTolerance.spoken`). Nothing
+    /// else changes.
+    public var spoken: Bool
 
     public init(
         lastScroll: LastScroll? = nil, now: Double? = nil, app: InstantApp? = nil,
-        resolver: (any OpenNameResolver)? = nil
+        resolver: (any OpenNameResolver)? = nil, spoken: Bool = false
     ) {
         self.lastScroll = lastScroll
         self.now = now
         self.app = app
         self.resolver = resolver
+        self.spoken = spoken
     }
+
+    /// How close an "open X" name must be to an installed app's name.
+    var nameTolerance: NameTolerance { spoken ? .spoken : .typed }
 
     /// The last scroll when it ran at most `Instant.repeatWindow` seconds ago.
     var recentScroll: LastScroll? {

@@ -10,6 +10,49 @@ public protocol OpenNameResolver: Sendable {
     /// What to open for `name`, or nil.
     /// `folderOnly`: the user said "folder" ("下载文件夹"), so only folders count.
     func resolve(_ name: String, folderOnly: Bool) -> String?
+
+    /// The same, with an explicit allowance for near misses (`.spoken` when
+    /// the name came from speech recognition).
+    func resolve(_ name: String, folderOnly: Bool, tolerance: NameTolerance) -> String?
+}
+
+extension OpenNameResolver {
+    /// Resolvers without near misses answer the same for every tolerance.
+    public func resolve(_ name: String, folderOnly: Bool, tolerance: NameTolerance) -> String? {
+        resolve(name, folderOnly: folderOnly)
+    }
+}
+
+/// How far an app name in "open X" may be from an installed app's name and
+/// still open it. Folders and web addresses always need the exact name.
+public enum NameTolerance: Sendable, Hashable, CaseIterable {
+    /// Exact names only.
+    case exact
+    /// Typed text: the one app within edit distance 1 for names of 4 to 6
+    /// characters, 2 for longer ones; none below 4.
+    case typed
+    /// Text from speech recognition, which mishears names ("Crome",
+    /// "VS coate"): for names of 5 characters or more, the one app within
+    /// edit distance 1; when there is none, the one app within 2. Shorter
+    /// names take no guess: speech turns names into other real words
+    /// ("come" for "Chrome"), which are often one edit from a short app
+    /// name ("Code"). Two apps equally close are never guessed between.
+    case spoken
+
+    /// The edit distances tried in turn for a name of `length` characters.
+    /// At each step exactly one app may be that close: one wins, several
+    /// end the search with no guess, none go on to the next step.
+    public func steps(forLength length: Int) -> [Int] {
+        guard length >= 4 else { return [] }
+        switch self {
+        case .exact: return []
+        case .typed: return [length >= 7 ? 2 : 1]
+        case .spoken: return length >= 5 ? [1, 2] : []
+        }
+    }
+
+    /// The largest edit distance allowed for a name of `length` characters.
+    public func limit(forLength length: Int) -> Int { steps(forLength: length).last ?? 0 }
 }
 
 /// One installed app.
@@ -76,9 +119,8 @@ public enum AppAliases {
 
 /// Resolves names against the installed apps, the alias table and the common
 /// folders, in that order. Exact names (any case, spaces ignored) first;
-/// then, for an app only, a near miss from speech recognition ("Crome") when
-/// exactly one app is that close. Folders and web addresses need the exact
-/// name.
+/// then, for an app only, a near miss ("Crome") when exactly one app is that
+/// close (`NameTolerance`). Folders and web addresses need the exact name.
 public struct AppCatalog: OpenNameResolver {
     private var byKey: [String: Set<String>] = [:]
     private var keysByApp: [(key: String, name: String)] = []
@@ -120,6 +162,10 @@ public struct AppCatalog: OpenNameResolver {
     }
 
     public func resolve(_ name: String, folderOnly: Bool) -> String? {
+        resolve(name, folderOnly: folderOnly, tolerance: .typed)
+    }
+
+    public func resolve(_ name: String, folderOnly: Bool, tolerance: NameTolerance) -> String? {
         let k = Self.key(name)
         guard !k.isEmpty else { return nil }
         if folderOnly { return folderByKey[k] }
@@ -130,25 +176,26 @@ public struct AppCatalog: OpenNameResolver {
             }
         }
         if let path = folderByKey[k] { return path }
-        return nearMiss(k)
+        return nearMiss(k, tolerance: tolerance)
     }
 
-    /// The one app whose name is within a small edit distance of `k`: at
-    /// most 1 for names of 4 to 6 characters, 2 for longer ones, none below.
-    private func nearMiss(_ k: String) -> String? {
+    /// The one app whose name is within `tolerance` of `k` (measured on the
+    /// heard name's length), or nil when none or several are.
+    private func nearMiss(_ k: String, tolerance: NameTolerance) -> String? {
         let s = Array(k.unicodeScalars)
-        guard s.count >= 4 else { return nil }
-        let limit = s.count >= 7 ? 2 : 1
-        var found: Set<String> = []
-        for (key, name) in keysByApp {
-            let t = Array(key.unicodeScalars)
-            guard abs(t.count - s.count) <= limit, t.count >= 4 else { continue }
-            if Self.distance(s, t, limit: limit) <= limit {
-                found.insert(name)
-                if found.count > 1 { return nil }
+        for limit in tolerance.steps(forLength: s.count) {
+            var found: Set<String> = []
+            for (key, name) in keysByApp {
+                let t = Array(key.unicodeScalars)
+                guard abs(t.count - s.count) <= limit, t.count >= 4 else { continue }
+                if Self.distance(s, t, limit: limit) <= limit {
+                    found.insert(name)
+                    if found.count > 1 { return nil }
+                }
             }
+            if let name = found.first { return name }
         }
-        return found.first
+        return nil
     }
 
     /// Levenshtein distance, cut off above `limit`.

@@ -89,19 +89,19 @@ import TestSupport
 
     /// Speech at the pace a person talks: text shows while speaking, and
     /// after release the last words settle within half a second.
-    func atLiveSpeed(_ sample: SpeechSamples.Sample) async throws {
+    func atLiveSpeed(_ sample: SpeechSamples.Sample, engine: SpeechEngine = .transcriber) async throws {
         let url = try SpeechSamples.synthesize(sample)
         defer { SpeechSamples.remove(url) }
         let mic = FileMicrophone(chunks: try SpeechSamples.chunks(of: url), pace: .live(speed: 1))
         let clock = SystemSessionClock()
-        let ptt = PushToTalk(microphone: mic, recognizer: SystemSpeechRecognizer(), clock: clock)
+        let ptt = PushToTalk(microphone: mic, recognizer: SystemSpeechRecognizer(engine: engine), clock: clock)
         let events = EventRecorder(ptt.events)
-        #expect(await ptt.keyDown(locale: sample.locale))
+        #expect(await ptt.keyDown(locale: sample.locale) { Self.vocabulary })
         await mic.waitUntilPlayed()
         let released = clock.now()
         let outcome = try #require(await ptt.keyUp())
         let settle = clock.now() - released
-        print("speech settle \(sample.locale.identifier): \(Int(settle * 1000)) ms after release")
+        print("speech settle \(sample.locale.identifier) \(engine): \(Int(settle * 1000)) ms after release")
         #expect(settle < 0.6)
         let text = try #require(outcome.request, "no text: \(outcome)")
         Self.check(text, sample)
@@ -135,6 +135,60 @@ import TestSupport
         Self.check(text.text, SpeechSamples.english)
         // Recognition did not ask for, or need, that permission.
         #expect(SFSpeechRecognizer.authorizationStatus() == before)
+    }
+
+    static let tingting = SpeechSamples.Sample(
+        locale: Locale(identifier: "zh-CN"), text: "", words: [], voices: ["Tingting"], languageCode: "zh_CN")
+
+    static func said(_ text: String) -> SpeechSamples.Sample {
+        SpeechSamples.Sample(
+            locale: tingting.locale, text: text, words: [], voices: tingting.voices, languageCode: tingting.languageCode)
+    }
+
+    /// The words push-to-talk would gather on a Mac with these apps.
+    static let vocabulary = SpeechVocabulary.words(
+        VocabularyInputs(
+            commonWords: ["GitHub", "issue"], windowTitle: "Pull requests · GitHub — Google Chrome",
+            runningApps: ["Google Chrome", "Finder", "Xcode"],
+            installedApps: ["Google Chrome", "Xcode", "Visual Studio Code", "Slack", "Notion", "Safari"]))
+
+    static func listen(_ sample: SpeechSamples.Sample, engine: SpeechEngine) async throws -> String {
+        let url = try SpeechSamples.synthesize(sample)
+        defer { SpeechSamples.remove(url) }
+        let ptt = PushToTalk(
+            microphone: FileMicrophone(chunks: try SpeechSamples.chunks(of: url), pace: .instant),
+            recognizer: SystemSpeechRecognizer(engine: engine))
+        #expect(await ptt.keyDown(locale: sample.locale) { vocabulary })
+        let outcome = try #require(await ptt.keyUp())
+        return try #require(outcome.request, "no text: \(outcome)")
+    }
+
+    /// Mixed Chinese and English through push-to-talk and the default
+    /// engine into an instant command: the misheard app name ("Crome") is
+    /// fixed for "open X" because the text came from speech.
+    @Test(.enabled { await ready(tingting, "SystemSpeechRecognizerTests.spokenOpenCommandFindsTheApp") })
+    func spokenOpenCommandFindsTheApp() async throws {
+        let text = try await Self.listen(Self.said("打开 Chrome"), engine: .transcriber)
+        print("heard for 打开 Chrome: \(text)")
+        let catalog = AppCatalog(apps: [
+            InstalledApp(name: "Google Chrome"), InstalledApp(name: "Safari"), InstalledApp(name: "Xcode"),
+        ])
+        #expect(Instant.match(text, context: InstantContext(resolver: catalog, spoken: true)) == .open("Google Chrome"))
+    }
+
+    /// Dictation takes the contextual strings: with "Xcode" among them it
+    /// hears the name the transcriber turns into "Expote".
+    @Test(.enabled { await ready(tingting, "SystemSpeechRecognizerTests.dictationUsesTheVocabulary") })
+    func dictationUsesTheVocabulary() async throws {
+        let text = try await Self.listen(Self.said("打开 Xcode"), engine: .dictation)
+        print("dictation heard for 打开 Xcode: \(text)")
+        #expect(text.lowercased().contains("xcode"))
+    }
+
+    /// Dictation settles as fast after release as the transcriber.
+    @Test(.enabled { await ready(SpeechSamples.chinese, "SystemSpeechRecognizerTests.dictationAtLiveSpeedSettlesQuickly") })
+    func dictationAtLiveSpeedSettlesQuickly() async throws {
+        try await atLiveSpeed(SpeechSamples.chinese, engine: .dictation)
     }
 
     @Test func anUnsupportedLanguageIsRefused() async {

@@ -49,19 +49,84 @@ enum SpeechSamples {
         return url
     }
 
+    /// A bilingual speaker: the Chinese runs of `text` in `chineseVoice`,
+    /// the Latin runs (English words) in `englishVoice`, joined into one
+    /// file in a new temporary folder.
+    static func synthesizeMixed(_ text: String, chineseVoice: String, englishVoice: String) throws -> URL {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "zy-speech-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        do {
+            return try joinParts(text, in: dir, chineseVoice: chineseVoice, englishVoice: englishVoice)
+        } catch {
+            try? FileManager.default.removeItem(at: dir)
+            throw error
+        }
+    }
+
+    private static func joinParts(_ text: String, in dir: URL, chineseVoice: String, englishVoice: String) throws -> URL {
+        var parts: [URL] = []
+        for (i, piece) in runs(text).enumerated() {
+            let url = dir.appending(path: "part\(i).wav")
+            try run("/usr/bin/say", [
+                "--file-format=WAVE", "--data-format=LEI16@22050", "-o", url.path,
+                "-v", piece.latin ? englishVoice : chineseVoice, piece.text,
+            ])
+            parts.append(url)
+        }
+        let out = dir.appending(path: "sample.wav")
+        let first = try AVAudioFile(forReading: parts[0])
+        let writer = try AVAudioFile(
+            forWriting: out, settings: first.fileFormat.settings, commonFormat: first.processingFormat.commonFormat,
+            interleaved: first.processingFormat.isInterleaved)
+        for url in parts {
+            let file = try AVAudioFile(forReading: url)
+            guard file.processingFormat == writer.processingFormat,
+                let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))
+            else { throw CommandFailed(description: "say gave parts in different formats") }
+            try file.read(into: buffer)
+            try writer.write(from: buffer)
+        }
+        return out
+    }
+
+    /// `text` split into Chinese and Latin runs ("在 GitHub 上新建 issue" gives
+    /// 在 / GitHub / 上新建 / issue). Spaces only separate runs.
+    static func runs(_ text: String) -> [(text: String, latin: Bool)] {
+        var out: [(text: String, latin: Bool)] = []
+        for ch in text {
+            if ch.isWhitespace {
+                if let last = out.last, last.latin { out[out.count - 1].text.append(" ") }
+                continue
+            }
+            let latin = ch.isASCII
+            if let last = out.last, last.latin == latin {
+                out[out.count - 1].text.append(ch)
+            } else {
+                out.append((String(ch), latin))
+            }
+        }
+        return out.map { ($0.text.trimmingCharacters(in: .whitespaces), $0.latin) }.filter { !$0.text.isEmpty }
+    }
+
     static func remove(_ url: URL) {
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
-    /// A preferred voice when installed, otherwise any voice for the language.
-    static func installedVoice(_ sample: Sample) -> String? {
-        guard let list = try? output("/usr/bin/say", ["-v", "?"]) else { return nil }
+    /// Every installed voice for the sample's language, each name once.
+    static func installedVoices(_ sample: Sample) -> [String] {
+        guard let list = try? output("/usr/bin/say", ["-v", "?"]) else { return [] }
         var forLanguage: [String] = []
         for line in list.split(separator: "\n") {
-            guard let range = line.range(of: sample.languageCode) else { continue }
+            guard let range = line.range(of: " " + sample.languageCode + " ") else { continue }
             let name = line[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
-            forLanguage.append(name)
+            if !forLanguage.contains(name) { forLanguage.append(name) }
         }
+        return forLanguage
+    }
+
+    /// A preferred voice when installed, otherwise any voice for the language.
+    static func installedVoice(_ sample: Sample) -> String? {
+        let forLanguage = installedVoices(sample)
         for preferred in sample.voices {
             if let match = forLanguage.first(where: { $0 == preferred || $0.hasPrefix(preferred + " (") }) {
                 return match
