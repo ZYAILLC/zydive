@@ -1,5 +1,2202 @@
 {
   "sourceLanguage" : "en",
-  "strings" : {},
+  "strings" : {
+    "onboarding.agy.howTo" : {
+      "comment" : "How the user installs agy themselves.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To get it ready: install Google's Antigravity command-line tool, agy, following Google's own instructions. Then run “agy login” in Terminal and sign in with your account."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准备方法：按 Google 官方说明安装 Antigravity 命令行工具 agy，然后在终端运行“agy login”，用你自己的账号登录。"
+          }
+        }
+      }
+    },
+    "onboarding.agy.installed" : {
+      "comment" : "agy was found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy is installed on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 上已安装 agy。"
+          }
+        }
+      }
+    },
+    "onboarding.agy.notInstalled" : {
+      "comment" : "agy is missing. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy isn't installed on this Mac. %@ never installs it for you."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 上没有安装 agy。%@ 不会替你安装。"
+          }
+        }
+      }
+    },
+    "onboarding.agy.title" : {
+      "comment" : "Heading of the Antigravity explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity isn't available yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity 暂不可用"
+          }
+        }
+      }
+    },
+    "onboarding.agy.untested" : {
+      "comment" : "Why Antigravity cannot be chosen. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasn't been tested with agy yet, so this option stays off for now. Use the ChatGPT plan, an API key or a local model instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 还没有和 agy 一起测试过，所以这一项暂时关闭。请先使用 ChatGPT 订阅、API key 或本地模型。"
+          }
+        }
+      }
+    },
+    "onboarding.button.agree" : {
+      "comment" : "Main button of the 'What gets sent' step. Records the user's consent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and continue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意并继续"
+          }
+        }
+      }
+    },
+    "onboarding.button.back" : {
+      "comment" : "Button that returns to the previous onboarding step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一步"
+          }
+        }
+      }
+    },
+    "onboarding.button.cancel" : {
+      "comment" : "Cancels a form or a sign-in in onboarding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "onboarding.button.close" : {
+      "comment" : "Closes an explanation panel in onboarding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "onboarding.button.continue" : {
+      "comment" : "Main button of the onboarding steps that move on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
+        }
+      }
+    },
+    "onboarding.button.done" : {
+      "comment" : "Main button of the last onboarding step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "onboarding.chatgpt.page.failureBody" : {
+      "comment" : "Browser page when signing in failed. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to %@ and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回到 %@ 再试一次。"
+          }
+        }
+      }
+    },
+    "onboarding.chatgpt.page.failureTitle" : {
+      "comment" : "Title of the browser page when signing in failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in didn't finish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录没有完成"
+          }
+        }
+      }
+    },
+    "onboarding.chatgpt.page.successBody" : {
+      "comment" : "Browser page after signing in. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can close this tab and go back to %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以关闭这个标签页，回到 %@。"
+          }
+        }
+      }
+    },
+    "onboarding.chatgpt.page.successTitle" : {
+      "comment" : "Title of the browser page after signing in with ChatGPT.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're signed in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登录"
+          }
+        }
+      }
+    },
+    "onboarding.choose.antigravity.detail" : {
+      "comment" : "Card description of the Antigravity plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses the official agy you installed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过你安装的官方 agy 使用"
+          }
+        }
+      }
+    },
+    "onboarding.choose.antigravity.notInstalled" : {
+      "comment" : "Chip on the Antigravity card when agy is not on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy not installed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装 agy"
+          }
+        }
+      }
+    },
+    "onboarding.choose.antigravity.notYet" : {
+      "comment" : "Chip on the Antigravity card when agy is installed but the option is not offered yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不可用"
+          }
+        }
+      }
+    },
+    "onboarding.choose.antigravity.title" : {
+      "comment" : "Card title: use the user's Antigravity subscription through agy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity plan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity 订阅"
+          }
+        }
+      }
+    },
+    "onboarding.choose.apiKey.add" : {
+      "comment" : "Button that opens the API key form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写"
+          }
+        }
+      }
+    },
+    "onboarding.choose.apiKey.detail" : {
+      "comment" : "Card description listing some vendors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI, Claude, Gemini, Qwen, Doubao and more"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI、Claude、Gemini、通义千问、豆包等"
+          }
+        }
+      }
+    },
+    "onboarding.choose.apiKey.title" : {
+      "comment" : "Card title: use an API key of a model vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        }
+      }
+    },
+    "onboarding.choose.change" : {
+      "comment" : "Button on a connected AI card that opens its form again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更换"
+          }
+        }
+      }
+    },
+    "onboarding.choose.chatgpt.detail" : {
+      "comment" : "Card description of the ChatGPT plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For Plus and Pro. No API key needed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus 和 Pro 可用，不需要 API key"
+          }
+        }
+      }
+    },
+    "onboarding.choose.chatgpt.enable" : {
+      "comment" : "Button shown when the user signed in but did not allow plan usage. Signs in again asking for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on plan usage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启套餐用量"
+          }
+        }
+      }
+    },
+    "onboarding.choose.chatgpt.signIn" : {
+      "comment" : "Button that opens the browser to sign in with ChatGPT.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with ChatGPT"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 ChatGPT 登录"
+          }
+        }
+      }
+    },
+    "onboarding.choose.chatgpt.title" : {
+      "comment" : "Card title: use the user's ChatGPT subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT plan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 订阅"
+          }
+        }
+      }
+    },
+    "onboarding.choose.chatgpt.waiting" : {
+      "comment" : "Card description while the browser sign-in is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish signing in in your browser…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在浏览器里完成登录……"
+          }
+        }
+      }
+    },
+    "onboarding.choose.connected" : {
+      "comment" : "Chip on an AI card that is connected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
+          }
+        }
+      }
+    },
+    "onboarding.choose.hint" : {
+      "comment" : "VoiceOver hint of the disabled Continue button on the first step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect one of these to continue."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连好其中一个才能继续。"
+          }
+        }
+      }
+    },
+    "onboarding.choose.local.detail" : {
+      "comment" : "Card description of local models.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama or LM Studio. Your screen stays on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 或 LM Studio，屏幕内容不离开这台 Mac"
+          }
+        }
+      }
+    },
+    "onboarding.choose.local.setUp" : {
+      "comment" : "Button that opens the local model form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
+    },
+    "onboarding.choose.local.title" : {
+      "comment" : "Card title: a model running on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local model"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地模型"
+          }
+        }
+      }
+    },
+    "onboarding.choose.select" : {
+      "comment" : "VoiceOver action that selects an AI card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择"
+          }
+        }
+      }
+    },
+    "onboarding.choose.subtitle" : {
+      "comment" : "Line under the heading of the first onboarding step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this later in Settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后可以随时在设置里更换"
+          }
+        }
+      }
+    },
+    "onboarding.choose.title" : {
+      "comment" : "Heading of the first onboarding step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your AI"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 AI"
+          }
+        }
+      }
+    },
+    "onboarding.choose.using" : {
+      "comment" : "Line on a connected AI card. %1$@ is the service (ChatGPT plan, a vendor), %2$@ the model id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using %1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用 %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "onboarding.failure.badKey" : {
+      "comment" : "The vendor refused the API key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key wasn't accepted. Check that it's complete and for this vendor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 没有通过。请检查是否完整、是否属于这家厂商。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.cancelled" : {
+      "comment" : "The ChatGPT sign-in was cancelled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in was cancelled. You can try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录已取消，可以再试一次。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.keychain" : {
+      "comment" : "Saving the key to the keychain failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key couldn't be saved in your keychain. Try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 没能存进钥匙串，请再试一次。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.network" : {
+      "comment" : "Network failure while connecting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't reach the service. Check your connection and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连不上服务。请检查网络后再试。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.noCredit" : {
+      "comment" : "The key has no quota or credit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key has no credit left. Add credit with the vendor, or use another key."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 key 没有额度了。去厂商那里充值，或换一个 key。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.noModels" : {
+      "comment" : "The service listed no models.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No models were found. Install or turn one on first, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到模型。请先安装或启用一个再试。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.notRunning" : {
+      "comment" : "The local model server is not running. %@ is its name (Ollama, LM Studio).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn't running. Open it, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 没有在运行。打开它再试。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.other" : {
+      "comment" : "Any other failure while connecting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong while connecting. Try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接时出了问题，请再试一次。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.planUsageNotEnabled" : {
+      "comment" : "Signed in without the plan-usage permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're signed in, but this app may not use your plan yet. Turn on plan usage, or use an API key."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登录，但还没允许本应用使用你的套餐。开启套餐用量，或改用 API key。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.regionUnsupported" : {
+      "comment" : "The vendor refused the region.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vendor doesn't serve your region. Pick its other region, or another vendor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该厂商不支持你所在的地区。换另一个地区的服务，或换一家厂商。"
+          }
+        }
+      }
+    },
+    "onboarding.failure.timedOut" : {
+      "comment" : "The ChatGPT sign-in timed out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The browser didn't finish signing in in time. Try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浏览器里的登录超时没有完成，请再试一次。"
+          }
+        }
+      }
+    },
+    "onboarding.form.model" : {
+      "comment" : "Label of the model picker in the key and local forms.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型"
+          }
+        }
+      }
+    },
+    "onboarding.key.check" : {
+      "comment" : "Button that checks the key with the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查"
+          }
+        }
+      }
+    },
+    "onboarding.key.checking" : {
+      "comment" : "Button title while the key is being checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查……"
+          }
+        }
+      }
+    },
+    "onboarding.key.field" : {
+      "comment" : "Label of the API key field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        }
+      }
+    },
+    "onboarding.key.note" : {
+      "comment" : "Note in the API key form. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking sends one small request to %@ with none of your content. The key is kept only in your keychain."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查时会向 %@ 发送一个小请求，不含你的任何内容。key 只存在你的钥匙串里。"
+          }
+        }
+      }
+    },
+    "onboarding.key.placeholder" : {
+      "comment" : "Placeholder of the API key field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste your key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘贴你的 key"
+          }
+        }
+      }
+    },
+    "onboarding.key.region.china" : {
+      "comment" : "Region of a vendor's mainland China service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国"
+          }
+        }
+      }
+    },
+    "onboarding.key.region.international" : {
+      "comment" : "Region of a vendor's international service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "International"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国际"
+          }
+        }
+      }
+    },
+    "onboarding.key.save" : {
+      "comment" : "Button that saves the checked key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用这个 key"
+          }
+        }
+      }
+    },
+    "onboarding.key.title" : {
+      "comment" : "Heading of the API key form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an API key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填写 API key"
+          }
+        }
+      }
+    },
+    "onboarding.key.vendor" : {
+      "comment" : "Label of the vendor picker in the API key form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vendor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "厂商"
+          }
+        }
+      }
+    },
+    "onboarding.key.vendorWithRegion" : {
+      "comment" : "A vendor with its region. %1$@ is the vendor, %2$@ China or International.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "onboarding.key.where" : {
+      "comment" : "Link to the vendor's documentation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where to get a key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去哪里获取 key"
+          }
+        }
+      }
+    },
+    "onboarding.local.find" : {
+      "comment" : "Button that lists the models of the local server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find models"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找模型"
+          }
+        }
+      }
+    },
+    "onboarding.local.finding" : {
+      "comment" : "Button title while looking for local models.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查找……"
+          }
+        }
+      }
+    },
+    "onboarding.local.note" : {
+      "comment" : "Note in the local form. %1$@ is the app name, %2$@ the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ talks only to %2$@ on this Mac. Nothing leaves this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 只连接这台 Mac 上的 %2$@，内容不离开这台 Mac。"
+          }
+        }
+      }
+    },
+    "onboarding.local.server" : {
+      "comment" : "Label of the local server choice (Ollama or LM Studio).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行在"
+          }
+        }
+      }
+    },
+    "onboarding.local.title" : {
+      "comment" : "Heading of the local model form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up a local model"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置本地模型"
+          }
+        }
+      }
+    },
+    "onboarding.local.use" : {
+      "comment" : "Button that connects the chosen local model.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this model"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用这个模型"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.accessibility" : {
+      "comment" : "Permission name, as System Settings shows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助功能"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.accessibility.detail" : {
+      "comment" : "Why Accessibility is needed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To click and type for you, and stop when you move the mouse"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替你点击、输入，并在你动鼠标时停下"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.allow" : {
+      "comment" : "Button that shows the system's permission request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.allowNamed" : {
+      "comment" : "VoiceOver label of the Allow button. %@ is the permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许%@"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.allowed" : {
+      "comment" : "Status of a granted permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已允许"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.fullDisk" : {
+      "comment" : "Reassurance under the permission rows. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doesn’t need Full Disk Access."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 不需要“完全磁盘访问权限”。"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.inputMonitoring" : {
+      "comment" : "Permission name, as System Settings shows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input Monitoring"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入监听"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.inputMonitoring.detail" : {
+      "comment" : "Why Input Monitoring is needed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To notice Esc pressed twice, so you can always stop it"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "察觉连按两次 Esc，让你随时能叫停"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.later" : {
+      "comment" : "Button that closes onboarding; the next launch returns to the permissions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后设置"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.microphone" : {
+      "comment" : "Permission name, as System Settings shows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.microphone.detail" : {
+      "comment" : "Why the microphone is used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only while you hold the shortcut or use Live"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在按住快捷键或实时对话时使用"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.openSettings" : {
+      "comment" : "Button that opens the permission's pane in System Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.openSettingsNamed" : {
+      "comment" : "VoiceOver label of the Open System Settings button. %@ is the permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings for %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开系统设置中的%@"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.optional" : {
+      "comment" : "Chip beside the microphone permission: it can be skipped, then requests are typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: you can type instead"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可跳过，改为打字"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.reopen" : {
+      "comment" : "Button that quits and starts the app again. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开 %@"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.reopen.note" : {
+      "comment" : "Shown after Screen Recording was requested and still reads as off. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed Screen Recording already? It may take effect only after %@ reopens."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经允许录屏了？可能要重新打开 %@ 才生效。"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.required" : {
+      "comment" : "Shown when the user chose Set up later before, and as the hint of the disabled Continue button. %@ is the app name; the first three are Screen Recording, Accessibility and Input Monitoring.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t work without the first three. Allow them to continue."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有前三项权限，%@ 就没法工作。允许后才能继续。"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.screen" : {
+      "comment" : "Permission name, as System Settings shows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录屏"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.screen.detail" : {
+      "comment" : "Why Screen Recording is needed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To see the screen and know where to click"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看到屏幕，知道该点哪里"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.subtitle" : {
+      "comment" : "Line under the heading of the permissions step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS asks for each one"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 会逐项询问"
+          }
+        }
+      }
+    },
+    "onboarding.permissions.title" : {
+      "comment" : "Heading of the permissions step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow these permissions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许这几项权限"
+          }
+        }
+      }
+    },
+    "onboarding.sent.passwords" : {
+      "comment" : "Row title: password fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwords"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
+          }
+        }
+      }
+    },
+    "onboarding.sent.passwords.detail" : {
+      "comment" : "How password fields are handled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password fields it detects are blacked out. If it can’t tell, that screenshot isn’t sent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别到的密码框会先涂黑。无法确认时，这张截图不发送。"
+          }
+        }
+      }
+    },
+    "onboarding.sent.screen" : {
+      "comment" : "Row title: screenshots.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕"
+          }
+        }
+      }
+    },
+    "onboarding.sent.screen.detail" : {
+      "comment" : "%@ is the vendor (OpenAI).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a task runs, screenshots go to %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务时，把当前屏幕截图发给 %@。"
+          }
+        }
+      }
+    },
+    "onboarding.sent.screen.detailApp" : {
+      "comment" : "Only one app is shared. %1$@ is the app, %2$@ the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a task runs, screenshots of %1$@ go to %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务时，把 %1$@ 的截图发给 %2$@。"
+          }
+        }
+      }
+    },
+    "onboarding.sent.screen.detailLocal" : {
+      "comment" : "%@ is the local server (Ollama).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a task runs, screenshots go to %@ on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务时，把截图交给这台 Mac 上的 %@。"
+          }
+        }
+      }
+    },
+    "onboarding.sent.screen.detailLocalApp" : {
+      "comment" : "Local AI and one shared app. %1$@ is the app, %2$@ the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a task runs, screenshots of %1$@ go to %2$@ on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务时，把 %1$@ 的截图交给这台 Mac 上的 %2$@。"
+          }
+        }
+      }
+    },
+    "onboarding.sent.share" : {
+      "comment" : "Line beside the share scope pop-up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can share just one app instead"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也可以只共享一个应用"
+          }
+        }
+      }
+    },
+    "onboarding.sent.share.label" : {
+      "comment" : "VoiceOver label of the share scope pop-up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to share"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享范围"
+          }
+        }
+      }
+    },
+    "onboarding.sent.share.screen" : {
+      "comment" : "Share scope: the whole screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole screen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整个屏幕"
+          }
+        }
+      }
+    },
+    "onboarding.sent.subtitle" : {
+      "comment" : "Line under the heading. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data goes straight to the AI you picked, never through a %@ server"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据直接发给你选的 AI，不经过 %@ 的服务器"
+          }
+        }
+      }
+    },
+    "onboarding.sent.subtitleLocal" : {
+      "comment" : "Line under the heading when the AI runs on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing leaves this Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不离开这台 Mac"
+          }
+        }
+      }
+    },
+    "onboarding.sent.title" : {
+      "comment" : "Heading of the second onboarding step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What gets sent"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会发送什么"
+          }
+        }
+      }
+    },
+    "onboarding.sent.voice" : {
+      "comment" : "Row title: speech.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音"
+          }
+        }
+      }
+    },
+    "onboarding.sent.voice.detail" : {
+      "comment" : "Speech stays on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognized on this Mac. Recordings aren’t sent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台 Mac 上识别，录音不外传。"
+          }
+        }
+      }
+    },
+    "onboarding.sent.windowText" : {
+      "comment" : "Row title: names and values of controls.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window text"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口文字"
+          }
+        }
+      }
+    },
+    "onboarding.sent.windowText.detail" : {
+      "comment" : "What window text is sent for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons and text in the app it’s using, so it clicks accurately."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在操作的应用里的按钮和文字，用来点得更准。"
+          }
+        }
+      }
+    },
+    "onboarding.step.progress" : {
+      "comment" : "VoiceOver label of the step dots. %1$lld is the current step, %2$lld the number of steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 步，共 %2$lld 步"
+          }
+        }
+      }
+    },
+    "onboarding.try.dryRun" : {
+      "comment" : "Note under the examples.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first run is a dry run. It shows the steps and clicks nothing."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次是演练，只展示步骤，不会点击。"
+          }
+        }
+      }
+    },
+    "onboarding.try.example1" : {
+      "comment" : "Example request. Clicking it tries it as a dry run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Notes and write a to-do for tomorrow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开备忘录，写一条明天的待办"
+          }
+        }
+      }
+    },
+    "onboarding.try.example2" : {
+      "comment" : "Example request. Clicking it tries it as a dry run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is this page about?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个页面讲了什么？"
+          }
+        }
+      }
+    },
+    "onboarding.try.example3" : {
+      "comment" : "Example request. Clicking it tries it as a dry run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll down"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向下滚动"
+          }
+        }
+      }
+    },
+    "onboarding.try.exampleHint" : {
+      "comment" : "VoiceOver hint of an example sentence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tries this now as a dry run"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在以演练方式试这一句"
+          }
+        }
+      }
+    },
+    "onboarding.try.hold" : {
+      "comment" : "Instruction above the example sentences.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold, say one of these, then let go:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说一句，松开就开始："
+          }
+        }
+      }
+    },
+    "onboarding.try.key.command" : {
+      "comment" : "Keycap of the Command key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘ Command"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘ Command"
+          }
+        }
+      }
+    },
+    "onboarding.try.key.control" : {
+      "comment" : "Keycap of the Control key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃ Control"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃ Control"
+          }
+        }
+      }
+    },
+    "onboarding.try.key.option" : {
+      "comment" : "Keycap of the Option key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ Option"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥ Option"
+          }
+        }
+      }
+    },
+    "onboarding.try.key.return" : {
+      "comment" : "Keycap of the Return key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回车"
+          }
+        }
+      }
+    },
+    "onboarding.try.key.shift" : {
+      "comment" : "Keycap of the Shift key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧ Shift"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧ Shift"
+          }
+        }
+      }
+    },
+    "onboarding.try.key.space" : {
+      "comment" : "Keycap of the space bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空格"
+          }
+        }
+      }
+    },
+    "onboarding.try.keysLabel" : {
+      "comment" : "VoiceOver label of the keycaps. %@ lists the keys.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push to talk: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说话：%@"
+          }
+        }
+      }
+    },
+    "onboarding.try.subtitle" : {
+      "comment" : "Line under the heading of the last step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works from any app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任何应用里都能用"
+          }
+        }
+      }
+    },
+    "onboarding.try.title" : {
+      "comment" : "Heading of the last onboarding step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try saying something"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说一句试试"
+          }
+        }
+      }
+    },
+    "onboarding.window.title" : {
+      "comment" : "Title of the onboarding window. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欢迎使用 %@"
+          }
+        }
+      }
+    }
+  },
   "version" : "1.0"
 }

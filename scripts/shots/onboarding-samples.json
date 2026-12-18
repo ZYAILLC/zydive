@@ -1,0 +1,16 @@
+{
+  "en": {
+    "chatGPTModel": "gpt-5.2",
+    "keyVendor": "OpenAI",
+    "keyModels": ["gpt-5.2", "gpt-5.2-mini"],
+    "localModels": ["qwen3-vl:8b"],
+    "sharedApp": "Notes"
+  },
+  "zh-Hans": {
+    "chatGPTModel": "gpt-5.2",
+    "keyVendor": "OpenAI",
+    "keyModels": ["gpt-5.2", "gpt-5.2-mini"],
+    "localModels": ["qwen3-vl:8b"],
+    "sharedApp": "备忘录"
+  }
+}
