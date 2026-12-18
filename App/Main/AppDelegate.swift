@@ -25,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The agent: instant commands, the task loop, the Mac side.
     private(set) var launcher: AgentLauncher?
     private var voice: VoiceInput?
+    /// Finished tasks, their window and "Run again".
+    private var history: HistoryFeature?
 
     /// Remembers that moving the talk shortcut was announced once.
     static let talkMovedKey = "shortcuts.talkMoved"
@@ -38,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.island = island
         let statusMenu = StatusMenu(
             l10n: .shared, model: model, openTextBox: { [weak island] in island?.takeKeyboard() },
+            openHistory: { [weak self] in self?.history?.show() },
             openSettings: { [weak self] in self?.showSettings() })
         self.statusMenu = statusMenu
         startSettings(island: island, statusMenu: statusMenu)
@@ -75,7 +78,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             store.update { $0.language = l10n.language }
         }
         let readAloud = ReadAloud(output: SystemSpeechOutput())
-        model.onEvent = { readAloud.handle($0) }
+        let history = HistoryFeature(settings: store, model: model, l10n: l10n)
+        self.history = history
+        model.onEvent = { event in
+            readAloud.handle(event)
+            history.handle(event)
+        }
         effects.readAloud = readAloud
         let guardian = NeverLookGuard(list: NeverLookList.defaults())
         guardian.start()
