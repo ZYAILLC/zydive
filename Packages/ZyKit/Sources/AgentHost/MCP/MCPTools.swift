@@ -10,8 +10,27 @@ enum MCPTools {
     static let say = Brand.slug + "_say"
     static let draw = Brand.slug + "_draw"
     static let done = Brand.slug + "_done"
+    static let runTask = Brand.slug + "_run_task"
+    static let taskStatus = Brand.slug + "_task_status"
+    static let stop = Brand.slug + "_stop"
 
+    /// The tools every client gets.
     static let names: Set<String> = [look, act, ask, say, draw, done]
+    /// Tools for other AI tools only, never for a run this app hosts.
+    static let taskNames: Set<String> = [runTask, taskStatus, stop]
+    /// Longest task text, in characters.
+    static let maxTask = 2000
+
+    /// The tools `client` may call: the task tools only for other AI
+    /// tools, and only when the app can run their tasks.
+    static func available(hosted: Bool, tasks: Bool) -> Set<String> {
+        hosted || !tasks ? names : names.union(taskNames)
+    }
+
+    /// The definitions of `available` tools, in a stable order.
+    static func definitions(hosted: Bool, tasks: Bool) -> [JSONValue] {
+        hosted || !tasks ? definitions : definitions + taskDefinitions
+    }
     /// Lines per `zydive_act` call.
     static let maxActLines = 6
     static let maxDrawLines = 12
@@ -83,6 +102,30 @@ enum MCPTools {
         ]
     }
 
+    static var taskDefinitions: [JSONValue] {
+        [
+            tool(
+                runTask,
+                "Ask \(Brand.appName) to carry out a task on its own, with its own model, in the mode the user "
+                    + "chose (dry_run true asks for a dry run: nothing is clicked or typed). Every action asks the user "
+                    + "in \(Brand.appName) first, and the text counts as yours, not the user's. Starts only when "
+                    + "nothing else runs. Returns the task id; follow it with \(taskStatus).",
+                properties: [
+                    "task": ["type": "string", "description": "what to do, in plain words"],
+                    "dry_run": ["type": "boolean"],
+                ], required: ["task"], readOnly: false),
+            tool(
+                taskStatus,
+                "The state of a task you started with \(runTask): starting, working, waiting_for_user, paused, done, "
+                    + "unverified, failed or stopped, with the actions done and the closing summary.",
+                properties: ["id": ["type": "string"]], required: ["id"], readOnly: true),
+            tool(
+                stop,
+                "Stop a task you started with \(runTask). Returns its state.",
+                properties: ["id": ["type": "string"]], required: ["id"], readOnly: false),
+        ]
+    }
+
     private static func tool(
         _ name: String, _ description: String, properties: [String: JSONValue], required: [String], readOnly: Bool
     ) -> JSONValue {
@@ -140,6 +183,21 @@ enum MCPTools {
         }
         guard s.count <= maxText else { throw .invalid("\(key) is at most \(maxText) characters") }
         return s
+    }
+
+    static func flag(_ args: [String: JSONValue], _ key: String) throws(ArgumentError) -> Bool {
+        switch args[key] {
+        case nil, .null?: return false
+        case .bool(let b)?: return b
+        default: throw .invalid("\(key) must be true or false")
+        }
+    }
+
+    static func taskID(_ args: [String: JSONValue]) throws(ArgumentError) -> UUID {
+        guard let s = args["id"]?.stringValue, let id = UUID(uuidString: s) else {
+            throw .invalid("id must be a task id from \(runTask)")
+        }
+        return id
     }
 
     static func zoom(_ args: [String: JSONValue]) throws(ArgumentError) -> PixelRect? {

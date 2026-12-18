@@ -47,6 +47,9 @@ public protocol MicrophoneSource: Sendable {
 public final class MicrophoneCapture: MicrophoneSource, @unchecked Sendable {
     /// Core Audio device to open; nil = the system default input.
     public let deviceID: UInt32?
+    /// The microphone chosen in Settings, by UID, read at every start.
+    private let selection: (@Sendable () -> String?)?
+    private let devices: @Sendable () -> [InputDevice]
     private let lock = NSLock()
     // Guarded by `lock`.
     private var engine: AVAudioEngine?
@@ -54,6 +57,22 @@ public final class MicrophoneCapture: MicrophoneSource, @unchecked Sendable {
 
     public init(deviceID: UInt32? = nil) {
         self.deviceID = deviceID
+        selection = nil
+        devices = { [] }
+    }
+
+    /// Opens the microphone `selection` names (a Core Audio UID) at each
+    /// start; the system default when it names none, or one that is gone.
+    public init(selection: @escaping @Sendable () -> String?, devices: @escaping @Sendable () -> [InputDevice] = InputDevices.list) {
+        deviceID = nil
+        self.selection = selection
+        self.devices = devices
+    }
+
+    /// The device the next start opens; nil for the system default.
+    public var selectedDeviceID: UInt32? {
+        guard let selection else { return deviceID }
+        return InputDevices.deviceID(for: selection(), in: devices())
     }
 
     public var authorization: MicAuthorization {
@@ -70,7 +89,7 @@ public final class MicrophoneCapture: MicrophoneSource, @unchecked Sendable {
         guard engine == nil else { return }
         let engine = AVAudioEngine()
         let input = engine.inputNode
-        if var id = deviceID, let unit = input.audioUnit {
+        if var id = selectedDeviceID, let unit = input.audioUnit {
             // A device that vanished since Settings listed it: keep the default.
             _ = AudioUnitSetProperty(
                 unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,

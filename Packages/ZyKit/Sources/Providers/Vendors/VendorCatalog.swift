@@ -118,6 +118,29 @@ public struct VendorCatalog: Sendable {
         return vendor
     }
 
+    /// An OpenAI-compatible server the user entered in Settings; nil when
+    /// its address breaks the address rules.
+    public func custom(_ endpoint: CustomEndpoint) -> VendorDescriptor? {
+        guard var v = try? custom(address: endpoint.address, protocol: .chatCompletions, name: endpoint.name) else {
+            return nil
+        }
+        // The user ticks whether its models see images.
+        v.visionHint.source = endpoint.seesImages ? .installed : .user
+        return v
+    }
+
+    /// The vendor `id` names: a built-in one, or a custom one whose
+    /// `endpoint` (the address the choice was made with) gives this very id.
+    /// Nil for the template, an unknown id, or an address that does not
+    /// match the id (it changed since: another vendor).
+    public func resolve(_ id: String, endpoint: String?) -> VendorDescriptor? {
+        if let v = vendors[id] { return v.isTemplate ? nil : v }
+        guard id.hasPrefix(Self.customPrefix), let endpoint,
+            let v = try? custom(address: endpoint, protocol: .chatCompletions), v.id == id
+        else { return nil }
+        return v
+    }
+
     /// `custom-` and 8 hex digits of the SHA-256 of the address and protocol.
     static func customID(address: ServiceAddress, protocol wire: WireProtocol) -> String {
         let digest = SHA256.hash(data: Data("\(address.normalized)|\(wire.rawValue)".utf8))

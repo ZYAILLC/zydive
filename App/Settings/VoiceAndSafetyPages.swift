@@ -9,6 +9,7 @@ struct VoicePage: View {
     @Environment(L10n.self) private var l10n
     @State private var modelState: SpeechModelState?
     @State private var voices: [SpeechVoice] = []
+    @State private var microphones: [InputDevice] = []
 
     /// Languages offered for speaking to the app (BCP 47).
     static let spokenLanguages = ["en-US", "en-GB", "zh-CN", "zh-TW", "zh-HK", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES"]
@@ -27,6 +28,18 @@ struct VoicePage: View {
             SettingsSection(title: l10n("settings.voice.listening")) {
                 SettingsRow(title: l10n("settings.voice.recognition"), detail: l10n("settings.voice.recognition.detail")) {
                     Chip(text: l10n("settings.voice.recognition.onDevice"))
+                }
+                SettingsRow(title: l10n("settings.voice.microphone"), detail: l10n("settings.voice.microphone.detail")) {
+                    PopUpChoice(
+                        label: l10n("settings.voice.microphone"),
+                        options: microphoneOptions(chosen: s.settings.voice.microphoneUID),
+                        selection: s.settings.voice.microphoneUID ?? "",
+                        choose: { s.setMicrophone($0.isEmpty ? nil : $0) })
+                }
+                SettingsRow(title: l10n("settings.voice.sounds"), detail: l10n("settings.voice.sounds.detail")) {
+                    SettingsSwitch(title: l10n("settings.voice.sounds"), isOn: s.settings.voice.sounds) {
+                        s.setPromptSounds($0)
+                    }
                 }
                 SettingsRow(title: l10n("settings.voice.spokenLanguage"), detail: modelState.map(VoiceText.message(for:)), showsDivider: false) {
                     HStack(spacing: 8) {
@@ -61,6 +74,9 @@ struct VoicePage: View {
                 }
             }
         }
+        .task {
+            microphones = services.inputDevices()
+        }
         .task(id: spoken) {
             voices = services.voices()
                 .filter { !$0.isNovelty && !$0.isPersonal && ($0.language.hasPrefix("en") || $0.language.hasPrefix("zh")) }
@@ -68,6 +84,17 @@ struct VoicePage: View {
             guard let store = services.speechModels else { return }
             modelState = await store.refresh(effectiveSpoken)
         }
+    }
+
+    /// The system default, every microphone connected now, and the chosen
+    /// one when it is not connected.
+    private func microphoneOptions(chosen: String?) -> [PopUpChoice<String>.Option] {
+        var options: [PopUpChoice<String>.Option] = [.init(value: "", title: l10n("settings.voice.microphone.system"))]
+        options += microphones.map { .init(value: $0.uid, title: $0.name) }
+        if let chosen, !microphones.contains(where: { $0.uid == chosen }) {
+            options.append(.init(value: chosen, title: l10n("settings.voice.microphone.missing")))
+        }
+        return options
     }
 
     private var downloadButton: some View {

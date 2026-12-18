@@ -35,7 +35,10 @@ final class ChildProcess: Sendable {
     let errors: AsyncStream<Data>
 
     private struct State {
+        /// Our end of its standard input, written by `writer`; -1 once
+        /// closed.
         var input: Int32
+        var writer: OutgoingWriter?
         var exit: Int32?
         var exited = false
         var reaped = false
@@ -114,23 +117,37 @@ final class ChildProcess: Sendable {
 
     // MARK: input
 
-    /// Writes `data` to its standard input; false once that is closed or
-    /// the child stopped reading.
+    /// Queues `data` for its standard input and returns at once; a writer
+    /// thread writes it, so a child that stops reading never holds the
+    /// caller. False once that input is closed, or when the child left too
+    /// much unread.
     @discardableResult
     func write(_ data: Data) -> Bool {
-        state.withLock { s in
-            guard s.input >= 0 else { return false }
-            return UnixSocket.writeAll(s.input, data)
+        let writer = state.withLock { s -> OutgoingWriter? in
+            guard s.input >= 0 else { return nil }
+            if s.writer == nil {
+                let fd = s.input
+                s.writer = OutgoingWriter(fd: fd, kind: .pipe, name: "child.stdin") { _ in close(fd) }
+            }
+            return s.writer
         }
+        return writer?.send(data) ?? false
     }
 
-    /// Closes its standard input (end of the session for agy).
+    /// Closes its standard input (end of the session for agy), at once,
+    /// also while a write waits for the child to read: what it did not
+    /// take yet is dropped.
     func closeInput() {
-        state.withLock { s in
-            guard s.input >= 0 else { return }
-            close(s.input)
-            s.input = -1
+        let (fd, writer) = state.withLock { s -> (Int32, OutgoingWriter?) in
+            defer {
+                s.input = -1
+                s.writer = nil
+            }
+            return (s.input, s.writer)
         }
+        guard fd >= 0 else { return }
+        // With a writer, the writer closes the descriptor when it ends.
+        if let writer { writer.close() } else { close(fd) }
     }
 
     // MARK: exit

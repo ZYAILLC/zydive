@@ -1,6 +1,7 @@
 import AppCore
 import Foundation
 import MacBridge
+import Synchronization
 
 /// Hold-to-talk: the talk shortcut (or the island's microphone button)
 /// opens the microphone, words heard so far show on the island, and on
@@ -12,18 +13,27 @@ final class VoiceInput {
     private weak var model: AppModel?
     private weak var launcher: AgentLauncher?
     private let vocabulary: SpeechVocabularySource
+    private let sounds: PromptSounds?
     private var events: Task<Void, Never>?
     private(set) var active = false
-    var settings = VoiceSettings()
+    /// The microphone chosen in Settings, read by the capture at each start.
+    private let microphone = MicrophoneChoice()
+    var settings = VoiceSettings() {
+        didSet { microphone.set(settings.microphoneUID) }
+    }
 
     /// `commonWords`: the user's own words, read on every recording.
     init(
         model: AppModel, launcher: AgentLauncher, readAloud: ReadAloud?, neverLook: NeverLookGuard,
-        commonWords: @escaping @Sendable () -> [String]
+        sounds: PromptSounds?, commonWords: @escaping @Sendable () -> [String]
     ) {
         self.model = model
         self.launcher = launcher
-        push = PushToTalk(microphone: MicrophoneCapture(), recognizer: SystemSpeechRecognizer(), observer: readAloud)
+        self.sounds = sounds
+        let chosen = microphone
+        push = PushToTalk(
+            microphone: MicrophoneCapture(selection: { chosen.uid }), recognizer: SystemSpeechRecognizer(),
+            observer: readAloud)
         vocabulary = SpeechVocabularySource(commonWords: commonWords, neverLook: neverLook)
         let stream = push.events
         events = Task { [weak self] in
@@ -63,6 +73,7 @@ final class VoiceInput {
         let running = model.taskRunning
         switch event {
         case .listening:
+            sounds?.play(.listening)
             if !running { model.apply(.state(.listening)) }
         case .transcript(let text):
             if !running { model.apply(.heard(text, final: false)) }
@@ -84,4 +95,12 @@ final class VoiceInput {
             }
         }
     }
+}
+
+/// The microphone chosen in Settings, readable from the capture's thread.
+final class MicrophoneChoice: Sendable {
+    private let value = Mutex<String?>(nil)
+
+    var uid: String? { value.withLock { $0 } }
+    func set(_ uid: String?) { value.withLock { $0 = uid } }
 }

@@ -27,6 +27,9 @@ public actor MCPSession {
     private let log: (any EngineLog)?
     private let peer: PeerCredentials?
     private let hosted: HostedAccess?
+    /// Tasks other AI tools start on the app's own loop; nil where the app
+    /// does not offer them.
+    private let tasks: ExternalTasks?
 
     private var helloSeen = false
     public private(set) var client: MCPClient?
@@ -49,8 +52,9 @@ public actor MCPSession {
     public init(
         tokens: AccessTokens, computer: ComputerBridge, isEnabled: @escaping @Sendable () -> Bool,
         log: (any EngineLog)? = nil, peer: PeerCredentials? = nil, hosted: HostedAccess? = nil,
-        send: @escaping @Sendable (Data) -> Void
+        tasks: ExternalTasks? = nil, send: @escaping @Sendable (Data) -> Void
     ) {
+        self.tasks = tasks
         self.tokens = tokens
         self.computer = computer
         self.isEnabled = isEnabled
@@ -213,7 +217,8 @@ public actor MCPSession {
             if params["cursor"] != nil, params["cursor"] != .null {
                 return fail(id, .invalidParams, "unknown cursor")
             }
-            result(id, ["tools": .array(MCPTools.definitions)], era: era)
+            result(
+                id, ["tools": .array(MCPTools.definitions(hosted: client.isHosted, tasks: tasks != nil))], era: era)
         case "tools/call":
             startCall(id, params, era: era, client: client)
         default:
@@ -258,7 +263,9 @@ public actor MCPSession {
 
     private func startCall(_ id: RPCID, _ params: [String: JSONValue], era: MCPProtocol.Era, client: MCPClient) {
         guard let name = params["name"]?.stringValue else { return fail(id, .invalidParams, "tool name is required") }
-        guard MCPTools.names.contains(name) else { return fail(id, .invalidParams, "unknown tool: \(name)") }
+        guard MCPTools.available(hosted: client.isHosted, tasks: tasks != nil).contains(name) else {
+            return fail(id, .invalidParams, "unknown tool: \(name)")
+        }
         let args: [String: JSONValue]
         switch params["arguments"] {
         case nil, .null?: args = [:]
@@ -325,6 +332,8 @@ public actor MCPSession {
                 let lines = try MCPTools.strings(args, "lines", max: MCPTools.maxDrawLines, min: 1)
                 let n = try await computer.draw(lines, on: lastLook, client: client)
                 return .text("Drew \(n) line\(n == 1 ? "" : "s").")
+            case MCPTools.runTask, MCPTools.taskStatus, MCPTools.stop:
+                return try await taskTool(name, args, client: client)
             case MCPTools.done:
                 try MCPTools.checkKnown(args, ["summary"])
                 try await computer.done(try MCPTools.string(args, "summary"), client: client)
@@ -343,6 +352,58 @@ public actor MCPSession {
         } catch {
             return .error("Failed.")
         }
+    }
+
+    /// `zydive_run_task`, `zydive_task_status`, `zydive_stop`: never for a
+    /// hosted run (checked again here).
+    private func taskTool(_ name: String, _ args: [String: JSONValue], client: MCPClient) async throws(MCPTools.ArgumentError)
+        -> ToolOutcome
+    {
+        guard let tasks, !client.isHosted else { return .error("unknown tool") }
+        switch name {
+        case MCPTools.runTask:
+            try MCPTools.checkKnown(args, ["task", "dry_run"])
+            let text = try MCPTools.string(args, "task")
+            let dryRun = try MCPTools.flag(args, "dry_run")
+            do {
+                let status = try await tasks.start(text, dryRun: dryRun, client: client)
+                await log?.event("mcp_task_started", ["dry_run": dryRun ? "1" : "0"])
+                return .text(Self.describe(status, started: true))
+            } catch {
+                switch error {
+                case .busy:
+                    return .error("\(Brand.appName) is busy with another task; try again when it ends.")
+                case .unavailable:
+                    return .error("\(Brand.appName) cannot run tasks for other tools now (no task model is set up).")
+                case .stopped:
+                    return .error(Self.stoppedMessage)
+                }
+            }
+        case MCPTools.taskStatus:
+            try MCPTools.checkKnown(args, ["id"])
+            let id = try MCPTools.taskID(args)
+            guard let status = await tasks.status(id, client: client) else { return .error("No such task of yours.") }
+            return .text(Self.describe(status, started: false))
+        default:
+            try MCPTools.checkKnown(args, ["id"])
+            let id = try MCPTools.taskID(args)
+            guard let status = await tasks.stop(id, client: client) else { return .error("No such task of yours.") }
+            return .text(Self.describe(status, started: false))
+        }
+    }
+
+    static func describe(_ s: ExternalTasks.Status, started: Bool) -> String {
+        var lines = ["id: \(s.id.uuidString)", "state: \(s.phase.rawValue)", "mode: \(s.mode.rawValue)"]
+        lines.append("actions done: \(s.actionsDone)")
+        if let f = s.failure { lines.append("failure: \(f)") }
+        if let summary = s.summary, !summary.isEmpty {
+            let checked = s.phase == .done ? "" : " (not confirmed by \(Brand.appName)'s check)"
+            lines.append("summary\(checked): \(ExternalConfirm.cap(summary, 500))")
+        }
+        if started {
+            lines.append("Every action asks the user in \(Brand.appName) first. Ask \(MCPTools.taskStatus) for progress.")
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func act(_ lines: [String], client: MCPClient) async -> ToolOutcome {

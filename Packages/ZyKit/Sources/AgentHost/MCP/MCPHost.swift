@@ -34,6 +34,8 @@ public actor MCPHost {
     private var listener: SocketListener?
     private var connections: [UUID: (connection: SocketConnection, session: MCPSession)] = [:]
     private var stopToken: StopSwitch.Token?
+    /// Tasks other AI tools may start (`zydive_run_task`); nil: not offered.
+    private var tasks: ExternalTasks?
 
     /// - Parameters:
     ///   - credentials: reads the peer of an accepted socket; tests pass a
@@ -55,6 +57,8 @@ public actor MCPHost {
     public nonisolated var isEnabled: Bool { flag.value }
     public var isListening: Bool { listener?.isRunning ?? false }
     public var connectionCount: Int { connections.count }
+    /// Bytes queued for the connected tools and not yet written to them.
+    var pendingOutput: Int { connections.values.reduce(0) { $0 + $1.connection.pendingBytes } }
 
     /// The tools connected with a valid token now.
     public func clients() async -> [MCPClient] {
@@ -148,6 +152,12 @@ public actor MCPHost {
         if ended, connections.isEmpty { await computer.coolDown() }
     }
 
+    /// Offers `zydive_run_task`, `zydive_task_status` and `zydive_stop` to
+    /// other AI tools on connections made from now on.
+    public func setTasks(_ tasks: ExternalTasks?) {
+        self.tasks = tasks
+    }
+
     /// Lets the stop switch end every call in flight. Call once.
     public func attach(_ stopSwitch: StopSwitch) {
         guard stopToken == nil else { return }
@@ -188,7 +198,7 @@ public actor MCPHost {
         let enabled = flag
         let session = MCPSession(
             tokens: tokens, computer: computer, isEnabled: { enabled.value }, log: log, peer: peer, hosted: hosted,
-            send: { connection.send($0) })
+            tasks: tasks, send: { connection.send($0) })
         connections[session.id] = (connection, session)
         Task { [weak self] in
             for await line in connection.lines { await session.receive(line) }

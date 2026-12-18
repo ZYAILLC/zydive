@@ -192,6 +192,12 @@ public final class SettingsModel {
 
     public func setSpokenLanguage(_ language: String?) { update { $0.voice.spokenLanguage = language } }
 
+    /// nil: the system's default microphone.
+    public func setMicrophone(_ uid: String?) { update { $0.voice.microphoneUID = uid } }
+
+    /// Short sounds when listening starts and when a question waits.
+    public func setPromptSounds(_ on: Bool) { update { $0.voice.sounds = on } }
+
     // MARK: - Shortcuts
 
     /// The shortcut of `action` as it applies: talk never chosen shows the
@@ -238,6 +244,36 @@ public final class SettingsModel {
 
     /// nil: the same as the task model.
     public func setJudgeModel(_ choice: ModelChoice?) { update { $0.judgeModel = choice } }
+
+    /// Keeps a server at an address the user entered (after its check
+    /// passed). The same address again only updates its name. False when
+    /// the list is full.
+    @discardableResult
+    public func addCustomEndpoint(_ endpoint: CustomEndpoint) -> Bool {
+        var added = false
+        update { s in
+            if let i = s.customEndpoints.firstIndex(where: { $0.address == endpoint.address }) {
+                s.customEndpoints[i] = endpoint
+                added = true
+            } else if s.customEndpoints.count < AppSettings.customEndpointLimit {
+                s.customEndpoints.append(endpoint)
+                added = true
+            }
+        }
+        return added
+    }
+
+    /// Forgets a server the user entered.
+    public func removeCustomEndpoint(address: String) {
+        update { $0.customEndpoints.removeAll { $0.address == address } }
+    }
+
+    /// Where the user's `agy` is; nil or empty looks in the usual places.
+    /// Only an absolute path is kept.
+    public func setAgyPath(_ path: String?) {
+        let trimmed = path?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        update { $0.agyPath = trimmed.hasPrefix("/") ? trimmed : nil }
+    }
 
     /// Forgets every model choice of `vendor` (its key was removed or its
     /// account signed out).

@@ -160,6 +160,8 @@ struct AboutPage: View {
     @Environment(L10n.self) private var l10n
     @State private var confirmingErase = false
     @State private var eraseResult: Bool?
+    @State private var showingNotices = false
+    @State private var diagnostics: DiagnosticsPreview?
 
     var body: some View {
         SettingsPageScaffold(title: l10n("settings.nav.about")) {
@@ -195,9 +197,27 @@ struct AboutPage: View {
             SettingsSection(title: l10n("settings.about.credits")) {
                 SettingsRow(
                     title: l10n("settings.about.credits.freefall"),
-                    detail: l10n("settings.about.credits.freefall.detail", Brand.appName), showsDivider: false
+                    detail: l10n("settings.about.credits.freefall.detail", Brand.appName)
                 ) {
                     EmptyView()
+                }
+                SettingsRow(
+                    title: l10n("settings.about.notices"), detail: l10n("settings.about.notices.detail", Brand.appName),
+                    showsDivider: false
+                ) {
+                    Button(l10n("settings.about.notices.view")) { showingNotices = true }
+                        .buttonStyle(.zyPlain)
+                }
+            }
+            SettingsSection(title: l10n("settings.about.diagnostics")) {
+                SettingsRow(
+                    title: l10n("settings.about.diagnostics.export"), detail: l10n("settings.about.diagnostics.detail"),
+                    showsDivider: false
+                ) {
+                    Button(l10n("settings.about.diagnostics.button")) {
+                        Task { diagnostics = DiagnosticsPreview(text: await services.diagnostics()) }
+                    }
+                    .buttonStyle(.zyPlain)
                 }
             }
             SettingsSection(title: l10n("settings.about.data")) {
@@ -214,11 +234,79 @@ struct AboutPage: View {
                 }
             }
         }
+        .sheet(isPresented: $showingNotices) {
+            TextPreviewSheet(title: l10n("settings.about.notices"), subtitle: nil, text: services.notices()) {
+                showingNotices = false
+            }
+            .environment(l10n)
+        }
+        .sheet(item: $diagnostics) { preview in
+            TextPreviewSheet(
+                title: l10n("settings.about.diagnostics.title"), subtitle: l10n("settings.about.diagnostics.subtitle", Brand.appName),
+                text: preview.text, save: { services.saveText(preview.text, Self.diagnosticsFileName) }
+            ) {
+                diagnostics = nil
+            }
+            .environment(l10n)
+        }
         .confirmationDialog(l10n("settings.about.erase.title"), isPresented: $confirmingErase, titleVisibility: .visible) {
             Button(l10n("settings.about.erase.confirm"), role: .destructive) { eraseResult = services.eraseAll() }
             Button(l10n("settings.common.cancel"), role: .cancel) {}
         } message: {
             Text(l10n("settings.about.erase.message", Brand.appName))
+        }
+    }
+}
+
+extension AboutPage {
+    /// The report shown before it is saved.
+    struct DiagnosticsPreview: Identifiable {
+        let id = UUID()
+        let text: String
+    }
+
+    static var diagnosticsFileName: String { "\(Brand.appName)-diagnostics.txt" }
+}
+
+/// A long text shown in full (third-party notices, the diagnostics report
+/// before it is saved), with an optional Save.
+struct TextPreviewSheet: View {
+    let title: String
+    let subtitle: String?
+    let text: String
+    /// Saves the text; nil when cancelled, false when it failed.
+    var save: (() -> Bool?)?
+    let close: () -> Void
+    @Environment(L10n.self) private var l10n
+    @State private var saved: Bool?
+
+    var body: some View {
+        SettingsSheet(title: title, subtitle: subtitle) {
+            ScrollView {
+                Text(verbatim: text)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(SurfaceColors.ink)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(10)
+            }
+            .frame(height: 320)
+            .background(SurfaceColors.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            if let saved {
+                RowNote(
+                    text: l10n(saved ? "settings.about.diagnostics.saved" : "settings.about.diagnostics.failed"),
+                    kind: saved ? .info : .problem)
+            }
+        } buttons: {
+            if let save {
+                Button(l10n("settings.about.diagnostics.save")) {
+                    if let result = save() { saved = result }
+                }
+                .buttonStyle(.zyPlain)
+            }
+            Button(l10n("settings.common.done"), action: close)
+                .buttonStyle(.zyPrimary)
+                .keyboardShortcut(.defaultAction)
         }
     }
 }

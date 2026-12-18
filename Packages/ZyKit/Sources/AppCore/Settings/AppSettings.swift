@@ -32,6 +32,12 @@ public struct AppSettings: Hashable, Sendable {
     /// What the user agreed to send to which vendor and address
     /// (`ConsentRecord`, checked through `ConsentBook`).
     public var consents: [ConsentRecord] = []
+    /// OpenAI-compatible servers at addresses the user entered (https, or
+    /// plain http on this Mac only), at most `customEndpointLimit`.
+    public var customEndpoints: [CustomEndpoint] = []
+    /// Where the user's `agy` is, when it is not in a usual place; nil
+    /// looks in the usual places and the login shell's `PATH`.
+    public var agyPath: String?
 
     // Voice
     public var voice = VoiceSettings()
@@ -70,6 +76,7 @@ public struct AppSettings: Hashable, Sendable {
     public init() {}
 
     public static let customInstructionsLimit = 2000
+    public static let customEndpointLimit = 8
     public static let confirmWaitChoices = [15, 30, 60]
 }
 
@@ -109,6 +116,35 @@ public enum IslandScreen: String, Hashable, Sendable, Codable, CaseIterable {
 
 public enum TakeoverSensitivity: String, Hashable, Sendable, Codable, CaseIterable {
     case low, normal, high
+}
+
+/// An OpenAI-compatible server at an address the user entered. Its vendor
+/// id follows from the address (`VendorCatalog.custom`), so a changed
+/// address is another vendor with its own consent and key.
+public struct CustomEndpoint: Hashable, Sendable, Codable {
+    /// The base address as entered and checked.
+    public var address: String
+    /// The name the user gave it; empty shows the host.
+    public var name: String
+    /// The user ticked that its models can see images (the screen).
+    public var seesImages: Bool
+
+    public init(address: String, name: String = "", seesImages: Bool = true) {
+        self.address = address
+        self.name = name
+        self.seesImages = seesImages
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case address, name, seesImages
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        address = try c.decode(String.self, forKey: .address)
+        name = (try? c.decodeIfPresent(String.self, forKey: .name)) ?? ""
+        seesImages = (try? c.decodeIfPresent(Bool.self, forKey: .seesImages)) ?? true
+    }
 }
 
 /// What the model may see.
@@ -178,7 +214,8 @@ extension AppSettings {
     /// The keys this build reads and writes.
     public static let knownKeys: Set<String> = [
         "language", "appearance", "showMenuBarIcon", "islandScreen", "customInstructions", "memoryEnabled", "historyRetention",
-        "taskModel", "judgeModel", "liveModel", "consents", "voice", "defaultMode", "allowTakeover",
+        "taskModel", "judgeModel", "liveModel", "consents", "customEndpoints", "agyPath", "voice", "defaultMode",
+        "allowTakeover",
         "takeoverSensitivity", "askMeFirst", "confirmWaitSeconds", "shareScope", "neverLookApps",
         "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone",
     ]
@@ -201,6 +238,8 @@ extension AppSettings {
         judgeModel = r.read("judgeModel", judgeModel)
         liveModel = r.read("liveModel", liveModel)
         consents = r.read("consents", consents)
+        customEndpoints = r.read("customEndpoints", customEndpoints) { $0.count <= Self.customEndpointLimit }
+        agyPath = r.read("agyPath", agyPath) { $0.map { $0.hasPrefix("/") && $0.count <= 1024 } ?? true }
         voice = r.read("voice", voice)
         defaultMode = r.read("defaultMode", defaultMode)
         allowTakeover = r.read("allowTakeover", allowTakeover)
@@ -233,6 +272,8 @@ extension AppSettings {
         w.write("judgeModel", judgeModel)
         w.write("liveModel", liveModel)
         w.write("consents", consents)
+        w.write("customEndpoints", customEndpoints)
+        w.write("agyPath", agyPath)
         w.write("voice", voice)
         w.write("defaultMode", defaultMode)
         w.write("allowTakeover", allowTakeover)

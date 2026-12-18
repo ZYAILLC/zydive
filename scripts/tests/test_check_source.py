@@ -101,6 +101,14 @@ class CheckSourceTests(unittest.TestCase):
         self.write("Packages/ZyKit/Sources/AppCore/Instant/Shortcut.swift", "let p = ExecutionPermit.init(line: l)\n")
         self.assertProblem("Instant/Shortcut.swift:1: only the command runner may create an ExecutionPermit")
 
+    def test_the_apps_notices_are_a_copy_of_notice(self):
+        self.write("NOTICE", "Third-party notices\n")
+        self.assertTrue(any("ThirdPartyNotices.txt: missing" in p for p in self.problems()))
+        self.write("App/Resources/ThirdPartyNotices.txt", "Third-party notices, old\n")
+        self.assertTrue(any("differs from NOTICE" in p for p in self.problems()))
+        self.write("App/Resources/ThirdPartyNotices.txt", "Third-party notices\n")
+        self.assertEqual(self.problems(), [])
+
     def test_readme_needs_chinese_version_and_links(self):
         self.write("Docs/README.md", "# Docs\n")
         self.assertProblem("Docs/README.md: no README-zh.md")

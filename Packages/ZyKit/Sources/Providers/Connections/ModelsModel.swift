@@ -49,6 +49,8 @@ public final class ModelsModel {
     public struct VendorCard: Hashable, Sendable, Identifiable {
         public enum Group: String, Hashable, Sendable, CaseIterable {
             case international, china, local
+            /// OpenAI-compatible servers at addresses the user entered.
+            case custom
         }
 
         public let id: String
@@ -113,8 +115,8 @@ public final class ModelsModel {
     @ObservationIgnored public let chatGPTAccess: (any ChatGPTAccess)?
 
     /// Every vendor of the table with a fixed address, by card. A vendor
-    /// with a China and an international service is one card. The custom
-    /// template has no address of its own and is not listed.
+    /// with a China and an international service is one card. Servers at
+    /// addresses the user entered are listed apart (`customCards`).
     public static let shownCards: [(id: String, group: VendorCard.Group, vendors: [String])] = [
         ("openai", .international, ["openai"]),
         ("anthropic", .international, ["anthropic"]),
@@ -149,6 +151,69 @@ public final class ModelsModel {
         reloadKeys()
     }
 
+    // MARK: - Custom servers
+
+    /// The servers at addresses the user entered, one card each.
+    public var customCards: [VendorCard] {
+        settings.settings.customEndpoints.compactMap { e in
+            catalog.custom(e).map { VendorCard(id: $0.id, group: .custom, vendors: [$0]) }
+        }
+    }
+
+    /// The vendor table's cards and the user's own servers.
+    public var allCards: [VendorCard] { cards + customCards }
+
+    /// Why a server at an address the user entered was not added.
+    public enum CustomProblem: Hashable, Sendable {
+        /// The address breaks the address rules (https unless on this Mac, ...).
+        case address(ServiceAddress.Problem)
+        /// `AppSettings.customEndpointLimit` servers are kept already.
+        case full
+        /// The server did not answer as an OpenAI-compatible one.
+        case check(KeyCheckFailure)
+    }
+
+    /// Adds an OpenAI-compatible server at `address`: the address must be
+    /// https (plain http only on this Mac), and the server must list its
+    /// models before anything is kept. Checking records the user's
+    /// agreement to contacting that address, as for a key (the form says
+    /// so); sending task content to it is asked separately when one of its
+    /// models is chosen. A key, when typed, goes to the keychain.
+    @discardableResult
+    public func addCustom(address: String, name: String, key typed: String, seesImages: Bool = true) async
+        -> CustomProblem?
+    {
+        let endpoint = CustomEndpoint(
+            address: address.trimmingCharacters(in: .whitespacesAndNewlines),
+            name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(64)), seesImages: seesImages)
+        do {
+            _ = try catalog.custom(address: endpoint.address, protocol: .chatCompletions, name: endpoint.name)
+        } catch {
+            switch error {
+            case .address(let p): return .address(p)
+            case .unsupportedProtocol: return .address(.unsupportedScheme)
+            }
+        }
+        guard let vendor = catalog.custom(endpoint) else { return .address(.notAnAddress) }
+        let known = settings.settings.customEndpoints.contains { catalog.custom($0)?.id == vendor.id }
+        if !known, settings.settings.customEndpoints.count >= AppSettings.customEndpointLimit { return .full }
+        let result = await connect(vendor, typed: typed)
+        if let f = result.failure { return .check(f) }
+        // The same server under another spelling of its address is kept once.
+        settings.removeCustomEndpoint(address: endpoint.address)
+        for e in settings.settings.customEndpoints where catalog.custom(e)?.id == vendor.id {
+            settings.removeCustomEndpoint(address: e.address)
+        }
+        settings.addCustomEndpoint(endpoint)
+        reloadKeys()
+        return nil
+    }
+
+    /// The address a custom vendor was added with.
+    private func customEndpoint(of vendorID: String) -> CustomEndpoint? {
+        settings.settings.customEndpoints.first { catalog.custom($0)?.id == vendorID }
+    }
+
     // MARK: - Keys
 
     /// Reads which vendors have a saved key, and which local servers are
@@ -162,7 +227,7 @@ public final class ModelsModel {
             keychainFailed = true
         }
         var connected: Set<String> = []
-        for card in cards {
+        for card in allCards {
             for v in card.vendors where !v.auth.required && keys[v.id] == nil {
                 if let scope = contactScope(v), consents.check(scope).isGranted { connected.insert(v.id) }
             }
@@ -188,7 +253,8 @@ public final class ModelsModel {
 
     public func vendor(_ id: String) -> VendorDescriptor? {
         if id == chatGPTAccess?.apiVendor.id { return chatGPTAccess?.apiVendor }
-        return catalog[id]
+        if let v = catalog[id] { return v.isTemplate ? nil : v }
+        return customEndpoint(of: id).flatMap(catalog.custom)
     }
 
     /// The connected service of a card, if any.
@@ -203,7 +269,15 @@ public final class ModelsModel {
     /// and kept like a key.
     @discardableResult
     public func addKey(_ typed: String, for vendorID: String) async -> KeyCheckResult {
-        guard let vendor = catalog[vendorID], vendor.baseURL != nil, let contact = contactScope(vendor) else {
+        guard let vendor = vendor(vendorID) else { return .failed(.other(detail: "vendor")) }
+        return await connect(vendor, typed: typed)
+    }
+
+    /// Checks `vendor` with `typed` (nothing typed for a server that needs
+    /// no key) and keeps the key when it works.
+    private func connect(_ vendor: VendorDescriptor, typed: String) async -> KeyCheckResult {
+        let vendorID = vendor.id
+        guard vendor.baseURL != nil, let contact = contactScope(vendor) else {
             return .failed(.other(detail: "vendor"))
         }
         let secret: Secret?
@@ -250,7 +324,7 @@ public final class ModelsModel {
     /// Checks the saved key again.
     @discardableResult
     public func recheck(_ vendorID: String) async -> KeyCheckResult {
-        guard let vendor = catalog[vendorID] else { return .failed(.other(detail: "vendor")) }
+        guard let vendor = vendor(vendorID) else { return .failed(.other(detail: "vendor")) }
         checking.insert(vendorID)
         defer { checking.remove(vendorID) }
         let current = [settings.settings.taskModel, settings.settings.judgeModel].compactMap { $0 }
@@ -274,6 +348,7 @@ public final class ModelsModel {
         }
         consents.revoke(vendor: vendorID)
         settings.forgetModels(of: vendorID)
+        if let custom = customEndpoint(of: vendorID) { settings.removeCustomEndpoint(address: custom.address) }
         models[vendorID] = nil
         lastCheck[vendorID] = nil
         reloadKeys()
@@ -282,7 +357,7 @@ public final class ModelsModel {
     /// Reads the model lists of connected vendors not read yet.
     public func loadModels() async {
         for vendorID in Set(keys.keys).union(keyless) where models[vendorID] == nil {
-            guard let vendor = catalog[vendorID] else { continue }
+            guard let vendor = vendor(vendorID) else { continue }
             if case .success(let list) = await checker.models(vendor, credentials: vault) {
                 models[vendorID] = list
             }
@@ -296,7 +371,7 @@ public final class ModelsModel {
     public var options: [ModelOption] {
         var out: [ModelOption] = []
         if let access = chatGPTAccess { out += models[access.apiVendor.id] ?? [] }
-        for card in cards {
+        for card in allCards {
             for v in card.vendors where isConnected(v.id) {
                 out += models[v.id] ?? fallbackOptions(v)
             }
@@ -347,6 +422,9 @@ public final class ModelsModel {
     }
 
     private func apply(_ choice: ModelChoice, as role: Role) {
+        var choice = choice
+        // A server the user entered is found again by its address.
+        if let custom = customEndpoint(of: choice.vendor) { choice.endpoint = custom.address }
         switch role {
         case .task: settings.setTaskModel(choice)
         case .judge: settings.setJudgeModel(choice == settings.settings.taskModel ? nil : choice)
@@ -358,7 +436,7 @@ public final class ModelsModel {
         if let access = chatGPTAccess, vendorID == access.apiVendor.id {
             return access.consentScopes.first { $0.vendor == vendorID }
         }
-        guard let v = catalog[vendorID], let base = v.baseURL else { return nil }
+        guard let v = vendor(vendorID), let base = v.baseURL else { return nil }
         return ConsentScope(vendor: v.id, address: base, categories: ConsentCategory.task)
     }
 

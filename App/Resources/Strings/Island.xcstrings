@@ -1711,6 +1711,24 @@
         }
       }
     },
+    "island.external.task" : {
+      "comment" : "Island title of a task another AI tool asked for. The first argument is the tool's name, the second its request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ asked: %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 请求：%2$@"
+          }
+        }
+      }
+    },
     "island.external.title" : {
       "comment" : "Island title while another AI tool acts. The argument is the tool's name.",
       "extractionState" : "manual",

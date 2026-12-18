@@ -194,12 +194,28 @@ def check_permits(root, problems):
                 problems.append("%s:%d: only the command runner may create an ExecutionPermit" % (rel, number))
 
 
+NOTICES_COPY = ("App", "Resources", "ThirdPartyNotices.txt")
+
+
+def check_notices(root, problems):
+    """The app shows the third-party notices from its own copy of NOTICE."""
+    notice = root / "NOTICE"
+    copy = root.joinpath(*NOTICES_COPY)
+    if not notice.exists():
+        return
+    if not copy.exists():
+        problems.append("%s: missing; copy NOTICE there" % "/".join(NOTICES_COPY))
+    elif copy.read_bytes() != notice.read_bytes():
+        problems.append("%s: differs from NOTICE; copy NOTICE there again" % "/".join(NOTICES_COPY))
+
+
 def check(root):
     problems = []
     check_imports(root, problems)
     check_permits(root, problems)
     check_brand(root, problems)
     check_readmes(root, problems)
+    check_notices(root, problems)
     return problems
 
 
@@ -213,7 +229,7 @@ def main(argv=None):
     if problems:
         print("check_source: %d problem(s)" % len(problems), file=sys.stderr)
         return 1
-    print("check_source: import, permit, brand and README rules hold")
+    print("check_source: import, permit, brand, README and notice rules hold")
     return 0
 
 

@@ -164,7 +164,11 @@ public actor CommandRunner {
             } else {
                 assessed = await gate.assess(line, context: policy, allowFast: allowFast)
             }
-            let final = await gate.finalize(assessed, line: line, context: policy)
+            var final = await gate.finalize(assessed, line: line, context: policy)
+            if context.confirmEveryAction, case .allow = final.decision, Self.asksForOrigin(line.command) {
+                // Not the user's own request: the user allows each action.
+                final = final.asking(.externalRequest)
+            }
             trace.decided(final, at: clock.now())
             if halted(gen) { return trace.end(.failure(.cancelled, detail: "stopped"), clock.now()) }
 
@@ -351,6 +355,13 @@ public actor CommandRunner {
     /// same question (or now allows it). Anything stricter, or a question
     /// about something else (another reason, kind, target, site or text),
     /// was never put to the user.
+    /// Lines that ask when every action of a request must be allowed: all
+    /// that act, except letting go of keys and buttons. Waiting, talking
+    /// and drawing do not act.
+    static func asksForOrigin(_ command: Command) -> Bool {
+        command.usesInput && !command.letsGo
+    }
+
     static func stillAllowed(_ again: GateVerdict, asked: GateVerdict) -> Bool {
         switch again.decision {
         case .allow:

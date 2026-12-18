@@ -97,20 +97,29 @@ final class SocketListener: @unchecked Sendable {
 }
 
 /// One accepted connection: a reader thread delivers lines in order to an
-/// async stream; writes are serialized. `close()` can be called from
-/// anywhere; the descriptor is closed only once nothing reads or writes it.
+/// async stream; a writer thread sends what `send` queues (`OutgoingWriter`),
+/// so a peer that stops reading never holds the sender. `close()` can be
+/// called from anywhere and never waits for a write in progress; the
+/// descriptor is closed once neither thread uses it any more.
 final class SocketConnection: @unchecked Sendable {
-    // @unchecked: `open` and the descriptor's lifetime are behind `lock`.
+    // @unchecked: `open`, `readerDone`, `writerDone` and the descriptor's
+    // lifetime are behind `lock`, which is never held across a read or a
+    // write.
     private let lock = NSLock()
     private let fd: Int32
     private var open = true
     private var readerDone = false
+    private var writerDone = false
+    private var writer: OutgoingWriter?
     let lines: AsyncStream<Data>
 
-    init(fd: Int32) {
+    init(fd: Int32, maxPending: Int = OutgoingWriter.defaultMaxPending) {
         self.fd = fd
         let (stream, continuation) = AsyncStream<Data>.makeStream(bufferingPolicy: .unbounded)
         lines = stream
+        writer = OutgoingWriter(fd: fd, kind: .socket, name: "mcp.write", maxPending: maxPending) { [self] _ in
+            writerEnded()
+        }
         let thread = Thread { [self] in
             let reader = LineReader(fd: fd)
             while let line = reader.next() { continuation.yield(line) }
@@ -121,36 +130,54 @@ final class SocketConnection: @unchecked Sendable {
         thread.start()
     }
 
-    /// Writes one line; false once the connection is closed.
+    /// Queues one line and returns at once; false once the connection is
+    /// closed. A peer that leaves too much unread is cut off.
     @discardableResult
     func send(_ data: Data) -> Bool {
-        lock.withLock {
-            guard open else { return false }
-            return UnixSocket.writeAll(fd, data)
-        }
+        let w: OutgoingWriter? = lock.withLock { open ? writer : nil }
+        guard let w else { return false }
+        if w.send(data) { return true }
+        close()
+        return false
     }
 
-    /// Ends the connection: the reader sees the end at once and then
-    /// closes the descriptor.
+    /// Bytes queued for the peer and not yet written.
+    var pendingBytes: Int { lock.withLock { writer }?.pendingBytes ?? 0 }
+
+    /// Ends the connection at once: the reader sees the end, a write in
+    /// progress stops, and the descriptor is closed when both are done.
     func close() {
-        lock.withLock {
-            guard open else { return }
+        let w: OutgoingWriter? = lock.withLock {
+            guard open else { return nil }
             open = false
             shutdown(fd, SHUT_RDWR)
+            return writer
+        }
+        w?.close()
+    }
+
+    /// The reader thread ended: nothing reads any more, so the connection
+    /// ends.
+    private func readerEnded() {
+        close()
+        lock.withLock {
+            readerDone = true
+            closeIfUnused()
         }
     }
 
-    /// The reader thread ended: nothing reads any more, and no write can
-    /// start once `open` is false, so the descriptor is closed here, once.
-    private func readerEnded() {
+    private func writerEnded() {
+        close()
         lock.withLock {
-            guard !readerDone else { return }
-            readerDone = true
-            if open {
-                open = false
-                shutdown(fd, SHUT_RDWR)
-            }
-            Darwin.close(fd)
+            writerDone = true
+            writer = nil
+            closeIfUnused()
         }
+    }
+
+    /// Under `lock`.
+    private func closeIfUnused() {
+        guard readerDone, writerDone, fd >= 0 else { return }
+        Darwin.close(fd)
     }
 }

@@ -27,12 +27,26 @@ public struct RunContext: Sendable {
     /// In takeover mode keys go to the app in front: the app they must go
     /// to (the one `open` started, or the round's app). Nil: not checked.
     public var keysGoTo: AppExpectation?
+    /// Every line that acts asks the user first, even one the safety rules
+    /// let run (only letting go of keys and buttons does not). On for every
+    /// origin that is not the user (`RequestOrigin.isExternal`) unless the
+    /// caller already asks the user about each line itself (the MCP
+    /// server's own confirmation).
+    public var confirmEveryAction: Bool {
+        get { confirmOverride ?? origin.isExternal }
+        set { confirmOverride = newValue }
+    }
+    /// Set by a caller that asks about each line itself; nil follows the origin.
+    private var confirmOverride: Bool?
 
+    /// - Parameter confirmEveryAction: nil follows the origin.
     public init(
         origin: RequestOrigin = .user, mode: RunMode, target: TargetProcess? = nil, app: AppRef? = nil,
         frame: Frame? = nil, table: ElementTable? = nil, taskText: String = "", recentActions: [String] = [],
-        round: Int = 0, plannedHeld: Set<String> = [], focusSetThisRound: Int? = nil, keysGoTo: AppExpectation? = nil
+        round: Int = 0, plannedHeld: Set<String> = [], focusSetThisRound: Int? = nil, keysGoTo: AppExpectation? = nil,
+        confirmEveryAction: Bool? = nil
     ) {
+        confirmOverride = confirmEveryAction
         self.origin = origin
         self.mode = mode
         self.target = target

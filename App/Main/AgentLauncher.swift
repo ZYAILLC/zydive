@@ -165,7 +165,12 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
 
     // MARK: TaskLauncher
 
-    func start(_ text: String, mode requested: RunMode, gate: any UserGate) -> AsyncStream<EngineEvent> {
+    func start(_ text: String, mode requested: RunMode, gate: any UserGate, origin asked: RequestOrigin)
+        -> AsyncStream<EngineEvent>
+    {
+        // Another AI tool's words: never a routine by name, never more words
+        // for Antigravity, never remembered, and every action asks first.
+        let external = asked.isExternal
         let engine = effects.engine
         // Takeover needs the user's permission and a working input watch.
         var mode = requested
@@ -173,12 +178,13 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         let models = planningModels(engine.models)
         let settings = settingsStore.current
         // A saved routine said by name runs its request, as the user's own.
-        let routine = self.routine(text)
+        let routine = external ? nil : self.routine(text)
         let said = routine?.request ?? text
+        let origin: RequestOrigin = external ? asked : routine == nil ? .user : .routine
         let request = AgentRequest(
             said, mode: mode, language: SpokenLanguage.detect(said) ?? l10n.language.rawValue,
-            spoken: nextRequestSpoken, safety: engine.safety, scope: Self.scope(engine.capture.shareScope),
-            models: models, personal: personal.context(settings: settings), origin: routine == nil ? .user : .routine)
+            spoken: !external && nextRequestSpoken, safety: engine.safety, scope: Self.scope(engine.capture.shareScope),
+            models: models, personal: personal.context(settings: settings), origin: origin)
         if routine != nil { model?.markRoutine() }
         let agyChosen = AgyPlan.isChosen(engine.models.task)
         let tools = self.tools
@@ -195,6 +201,13 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         }
         let ticket = supervisor.begin(mode: mode)
         Task { @MainActor [weak self] in
+            if external, tools?.agyRunning == true {
+                // Never more words for the Antigravity task.
+                sink.yield(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
+                supervisor.abandon(ticket)
+                sink.finish()
+                return
+            }
             if let tools, tools.agyRunning {
                 // More words for the running Antigravity task.
                 supervisor.abandon(ticket)
@@ -214,6 +227,14 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
                 await supervisor.follow(ticket, events) { sink.yield($0) }
                 tools?.userTask(false)
             case .toRunningTask:
+                supervisor.abandon(ticket)
+            case .busy:
+                // Another AI tool's task while one runs: nothing started.
+                sink.yield(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
+                supervisor.abandon(ticket)
+            case .setupProblem where external:
+                // Antigravity takes only the user's own requests.
+                sink.yield(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
                 supervisor.abandon(ticket)
             case .setupProblem where agyChosen && tools != nil:
                 // Antigravity runs the whole task. Not remembered: memory

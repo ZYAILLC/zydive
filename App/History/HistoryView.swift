@@ -497,6 +497,7 @@ struct RoutineSheet: View {
         case .emptyName: "history.routine.error.empty"
         case .duplicateName: "history.routine.error.duplicate"
         case .redacted: "history.note.redacted"
+        case .fromOtherTool: "history.routine.error.otherTool"
         case .notFound, .saveFailed: "history.routine.error.save"
         }
     }
