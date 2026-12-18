@@ -372,8 +372,8 @@ extension TaskEngine {
             }
             if showStep { emit(.step(StepUpdate(id: stepID, text: StepText.of(line), status: .done, durationMs: duration))) }
             guard command.usesInput else { return }
-            job?.executed.append(ExecutedCommand(line.canonical, ok: true))
-            job?.recent.append(line.canonical)
+            job?.executed.append(ExecutedCommand(StepText.remembered(report), ok: true))
+            job?.recent.append(StepText.remembered(report))
             if report.sent { round?.sent += 1 }
             guard report.performed else { return }
             job?.actions += 1
@@ -400,7 +400,7 @@ extension TaskEngine {
             emit(.step(StepUpdate(id: stepID, text: StepText.of(line), status: status, durationMs: duration)))
         }
         if code != .cancelled {
-            job?.executed.append(ExecutedCommand(line.canonical, ok: false, detail: code.rawValue))
+            job?.executed.append(ExecutedCommand(StepText.remembered(report), ok: false, detail: code.rawValue))
         }
         if report.sent { round?.sent += 1 }
         switch code {
@@ -432,7 +432,7 @@ extension TaskEngine {
             if report.step == .hardDeny || report.step == .inOrder {
                 job?.hardDenies += 1
             }
-            job?.feedback.append(LoopText.refusedByRule(line.canonical, report.result.detail))
+            job?.feedback.append(LoopText.refusedByRule(StepText.remembered(report), report.result.detail))
             if (job?.hardDenies ?? 0) >= limits.hardDenyStops {
                 abortRound(.finish(.failed, .hardDenied, .denied))
             } else {
@@ -444,10 +444,10 @@ extension TaskEngine {
             // The screen moved on: tell the model and plan again. These are
             // not failed actions (nothing was sent), so they do not count
             // towards stopping; the round and progress limits still apply.
-            job?.feedback.append(LoopText.failed(line.canonical, code, report.result.detail))
+            job?.feedback.append(LoopText.failed(StepText.remembered(report), code, report.result.detail))
             abortRound(.failed)
         default:
-            job?.feedback.append(LoopText.failed(line.canonical, code, report.result.detail))
+            job?.feedback.append(LoopText.failed(StepText.remembered(report), code, report.result.detail))
             job?.failuresInRow += 1
             if (job?.failuresInRow ?? 0) >= limits.failureStops {
                 abortRound(.finish(.failed, .failures, code))

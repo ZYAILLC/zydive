@@ -94,6 +94,26 @@ import Testing
         }
     }
 
+    /// Text the user allowed into a password field never comes back to the
+    /// model: the next request lists the line without it.
+    @Test(arguments: ["type \"hunter2pass\"", "press h+u+n+t+e+r"])
+    func whatWentIntoAPasswordFieldIsNotShownToTheModelAfterwards(_ line: String) async throws {
+        let users = ScriptedUsers(.answer(.allow))
+        let h = try await Harness([.lines(line), .lines("done \"entered\"")], judge: EngineJudge(), users: users)
+        h.probe.set { $0.focus = Self.password }
+        await h.show()
+        await h.start("sign in")
+        await h.show(changed: Harness.small)
+        let end = await h.finish()
+        #expect(end?.outcome.state == .done)
+        #expect(users.confirms.count == 1)
+        #expect(h.recording.performedLines == [line])
+        #expect(h.requests.count >= 2)
+        let later = h.requests.dropFirst().map(\.context).joined(separator: "\n")
+        #expect(later.contains("- type: ok"), "\(later)")
+        for secret in ["hunter", "h+u"] { #expect(!later.contains(secret), "\(later)") }
+    }
+
     @Test func aDryRunListsCharacterKeysWithoutThem() async throws {
         let lines = Self.characterLines.map(\.line)
         let reply = FakeReply([.text((lines + ["done \"listed\""]).joined(separator: "\n") + "\n")])
