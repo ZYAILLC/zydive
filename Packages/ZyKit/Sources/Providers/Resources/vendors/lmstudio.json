@@ -1,0 +1,40 @@
+{
+  "id": "lmstudio",
+  "names": {
+    "en": "LM Studio",
+    "zh-Hans": "LM Studio"
+  },
+  "region": "local",
+  "protocol": "chatCompletions",
+  "baseURL": "http://localhost:1234/v1",
+  "auth": {
+    "scheme": "none",
+    "required": false
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "installed",
+    "field": null,
+    "models": []
+  },
+  "coordinates": {
+    "space": "followsModel",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": null,
+    "byModelPrefix": {},
+    "canDisable": null,
+    "note": "Thinking controls not verified."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://lmstudio.ai/docs/app/api/endpoints/openai",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

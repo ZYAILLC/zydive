@@ -1,0 +1,45 @@
+{
+  "id": "minimax-intl",
+  "names": {
+    "en": "MiniMax (International)",
+    "zh-Hans": "MiniMax（国际）"
+  },
+  "region": "intl",
+  "protocol": "chatCompletions",
+  "baseURL": "https://api.minimax.io/v1",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "knownModels",
+    "field": null,
+    "models": [
+      "MiniMax-M4",
+      "MiniMax-M3"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning_effort": "low"
+    },
+    "byModelPrefix": {},
+    "canDisable": null,
+    "note": "MiniMax-M3 can turn thinking off; the others go no lower than low. Field names not verified."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://www.minimax.io/platform/document",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

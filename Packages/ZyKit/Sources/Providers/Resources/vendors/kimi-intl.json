@@ -1,0 +1,45 @@
+{
+  "id": "kimi-intl",
+  "names": {
+    "en": "Kimi (International)",
+    "zh-Hans": "Kimi（国际）"
+  },
+  "region": "intl",
+  "protocol": "chatCompletions",
+  "baseURL": "https://api.moonshot.ai/v1",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "modelField",
+    "field": "supports_image_in",
+    "models": [
+      "kimi-k3.1-pro",
+      "kimi-k3"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning_effort": "low"
+    },
+    "byModelPrefix": {},
+    "canDisable": false,
+    "note": "Thinking cannot be turned off; lowest is low. Field name not verified."
+  },
+  "limits": {
+    "imageURLs": false,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://platform.moonshot.ai/docs",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

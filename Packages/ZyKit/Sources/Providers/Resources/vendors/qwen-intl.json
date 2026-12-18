@@ -1,0 +1,48 @@
+{
+  "id": "qwen-intl",
+  "names": {
+    "en": "Qwen (International)",
+    "zh-Hans": "通义千问（国际）"
+  },
+  "region": "intl",
+  "protocol": "chatCompletions",
+  "baseURL": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "knownModels",
+    "field": null,
+    "models": [
+      "qwen4-max",
+      "qwen3.7-plus",
+      "qwen3-vl-plus"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {
+      "qwen3": "normalized999"
+    },
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "enable_thinking": false
+    },
+    "byModelPrefix": {},
+    "canDisable": true,
+    "note": "Top-level enable_thinking. Qwen3 models answer in 0-999 coordinates; Qwen4 not documented, measure."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://www.alibabacloud.com/help/en/model-studio/",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

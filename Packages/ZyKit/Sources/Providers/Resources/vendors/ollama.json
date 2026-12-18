@@ -1,0 +1,43 @@
+{
+  "id": "ollama",
+  "names": {
+    "en": "Ollama",
+    "zh-Hans": "Ollama"
+  },
+  "region": "local",
+  "protocol": "chatCompletions",
+  "baseURL": "http://localhost:11434/v1",
+  "auth": {
+    "scheme": "none",
+    "required": false
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "installed",
+    "field": null,
+    "models": []
+  },
+  "coordinates": {
+    "space": "followsModel",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning_effort": "none",
+      "think": false
+    },
+    "byModelPrefix": {},
+    "canDisable": true,
+    "note": null
+  },
+  "limits": {
+    "imageURLs": false,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://docs.ollama.com/api/openai-compatibility",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

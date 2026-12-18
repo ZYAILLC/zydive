@@ -1,0 +1,43 @@
+{
+  "id": "custom",
+  "names": {
+    "en": "Custom",
+    "zh-Hans": "自定义"
+  },
+  "region": "custom",
+  "protocol": "chatCompletions",
+  "baseURL": null,
+  "auth": {
+    "scheme": "bearer",
+    "required": false
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "user",
+    "field": null,
+    "models": []
+  },
+  "coordinates": {
+    "space": "calibrate",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": null,
+    "byModelPrefix": {},
+    "canDisable": null,
+    "note": "The user picks the thinking setting."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": null,
+  "verified": false,
+  "checkedOn": "2026-12-17",
+  "alternativeProtocols": [
+    "anthropicMessages"
+  ]
+}
