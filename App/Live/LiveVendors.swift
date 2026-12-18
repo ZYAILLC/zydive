@@ -30,10 +30,7 @@ struct LiveVendors {
     }
 
     /// Each vendor's realtime model when the user has not chosen one.
-    static let defaultModels: [String: String] = [
-        "openai": OpenAIRealtimeOptions.knownModels[0],
-        "gemini": GeminiLiveOptions.defaultModel,
-    ]
+    static var defaultModels: [String: String] { LiveModels.defaults }
 
     func plan(_ settings: AppSettings) -> LivePlan? {
         let saved = Set(((try? keys.savedKeys()) ?? [:]).keys)

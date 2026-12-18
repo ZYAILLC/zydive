@@ -3385,6 +3385,78 @@
         }
       }
     },
+    "settings.models.inUse.live" : {
+      "comment" : "Card title: the realtime model for live conversations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live conversations"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时对话"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.live.automatic" : {
+      "comment" : "Pop-up choice: the first vendor with a realtime model and a saved key, with its default model.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动选择"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.live.detail" : {
+      "comment" : "Card description for Live conversations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hears you and sees the screen as you talk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "边听你说，边看屏幕"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.live.needsKey" : {
+      "comment" : "Shown on the Live conversations card when no OpenAI or Gemini key is saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an OpenAI or Gemini key below"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先在下面添加 OpenAI 或 Gemini 的 key"
+          }
+        }
+      }
+    },
     "settings.models.inUse.same" : {
       "comment" : "Pop-up choice: use the task model for quick checks too.",
       "extractionState" : "manual",

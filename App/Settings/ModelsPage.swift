@@ -75,9 +75,52 @@ struct ModelsPage: View {
                 useCard(
                     title: l10n("settings.models.inUse.checks"), detail: l10n("settings.models.inUse.checks.detail"),
                     choice: s.judgeModel, sameOption: true, models: models, role: .judge)
+                liveCard(models)
             }
             .padding(.top, 10)
         }
+    }
+
+    /// Live conversations: a realtime model of a vendor whose key is saved,
+    /// or Automatic. What a conversation sends is shown and agreed to each
+    /// time one starts, so choosing asks nothing.
+    private func liveCard(_ models: ModelsModel) -> some View {
+        let options = models.liveOptions
+        var items: [PopUpChoice<UseValue>.Option] = [.init(value: .same, title: l10n("settings.models.inUse.live.automatic"))]
+        for o in options { items.append(.init(value: .model(o.id), title: optionTitle(o, models))) }
+        let chosen = models.liveChoice
+        let selected: UseValue = chosen.map { .model($0.id) } ?? .same
+        let title = l10n("settings.models.inUse.live")
+        return VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink)
+                Text(l10n("settings.models.inUse.live.detail")).font(ZyFont.caption).foregroundStyle(SurfaceColors.secondaryInk)
+            }
+            HStack(spacing: 8) {
+                if options.isEmpty {
+                    Text(l10n("settings.models.inUse.live.needsKey"))
+                        .font(ZyFont.caption)
+                        .foregroundStyle(SurfaceColors.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    PopUpChoice(
+                        label: title, options: items, selection: selected,
+                        choose: { value in
+                            if case .model(let id) = value {
+                                models.useForLive(options.first { $0.id == id })
+                            } else {
+                                models.useForLive(nil)
+                            }
+                        },
+                        placeholder: l10n("settings.models.inUse.live.automatic"))
+                    Chip(text: l10n("settings.models.unverified"), kind: .warn)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(SurfaceColors.sidebar, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     /// The value of a pop-up: a model, or "same as Run tasks".

@@ -431,6 +431,34 @@ public final class ModelsModel {
         }
     }
 
+    // MARK: - Live conversations
+
+    /// The realtime models a live conversation can use: those of vendors
+    /// with a live backend whose key is saved. None has passed a real
+    /// conversation yet, so each is marked unverified. What a conversation
+    /// sends is agreed to when it starts, not here.
+    public var liveOptions: [ModelOption] {
+        LivePlan.vendors.flatMap { id -> [ModelOption] in
+            guard keys[id] != nil, vendor(id) != nil else { return [] }
+            return (LiveModels.known[id] ?? []).map {
+                ModelOption(vendor: id, model: $0, displayName: $0, seesImages: true, verified: false)
+            }
+        }
+    }
+
+    /// The live model the user chose, if it is still offered; nil means
+    /// automatic (the first vendor with a key, its default model).
+    public var liveChoice: ModelOption? {
+        guard let c = settings.settings.liveModel else { return nil }
+        return liveOptions.first { $0.vendor == c.vendor && $0.model == c.model }
+    }
+
+    /// Uses `option` for live conversations; nil goes back to automatic.
+    public func useForLive(_ option: ModelOption?) {
+        if let option, !liveOptions.contains(option) { return }
+        settings.setLiveModel(option?.choice)
+    }
+
     /// What tasks send to `vendorID`, as a consent scope.
     public func taskScope(for vendorID: String) -> ConsentScope? {
         if let access = chatGPTAccess, vendorID == access.apiVendor.id {

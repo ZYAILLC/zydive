@@ -245,6 +245,9 @@ public final class SettingsModel {
     /// nil: the same as the task model.
     public func setJudgeModel(_ choice: ModelChoice?) { update { $0.judgeModel = choice } }
 
+    /// nil: automatic (the first realtime vendor with a key).
+    public func setLiveModel(_ choice: ModelChoice?) { update { $0.liveModel = choice } }
+
     /// Keeps a server at an address the user entered (after its check
     /// passed). The same address again only updates its name. False when
     /// the list is full.
