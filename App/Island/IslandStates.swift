@@ -188,6 +188,8 @@ struct CollapsedIsland: View {
 struct ConfirmIsland: View {
     let model: AppModel
     let layout: IslandLayout
+    /// Keyboard focus starts on the answer that does nothing.
+    @FocusState private var focus: ConfirmAnswer?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -222,10 +224,15 @@ struct ConfirmIsland: View {
                 // The answer that does nothing on the left, the action on the right.
                 Button { model.answerConfirmByClick(allow: false) } label: { Text(IslandText.string(r.refuseLabel, model.l10n)) }
                     .buttonStyle(IslandLargeButtonStyle())
+                    .focused($focus, equals: .refuse)
                 Button { model.answerConfirmByClick(allow: true) } label: { Text(IslandText.string(r.allowLabel, model.l10n)) }
                     .buttonStyle(IslandLargeButtonStyle(primary: true))
+                    .focused($focus, equals: .allow)
                     .accessibilityHint(Text(model.l10n("island.confirm.shortcut")))
             }
+            .defaultFocus($focus, .refuse)
+            .onAppear { focus = .refuse }
+            .onChange(of: r.id) { focus = .refuse }
             .padding(.top, 12)
             Text(model.l10n("island.confirm.shortcut"))
                 .font(.system(size: 11))
@@ -341,8 +348,10 @@ struct PausedIsland: View {
                     Button(action: openPrivacySettings) { Text(model.l10n("island.capturePaused.settings")) }
                         .buttonStyle(IslandButtonStyle(kind: .primary))
                 } else {
+                    // After a takeover: usable once the user kept still for a moment.
                     Button(action: model.resume) { Text(model.l10n("island.takeover.continue")) }
                         .buttonStyle(IslandButtonStyle(kind: .primary))
+                        .disabled(!p.continueReady)
                 }
             }
             .padding(.bottom, 16)

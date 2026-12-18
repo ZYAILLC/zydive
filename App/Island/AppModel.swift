@@ -19,6 +19,9 @@ protocol TaskLauncher: AnyObject {
     func checkAgain()
     /// Esc on the island: reading aloud stops.
     func escapePressed()
+    /// Seconds since the user last used the mouse or keyboard outside the
+    /// island, as the input watch saw it (infinity when unknown).
+    var userIdleSeconds: Double { get }
 }
 
 /// What the interface shows, for the island and the menu bar.
@@ -188,9 +191,12 @@ final class AppModel {
         if launcher == nil { apply(.finished(TaskOutcome(state: .stopped, summary: nil, failure: nil))) }
     }
 
+    /// Continue; after a takeover only once the user kept still long
+    /// enough (the button is disabled until then).
     func resume() {
-        update { p, _ in p.resume() }
-        launcher?.resume()
+        var resumed = false
+        update { p, now in resumed = p.resume(at: now) }
+        if resumed { launcher?.resume() }
     }
 
     func nextGuideStep() { launcher?.nextStep() }
@@ -234,7 +240,12 @@ final class AppModel {
     /// is replaced only when the tick changed it, so idle views stay undrawn.
     func tick() {
         var copy = island
-        guard copy.tick(at: now()) else { return }
+        let now = now()
+        var changed = false
+        if copy.phase == .takeover, let launcher {
+            changed = copy.userInput(idleFor: launcher.userIdleSeconds, at: now)
+        }
+        guard copy.tick(at: now) || changed else { return }
         island = copy
         flush()
     }

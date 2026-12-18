@@ -54,6 +54,26 @@ import Testing
         #expect(seen.value == 1)
     }
 
+    /// Continue after a takeover waits until the user kept still: the tap
+    /// tells how long since their last input; moves on the island (to reach
+    /// Continue) do not count.
+    @Test func theTapTellsHowLongTheUserHasBeenStill() {
+        let stop = InputStopSignal()
+        let clock = ManualClock()
+        let tap = UserInputTap(
+            clock: clock, input: stop, relay: StopRelay(input: stop, release: {}), taps: FakeEventTaps(), desktop: .none)
+        #expect(tap.idleSeconds == .infinity)
+        tap.setTask(.init(state: .paused, mode: .takeover))
+        tap.setIslandAreas([CGRect(x: 500, y: 0, width: 300, height: 80)])
+        clock.advance(by: 10)
+        tap.handle(ObservedInput(kind: .mouseMove, time: 10, x: 100, y: 300))
+        clock.advance(by: 1)
+        #expect(tap.idleSeconds == 1)
+        tap.handle(ObservedInput(kind: .mouseMove, time: 11, x: 600, y: 40))
+        clock.advance(by: 0.5)
+        #expect(tap.idleSeconds == 1.5, "moving on the island is not input that resets the wait")
+    }
+
     @Test func escTwiceRunsTheStopRelayOnce() {
         let rig = TapRig()
         rig.tap.start()

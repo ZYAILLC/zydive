@@ -175,6 +175,10 @@ public final class UserInputTap: Sendable {
     /// the task by moving the mouse or pressing a key.
     public var takeoverAllowed: Bool { health == .running }
 
+    /// Seconds since the user's last own input outside the island
+    /// (infinity before any).
+    public var idleSeconds: Double { state.withLock { $0.watch.arbiter.idleFor(now: clock.now()) } }
+
     /// How often the tap was enabled again after the system disabled it.
     public var reenableCount: Int { state.withLock { $0.reenabled } }
 

@@ -188,6 +188,8 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         supervisor.escapePressed()
     }
 
+    var userIdleSeconds: Double { tapRunning ? tap.idleSeconds : .infinity }
+
     /// Continue: a paused task goes on in its own stream; a task a limit
     /// stopped goes on in a new one, with the same guards as a new task.
     func resume() {

@@ -150,13 +150,68 @@ import Testing
         p.apply(.paused(.userTookOver), at: 13)
         #expect(p.phase == .takeover)
         #expect(p.confirm == nil)  // a pause withdraws the open confirmation
-        p.resume()
+        let r1 = p.resume(at: 14.5)
+        #expect(r1)
         #expect(p.phase == .acting)
         p.apply(.paused(.confirmUnanswered), at: 14)
         #expect(p.phase == .takeover)
         #expect(IslandPresenter.pauseKey(.confirmUnanswered) == "island.takeover.unanswered")
         p.apply(.state(.working), at: 15)
         #expect(p.phase == .acting)
+    }
+
+    /// After taking over, Continue works only once the user kept the mouse
+    /// and keyboard still for 1.5 s; it never continues by itself.
+    @Test func continueWaitsUntilTheUserKeptStillForASecondAndAHalf() {
+        var p = working(.takeover)
+        p.apply(.paused(.userTookOver), at: 20)
+        #expect(!p.continueReady)
+        #expect(!p.canContinue(at: 21))
+        let r2 = p.resume(at: 21)
+        #expect(!r2, "too soon after the takeover")
+        #expect(p.phase == .takeover)
+        // Still moving at 21.2 (seen at 21.4): the wait starts over.
+        let r3 = p.userInput(idleFor: 0.2, at: 21.4)
+        #expect(!r3)
+        #expect(!p.canContinue(at: 22.6))
+        p.tick(at: 22.6)
+        #expect(!p.continueReady)
+        // Still since 21.2: ready at 22.7, and the tick says so.
+        let r4 = p.tick(at: 22.75)
+        #expect(r4)
+        #expect(p.continueReady)
+        // Nothing continues by itself.
+        p.tick(at: 40)
+        #expect(p.phase == .takeover)
+        let r5 = p.resume(at: 40)
+        #expect(r5)
+        #expect(p.phase == .acting)
+        #expect(p.continueReady)
+    }
+
+    @Test func otherPausesContinueAtOnce() {
+        var p = working(.takeover)
+        p.apply(.paused(.confirmUnanswered), at: 20)
+        #expect(p.continueReady && p.canContinue(at: 20))
+        let r6 = p.resume(at: 20)
+        #expect(r6)
+        var q = working()
+        q.apply(.notice(.captureHeld(.cannotMask)), at: 12)
+        #expect(q.continueReady)
+        let r10 = q.resume(at: 12)
+        #expect(r10)
+    }
+
+    @Test func movingAgainBeforeContinueKeepsItDisabled() {
+        var p = working(.takeover)
+        p.apply(.paused(.userTookOver), at: 0)
+        let r7 = p.userInput(idleFor: 0, at: 1.6)
+        #expect(r7 == false)
+        #expect(!p.continueReady)
+        let r8 = p.resume(at: 2.0)
+        #expect(!r8)
+        let r9 = p.resume(at: 3.1)
+        #expect(r9)
     }
 
     @Test func capturePausesNameTheirReason() {

@@ -70,10 +70,14 @@ public struct LiveSession: Hashable, Sendable {
 ///   `doubleEscape` seconds stops the task.
 /// - A confirmation or question is answered once: after the answer the
 ///   island no longer offers it, whatever arrives later.
+/// - After the user took over, Continue works only once they have kept the
+///   mouse and keyboard still for `stillBeforeContinue` seconds. The task
+///   never continues by itself.
 public struct IslandPresenter: Sendable {
     public static let collapseAfter = 3.0
     public static let doneCloseAfter = 8.0
     public static let doubleEscape = 0.6
+    public static let stillBeforeContinue = 1.5
 
     public private(set) var phase: IslandPhase = .idle
     public private(set) var mode: RunMode = .background
@@ -96,7 +100,14 @@ public struct IslandPresenter: Sendable {
     public private(set) var pointerInside = false
     /// A dry run finished: "Run it" may start the real task.
     public private(set) var dryRunReady = false
+    /// Continue works now (see `stillBeforeContinue`); kept current by
+    /// `tick` and `userInput`.
+    public private(set) var continueReady = true
 
+    /// When the task paused because the user took over.
+    private var tookOverAt: Double?
+    /// The user's last mouse or keyboard input outside the island.
+    private var userInputAt: Double?
     private var pointerLeftAt: Double?
     private var doneSince: Double?
     private var lastEscape: Double?
@@ -180,11 +191,44 @@ public struct IslandPresenter: Sendable {
     }
 
     /// Continue after a pause. The engine confirms with `.state(.working)`.
-    public mutating func resume() {
-        guard phase == .takeover || phase == .capturePaused else { return }
+    /// False (and nothing changes) when there is no pause, or the user took
+    /// over and has not kept still long enough yet.
+    @discardableResult
+    public mutating func resume(at now: Double) -> Bool {
+        guard phase == .takeover || phase == .capturePaused else { return false }
+        guard canContinue(at: now) else { return false }
         pause = nil
+        tookOverAt = nil
+        continueReady = true
         capturePause = nil
         set(taskPhase)
+        return true
+    }
+
+    /// The user used the mouse or keyboard (outside the island) `idle`
+    /// seconds before `now`, as the input watch saw it. Returns whether
+    /// Continue changed.
+    @discardableResult
+    public mutating func userInput(idleFor idle: Double, at now: Double) -> Bool {
+        guard idle.isFinite else { return refreshContinue(at: now) }
+        let at = now - max(0, idle)
+        userInputAt = max(userInputAt ?? at, at)
+        return refreshContinue(at: now)
+    }
+
+    /// Whether Continue works at `now`: always, except after the user took
+    /// over, until they kept still for `stillBeforeContinue` seconds.
+    public func canContinue(at now: Double) -> Bool {
+        guard phase == .takeover, pause == .userTookOver, let paused = tookOverAt else { return true }
+        let still = max(paused, userInputAt ?? paused)
+        return now - still >= Self.stillBeforeContinue
+    }
+
+    private mutating func refreshContinue(at now: Double) -> Bool {
+        let ready = canContinue(at: now)
+        guard ready != continueReady else { return false }
+        continueReady = ready
+        return true
     }
 
     /// What Esc does: `.collapse` closes the text box or shrinks the island;
@@ -244,6 +288,7 @@ public struct IslandPresenter: Sendable {
             dismiss()
             changed = true
         }
+        if refreshContinue(at: now) { changed = true }
         return changed
     }
 
@@ -278,6 +323,10 @@ public struct IslandPresenter: Sendable {
             pause = reason
             confirm = nil
             question = nil
+            if reason == .userTookOver {
+                tookOverAt = now
+                continueReady = false
+            }
             switch reason {
             case .userTookOver, .confirmUnanswered:
                 set(.takeover)
@@ -310,6 +359,8 @@ public struct IslandPresenter: Sendable {
                 taskStartedAt = taskStartedAt ?? now
             }
             pause = nil
+            tookOverAt = nil
+            continueReady = true
             capturePause = nil
             if phase != .collapsed, phase != .confirm, phase != .question { set(taskPhase) }
         case .confirming, .asking, .paused:
@@ -350,6 +401,8 @@ public struct IslandPresenter: Sendable {
         confirm = nil
         question = nil
         pause = nil
+        tookOverAt = nil
+        continueReady = true
         capturePause = nil
         switch o.state {
         case .done:
@@ -409,6 +462,8 @@ public struct IslandPresenter: Sendable {
         confirm = nil
         question = nil
         pause = nil
+        tookOverAt = nil
+        continueReady = true
         capturePause = nil
         lastSaid = nil
         answer = nil
