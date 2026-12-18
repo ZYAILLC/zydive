@@ -1,0 +1,5 @@
+{
+  "manifest": "{\"app\":\"ai.example.sample\",\"minimum_system\":\"26.0\",\"notes_url\":\"https://github.com/example/sample/releases/tag/v1.1.0\",\"published\":\"2026-12-19\",\"schema\":1,\"sha256\":\"abababababababababababababababababababababababababababababababab\",\"size\":1234,\"team_id\":\"TEAMAAAA01\",\"url\":\"https://github.com/example/sample/releases/download/v1.1.0/Sample-1.1.0.zip\",\"version\":\"1.1.0\"}",
+  "schema": 1,
+  "signature": "7q6iQ2u5kHxZR7upGSTakZ7UrGQ7LRJt5RO8E1IFjQTJDNQRxgki60ZgaDG59kBEbpwaAmqTzKNo97nqWaX8AA=="
+}

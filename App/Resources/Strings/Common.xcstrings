@@ -181,6 +181,24 @@
         }
       }
     },
+    "common.menu.update" : {
+      "comment" : "Menu bar item when a new version is available. %1$@ is the app name, %2$@ the new version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update %1$@ to %2$@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 %1$@ 更新到 %2$@…"
+          }
+        }
+      }
+    },
     "common.statusItem.description" : {
       "comment" : "Tooltip and VoiceOver description of the menu bar icon. %@ is the app name.",
       "extractionState" : "manual",

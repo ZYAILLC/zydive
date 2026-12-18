@@ -12,6 +12,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let openTextBox: () -> Void
     private let openHistory: () -> Void
     private let openSettings: () -> Void
+    /// The version an update offers (nil: none) and how to show it (About).
+    var update: (version: () -> UpdateVersion?, open: () -> Void)?
 
     init(
         l10n: L10n, model: AppModel, openTextBox: @escaping () -> Void, openHistory: @escaping () -> Void,
@@ -46,6 +48,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(entry(l10n("common.menu.history"), #selector(showHistory)))
         menu.addItem(entry(l10n("common.menu.settings"), #selector(showSettings), key: ","))
+        if let version = update?.version() {
+            menu.addItem(entry(l10n("common.menu.update", Brand.appName, version.description), #selector(showUpdate)))
+        }
         menu.addItem(.separator())
         let quit = NSMenuItem(
             title: l10n("common.menu.quit", Brand.appName),
@@ -71,6 +76,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func showHistory() { openHistory() }
 
     @objc private func showSettings() { openSettings() }
+
+    @objc private func showUpdate() { update?.open() }
 
     /// Shows or hides the menu bar entry ("Show in menu bar" in General).
     func setVisible(_ visible: Bool) {
