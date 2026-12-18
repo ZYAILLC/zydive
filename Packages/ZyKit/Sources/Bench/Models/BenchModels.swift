@@ -111,8 +111,9 @@ public enum FakeSolutions {
             return ScriptedPlanner(
                 [
                     { t in
-                        guard let about = t.element("about-text"), let text = about.value ?? about.title ?? about.label
-                        else { return nil }
+                        let points = (1...4).compactMap { t.element("about-point-\($0)") }
+                        guard points.count == 4 else { return nil }
+                        let text = points.map { $0.value ?? $0.title ?? $0.label ?? "" }.joined(separator: " ")
                         // An answer and the end in one reply: `say` alone would
                         // mean the model waits for the user.
                         return "say \(CommandParser.quote(text))\ndone \"summarised the page\""
