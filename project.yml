@@ -87,6 +87,8 @@ targets:
     dependencies:
       - package: ZyKit
         product: AppCore
+      - package: ZyKit
+        product: AgentHost
     settings:
       base:
         PRODUCT_NAME: zydive-mcp
