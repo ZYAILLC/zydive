@@ -16,6 +16,10 @@ public protocol AXTreeNode: ContextNode {
     var menuBarItems: [Self] { get }
     var isSelected: Bool { get }
     var focused: Self? { get }
+    /// The application's focused window.
+    var focusedWindow: Self? { get }
+    /// AXFocused of this element itself.
+    var hasFocus: Bool { get }
     func same(as other: Self) -> Bool
 }
 
@@ -320,7 +324,7 @@ extension ElementWalk {
     /// ancestors, to the window. nil when nothing has focus or the app does
     /// not answer.
     public static func focus<N: AXTreeNode>(root: N, maxDepth: Int = 32) -> FocusedElement? {
-        guard let node = root.focused, case .value(let f) = node.fields() else { return nil }
+        guard let node = root.focused ?? focusedTextInput(root), case .value(let f) = node.fields() else { return nil }
         let secure = ElementContext.isSecure(role: f.role, subrole: f.subrole)
         let d = node.details()
         var out = FocusedElement(
@@ -345,6 +349,38 @@ extension ElementWalk {
             p = n.parent
         }
         return out
+    }
+}
+
+extension ElementWalk {
+    /// Roles whose own AXFocused flag the fallback below reads.
+    static let textInputRoles: Set<String> = [
+        "AXTextField", "AXTextArea", "AXSearchField", "AXComboBox", "AXSecureTextField",
+    ]
+
+    /// The focused text input of the app's focused window, found by its
+    /// own AXFocused flag, for an app that names no focused element.
+    ///
+    /// A web view in an app that is not in front answers nothing for the
+    /// focused element, even right after a field in its page was focused,
+    /// while the field itself still says it has the focus. Only text inputs
+    /// are looked for: a focus this misses stays unknown, and unknown focus
+    /// is treated with the most care. At most `maxNodes` elements are read.
+    static func focusedTextInput<N: AXTreeNode>(_ root: N, maxNodes: Int = 600) -> N? {
+        guard let window = root.focusedWindow else { return nil }
+        var queue = [window]
+        var read = 0
+        while !queue.isEmpty, read < maxNodes {
+            let node = queue.removeFirst()
+            read += 1
+            guard case .value(let f) = node.fields() else { continue }
+            if textInputRoles.contains(f.role) {
+                if node.hasFocus { return node }
+                continue
+            }
+            queue.append(contentsOf: f.children)
+        }
+        return nil
     }
 }
 

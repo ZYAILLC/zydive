@@ -79,6 +79,12 @@ final class FakeNode: AXTreeNode, @unchecked Sendable {
     var menuBarItems: [FakeNode] { menuBar }
     var isSelected: Bool { selected }
     var focused: FakeNode? { focus }
+    /// The app's focused window; nil unless a test sets it.
+    var focusWindow: FakeNode?
+    var focusedWindow: FakeNode? { focusWindow }
+    /// This element's own AXFocused flag.
+    var focusFlag = false
+    var hasFocus: Bool { focusFlag }
     func same(as other: FakeNode) -> Bool { self === other }
 
     /// Every node below (not including) this one.

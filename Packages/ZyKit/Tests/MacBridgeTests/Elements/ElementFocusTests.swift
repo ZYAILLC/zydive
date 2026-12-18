@@ -63,6 +63,34 @@ import Testing
         #expect(ElementWalk.focus(root: app) == nil)
     }
 
+    /// A web view in an app that is not in front names no focused element;
+    /// its focused field still has its own focus flag, and is found by it.
+    @Test func aFieldThatSaysItHasTheFocusIsFoundWhenTheAppNamesNone() throws {
+        let field = FakeNode("AXTextField", placeholder: "Message")
+        field.focusFlag = true
+        let other = FakeNode("AXTextField", placeholder: "Search")
+        let web = FakeNode("AXWebArea", title: "Chat", children: [FakeNode("AXGroup", children: [other, field])])
+        let window = FakeNode.window([web], title: "Chat")
+        let app = FakeNode.app([window])
+        app.focusWindow = window
+        let focus = try #require(ElementWalk.focus(root: app))
+        #expect(focus.role == "AXTextField")
+        #expect(focus.name == "Message")
+        #expect(focus.traits.inWebArea)
+        #expect(field.valueReads == 0)
+    }
+
+    /// The fallback only finds text inputs: a focused button, or a field
+    /// without the flag, leaves the focus unknown.
+    @Test func withoutAFocusedTextInputTheFocusStaysUnknown() {
+        let button = F.button("Send")
+        button.focusFlag = true
+        let window = FakeNode.window([button, FakeNode("AXTextField", placeholder: "Message")])
+        let app = FakeNode.app([window])
+        app.focusWindow = window
+        #expect(ElementWalk.focus(root: app) == nil)
+    }
+
     @Test func theWorkerRefusesFocusReadsItMayNotMake() async throws {
         let vault = TargetProcess(pid: 1, startedAt: Date(), bundleID: "com.example.vault")
         let worker = AXWorker(trusted: { true }, isAlive: { _ in true })
