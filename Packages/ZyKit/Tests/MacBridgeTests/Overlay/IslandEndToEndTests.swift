@@ -109,12 +109,22 @@ import Testing
         }
     }
 
+    /// ⌘Return as a keyboard sends it: Command goes down, Return is
+    /// pressed, Command comes up. (Return with only the Command flag set
+    /// leaves Command held down in the system's key state afterwards, so
+    /// every later click is a ⌘-click.)
     func cmdReturn() {
-        for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: down)
-            e?.flags = .maskCommand
+        func post(_ key: CGKeyCode, down: Bool, flags: CGEventFlags, modifier: Bool = false) {
+            let e = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
+            if modifier { e?.type = .flagsChanged }
+            e?.flags = flags
             e?.post(tap: .cghidEventTap)
+            usleep(10_000)
         }
+        post(55, down: true, flags: .maskCommand, modifier: true)
+        post(36, down: true, flags: .maskCommand)
+        post(36, down: false, flags: .maskCommand)
+        post(55, down: false, flags: [], modifier: true)
     }
 
     /// A click as this app's input path posts it: tagged.
@@ -135,6 +145,13 @@ import Testing
             try? await Task.sleep(nanoseconds: 20_000_000)
         }
         return check()
+    }
+
+    /// AppKit in this process, and the main run loop kept running while it
+    /// handles events (see `MainRunLoopKeeper`).
+    static func startAppKit() {
+        _ = NSApplication.shared
+        MainRunLoopKeeper.install()
     }
 
     /// Lets this process handle the events the window server sent it.
@@ -161,7 +178,7 @@ import Testing
 
     @Test(.enabled(if: IslandEndToEndTests.available))
     func clicksOnTheBlankPartReachTheAppBelow() async throws {
-        _ = NSApplication.shared
+        Self.startAppKit()
         let user = UserState()
         defer { user.restore() }
         let fx = try await TakeoverFixtureApp.launch(Self.fixtureRect)
@@ -186,6 +203,9 @@ import Testing
         usleep(50_000)
         rig.tracker.tick()
         #expect(!rig.panel.ignoresMouseEvents)
+        // The window server learns the change when the run loop turns, as it
+        // does in the app between the pointer arriving and the click.
+        await pump(0.1)
         click(onIsland)
         await pump()
         #expect(fx.events("down").count == downs)
@@ -193,7 +213,7 @@ import Testing
 
     @Test(.enabled(if: IslandEndToEndTests.available))
     func clickingTheConfirmButtonKeepsTheFrontApp() async throws {
-        _ = NSApplication.shared
+        Self.startAppKit()
         let user = UserState()
         defer { user.restore() }
         guard let fx = try await frontFixture() else { return }
@@ -207,6 +227,7 @@ import Testing
         move(to: buttonCenter)
         usleep(50_000)
         rig.tracker.tick()
+        await pump(0.1)
         click(buttonCenter)
         await pump()
         #expect(rig.pressed == 1)
@@ -216,14 +237,17 @@ import Testing
 
     @Test(.enabled(if: IslandEndToEndTests.available))
     func commandReturnGoesToTheIslandNotTheFrontApp() async throws {
-        _ = NSApplication.shared
+        Self.startAppKit()
         let user = UserState()
         defer { user.restore() }
         guard let fx = try await frontFixture() else { return }
         defer { fx.terminate() }
         let keys = CarbonHotKeys()
         defer { keys.unregisterAll() }
-        let shortcut = ConfirmShortcut(registrar: HotKeyHub(base: keys).channel())
+        // The hub must outlive the shortcut: its channel holds it weakly.
+        let hub = HotKeyHub(base: keys)
+        defer { withExtendedLifetime(hub) {} }
+        let shortcut = ConfirmShortcut(registrar: hub.channel())
         var confirmed = 0
         #expect(shortcut.arm { confirmed += 1 } == .registered)
 
@@ -245,7 +269,7 @@ import Testing
     /// app's input path is acting, never answer; the user's own do.
     @Test(.enabled(if: IslandEndToEndTests.available))
     func theAppsOwnClickOrKeyNeverAnswersAConfirmation() async throws {
-        _ = NSApplication.shared
+        Self.startAppKit()
         let user = UserState()
         defer { user.restore() }
         guard let fx = try await frontFixture() else { return }
@@ -257,6 +281,7 @@ import Testing
         move(to: buttonCenter)
         usleep(50_000)
         rig.tracker.tick()
+        await pump(0.1)
         ownClick(buttonCenter)
         await pump()
         #expect(rig.accepted == 0, "a tagged click does not answer (it reached the button \(rig.pressed) times)")
@@ -266,7 +291,10 @@ import Testing
 
         let keys = CarbonHotKeys()
         defer { keys.unregisterAll() }
-        let shortcut = ConfirmShortcut(registrar: HotKeyHub(base: keys).channel())
+        // The hub must outlive the shortcut: its channel holds it weakly.
+        let hub = HotKeyHub(base: keys)
+        defer { withExtendedLifetime(hub) {} }
+        let shortcut = ConfirmShortcut(registrar: hub.channel())
         let filter = ConfirmAnswerFilter()
         var answered = 0
         var refused = 0
@@ -281,7 +309,7 @@ import Testing
 
     @Test(.enabled(if: IslandEndToEndTests.available))
     func theTextBoxGivesTheKeyboardBack() async throws {
-        _ = NSApplication.shared
+        Self.startAppKit()
         let user = UserState()
         defer { user.restore() }
         guard let fx = try await frontFixture() else { return }
