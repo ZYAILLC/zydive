@@ -103,22 +103,91 @@ struct ModelsHarness {
             catalog: bundledCatalog, settings: settings, vault: vault, consents: consents, wire: wire, chatGPT: chatGPT)
     }
 
+    func card(_ id: String) -> ModelsModel.VendorCard? { model.cards.first { $0.id == id } }
+
     static let page = CallbackPage(successTitle: "ok", successBody: "ok", failureTitle: "no", failureBody: "no", language: "en")
 }
 
 @MainActor @Suite struct ModelsModelTests {
     static let key = "sk-test-0123456789abcdef"
 
-    @Test func onlyOneVendorPerProtocolIsShownForNow() {
+    @Test func everyVendorWithAnAddressIsShownGroupedByWhereItRuns() throws {
         let h = ModelsHarness()
-        #expect(h.model.cards.map(\.id) == ["openai", "anthropic", "gemini", "qwen"])
+        #expect(
+            h.model.cards.map(\.id) == [
+                "openai", "anthropic", "gemini", "openrouter", "xai", "mistral", "qwen", "doubao", "zhipu", "kimi",
+                "deepseek", "minimax", "ollama", "lmstudio",
+            ])
+        // Every vendor file but the custom template is on a card, once.
+        let listed = h.model.cards.flatMap(\.vendors).map(\.id)
+        #expect(Set(listed).count == listed.count)
+        let all = Set(bundledCatalog.vendors.values.filter { !$0.isTemplate }.map(\.id))
+        #expect(Set(listed) == all)
+        #expect(h.model.cards.filter { $0.group == .local }.map(\.id) == ["ollama", "lmstudio"])
         let protocols = Set(h.model.cards.flatMap(\.vendors).map(\.wireProtocol))
         #expect(protocols == [.responses, .anthropicMessages, .geminiGenerateContent, .chatCompletions])
-        let qwen = h.model.cards[3]
+        let qwen = try #require(h.card("qwen"))
         #expect(qwen.needsRegion)
         #expect(qwen.name(.english) == "Qwen")
         #expect(qwen.name(.simplifiedChinese) == "通义千问")
+        for family in ["zhipu", "kimi", "minimax"] {
+            #expect(h.card(family)?.needsRegion == true, "\(family) has a China and an international service")
+        }
         #expect(h.model.cards.allSatisfy { !$0.verified }, "nothing is verified yet: every card says so")
+    }
+
+    @Test func aLocalServerConnectsWithoutAKeyAndIsForgottenWhenRemoved() async throws {
+        let h = ModelsHarness([.json(200, #"{"data":[{"id":"qwen3-vl:8b"}]}"#), .json(200, "{}")])
+        let result = await h.model.addKey("  ", for: "ollama")
+        guard case .connected = result else {
+            Issue.record("\(result)")
+            return
+        }
+        #expect(h.model.keys["ollama"] == nil, "nothing goes to the keychain")
+        #expect(h.model.isConnected("ollama"))
+        #expect(h.model.connectedVendor(of: try #require(h.card("ollama")))?.id == "ollama")
+        #expect(h.model.options.map(\.id) == ["ollama/qwen3-vl:8b"])
+        let sent = h.wire.requests.map(\.urlRequest)
+        #expect(sent.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == nil }, "no key, no header")
+        #expect(sent.first?.url?.absoluteString == "http://localhost:11434/v1/models")
+        // Still connected after the page is opened again.
+        let again = ModelsModel(
+            catalog: bundledCatalog, settings: h.settings, vault: h.vault, consents: h.consents, wire: h.wire,
+            chatGPT: nil)
+        #expect(again.isConnected("ollama"))
+        h.model.removeKey("ollama")
+        #expect(!h.model.isConnected("ollama"))
+        #expect(!h.model.keychainFailed)
+        #expect(h.consents.records.allSatisfy { $0.vendor != "ollama" })
+    }
+
+    @Test func aLocalServerThatDoesNotAnswerIsNotLeftConnected() async throws {
+        let h = ModelsHarness([.fail(URLError(.cannotConnectToHost))])
+        let result = await h.model.addKey("", for: "ollama")
+        #expect(result.failure == .network)
+        #expect(!h.model.isConnected("ollama"))
+        #expect(h.consents.records.allSatisfy { $0.vendor != "ollama" })
+    }
+
+    @Test func aTokenTypedForALocalServerIsCheckedAndKept() async throws {
+        let h = ModelsHarness([.json(200, #"{"data":[{"id":"qwen3-vl-8b"}]}"#), .json(200, "{}")])
+        let result = await h.model.addKey(Self.key, for: "lmstudio")
+        guard case .connected = result else {
+            Issue.record("\(result)")
+            return
+        }
+        #expect(h.model.keys["lmstudio"]?.lastFour == "cdef")
+        #expect(h.wire.requests.first?.urlRequest.value(forHTTPHeaderField: "Authorization") == "Bearer \(Self.key)")
+    }
+
+    @Test func aVendorThatNeedsAKeyStillRefusesAnEmptyOne() async {
+        let h = ModelsHarness()
+        let result = await h.model.addKey("", for: "deepseek")
+        guard case .failed(.notAKey) = result else {
+            Issue.record("\(result)")
+            return
+        }
+        #expect(h.wire.requests.isEmpty)
     }
 
     @Test func aKeyThatWorksIsSavedAndItsModelsOffered() async {
@@ -130,7 +199,7 @@ struct ModelsHarness {
         }
         #expect(h.model.keys["qwen-intl"]?.lastFour == "cdef")
         #expect(h.model.keys["qwen-cn"] == nil, "the China service keeps its own key")
-        #expect(h.model.connectedVendor(of: h.model.cards[3])?.id == "qwen-intl")
+        #expect(h.model.connectedVendor(of: h.card("qwen")!)?.id == "qwen-intl")
         #expect(h.model.options.map(\.model) == ["qwen3-vl-plus", "qwen4-max", "qwen-turbo"])
         // Checking recorded the agreement to contacting the vendor, nothing more.
         let base = vendor("qwen-intl").baseURL!

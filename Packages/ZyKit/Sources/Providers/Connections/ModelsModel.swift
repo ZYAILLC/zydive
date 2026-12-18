@@ -87,6 +87,9 @@ public final class ModelsModel {
     public private(set) var cards: [VendorCard]
     /// Saved keys by vendor id (what may be shown of them).
     public private(set) var keys: [String: KeyHint] = [:]
+    /// Vendors connected without a key: local servers that need none
+    /// (`VendorAuth.required` false), checked once and agreed to.
+    public private(set) var keyless: Set<String> = []
     /// Models by vendor id, read from each connected vendor.
     public private(set) var models: [String: [ModelOption]] = [:]
     /// Vendors being checked right now.
@@ -109,12 +112,24 @@ public final class ModelsModel {
     @ObservationIgnored let checker: APIKeyCheck
     @ObservationIgnored public let chatGPTAccess: (any ChatGPTAccess)?
 
-    /// The vendors the page lists now, by card: one per wire protocol.
+    /// Every vendor of the table with a fixed address, by card. A vendor
+    /// with a China and an international service is one card. The custom
+    /// template has no address of its own and is not listed.
     public static let shownCards: [(id: String, group: VendorCard.Group, vendors: [String])] = [
         ("openai", .international, ["openai"]),
         ("anthropic", .international, ["anthropic"]),
         ("gemini", .international, ["gemini"]),
+        ("openrouter", .international, ["openrouter"]),
+        ("xai", .international, ["xai"]),
+        ("mistral", .international, ["mistral"]),
         ("qwen", .china, ["qwen-cn", "qwen-intl"]),
+        ("doubao", .china, ["doubao"]),
+        ("zhipu", .china, ["zhipu-cn", "zhipu-intl"]),
+        ("kimi", .china, ["kimi-cn", "kimi-intl"]),
+        ("deepseek", .china, ["deepseek"]),
+        ("minimax", .china, ["minimax-cn", "minimax-intl"]),
+        ("ollama", .local, ["ollama"]),
+        ("lmstudio", .local, ["lmstudio"]),
     ]
 
     public init(
@@ -136,7 +151,8 @@ public final class ModelsModel {
 
     // MARK: - Keys
 
-    /// Reads which vendors have a saved key.
+    /// Reads which vendors have a saved key, and which local servers are
+    /// connected without one.
     public func reloadKeys() {
         do {
             keys = try vault.savedKeys()
@@ -145,6 +161,29 @@ public final class ModelsModel {
             keys = [:]
             keychainFailed = true
         }
+        var connected: Set<String> = []
+        for card in cards {
+            for v in card.vendors where !v.auth.required && keys[v.id] == nil {
+                if let scope = contactScope(v), consents.check(scope).isGranted { connected.insert(v.id) }
+            }
+        }
+        keyless = connected
+    }
+
+    /// Whether `vendor` works without a key (a local server).
+    public nonisolated static func keyOptional(_ vendor: VendorDescriptor) -> Bool {
+        !vendor.auth.required
+    }
+
+    /// Contacting a vendor at all (checking a key, listing models): no
+    /// content of the user's.
+    private func contactScope(_ v: VendorDescriptor) -> ConsentScope? {
+        v.baseURL.map { ConsentScope(vendor: v.id, address: $0, categories: []) }
+    }
+
+    /// Connected: a saved key, or a local server connected without one.
+    public func isConnected(_ vendorID: String) -> Bool {
+        keys[vendorID] != nil || keyless.contains(vendorID)
     }
 
     public func vendor(_ id: String) -> VendorDescriptor? {
@@ -154,36 +193,51 @@ public final class ModelsModel {
 
     /// The connected service of a card, if any.
     public func connectedVendor(of card: VendorCard) -> VendorDescriptor? {
-        card.vendors.first { keys[$0.id] != nil }
+        card.vendors.first { isConnected($0.id) }
     }
 
     /// Checks `typed` for `vendorID` and saves it when it works. Checking
     /// records the user's agreement to contacting the vendor (the form says
-    /// so next to the button that starts it).
+    /// so next to the button that starts it). A local server that needs no
+    /// key connects with nothing typed; a token typed for it is checked
+    /// and kept like a key.
     @discardableResult
     public func addKey(_ typed: String, for vendorID: String) async -> KeyCheckResult {
-        guard let vendor = catalog[vendorID], let base = vendor.baseURL else { return .failed(.other(detail: "vendor")) }
-        let secret: Secret
-        do {
-            secret = try Secret(typed)
-        } catch {
-            let result = KeyCheckResult.failed(.notAKey(error))
-            lastCheck[vendorID] = result
-            return result
+        guard let vendor = catalog[vendorID], vendor.baseURL != nil, let contact = contactScope(vendor) else {
+            return .failed(.other(detail: "vendor"))
         }
-        consents.grant(ConsentScope(vendor: vendor.id, address: base, categories: []))
+        let secret: Secret?
+        if Self.keyOptional(vendor), typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            secret = nil
+        } else {
+            do {
+                secret = try Secret(typed)
+            } catch {
+                let result = KeyCheckResult.failed(.notAKey(error))
+                lastCheck[vendorID] = result
+                return result
+            }
+        }
+        let agreedBefore = consents.check(contact).isGranted
+        consents.grant(contact)
         checking.insert(vendorID)
         defer { checking.remove(vendorID) }
         let result = await checker.check(vendor, key: secret)
         lastCheck[vendorID] = result
-        guard case .connected(let list, let probed) = result else { return result }
-        do {
-            try vault.save(secret, for: vendorID)
-        } catch {
-            keychainFailed = true
-            let failed = KeyCheckResult.failed(.other(detail: "keychain"))
-            lastCheck[vendorID] = failed
-            return failed
+        guard case .connected(let list, let probed) = result else {
+            // A server that did not answer is not left looking connected.
+            if secret == nil, !agreedBefore, keys[vendorID] == nil { consents.revoke(vendor: vendorID) }
+            return result
+        }
+        if let secret {
+            do {
+                try vault.save(secret, for: vendorID)
+            } catch {
+                keychainFailed = true
+                let failed = KeyCheckResult.failed(.other(detail: "keychain"))
+                lastCheck[vendorID] = failed
+                return failed
+            }
         }
         // The other service of the same vendor (China / international) keeps
         // its own key; nothing else changes.
@@ -210,11 +264,13 @@ public final class ModelsModel {
     /// Deletes the key, withdraws the agreement to the vendor and stops
     /// using its models.
     public func removeKey(_ vendorID: String) {
-        do {
-            try vault.remove(vendor: vendorID)
-        } catch {
-            keychainFailed = true
-            return
+        if keys[vendorID] != nil {
+            do {
+                try vault.remove(vendor: vendorID)
+            } catch {
+                keychainFailed = true
+                return
+            }
         }
         consents.revoke(vendor: vendorID)
         settings.forgetModels(of: vendorID)
@@ -225,7 +281,7 @@ public final class ModelsModel {
 
     /// Reads the model lists of connected vendors not read yet.
     public func loadModels() async {
-        for (vendorID, _) in keys where models[vendorID] == nil {
+        for vendorID in Set(keys.keys).union(keyless) where models[vendorID] == nil {
             guard let vendor = catalog[vendorID] else { continue }
             if case .success(let list) = await checker.models(vendor, credentials: vault) {
                 models[vendorID] = list
@@ -241,7 +297,7 @@ public final class ModelsModel {
         var out: [ModelOption] = []
         if let access = chatGPTAccess { out += models[access.apiVendor.id] ?? [] }
         for card in cards {
-            for v in card.vendors where keys[v.id] != nil {
+            for v in card.vendors where isConnected(v.id) {
                 out += models[v.id] ?? fallbackOptions(v)
             }
         }
