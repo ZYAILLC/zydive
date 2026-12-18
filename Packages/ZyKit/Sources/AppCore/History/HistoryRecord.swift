@@ -196,7 +196,7 @@ public struct HistoryResult: Hashable, Sendable, Codable {
 }
 
 /// What "Run again" starts: the stored request as the user's own task, in
-/// the stored mode (or background when that mode is not offered now). No
+/// the stored mode (or a dry run when that mode is not offered now). No
 /// step and no coordinate is replayed; the task is planned anew and goes
 /// through the same safety checks and confirmations as any other request.
 public struct HistoryRerun: Hashable, Sendable {
@@ -212,7 +212,7 @@ public struct HistoryRerun: Hashable, Sendable {
         let text = record.request.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !record.redacted, !text.isEmpty else { return nil }
         self.text = text
-        mode = record.mode.offeredOrBackground
+        mode = record.mode.offeredOrDryRun
         origin = .user
     }
 }
