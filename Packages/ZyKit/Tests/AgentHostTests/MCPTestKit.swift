@@ -184,14 +184,23 @@ func withRig(_ rig: MCPRig, _ body: (MCPRig) async throws -> Void) async throws 
 /// A minimal MCP client written for the tests, independent of the server's
 /// own JSON and socket code: POSIX calls and `JSONSerialization` only.
 final class MiniClient: @unchecked Sendable {
+    /// The socket, owned by this client: closed once, by `deinit`, after
+    /// the reader thread let go of it (a number closed early could already
+    /// name another test's descriptor).
     private let fd: Int32
     private let state = Locked<(lines: [[String: Any]], ended: Bool)>(([], false))
     private var nextID = 0
+    /// Signalled when the reader thread is done with `fd`; nil before it started.
+    private var readerDone: DispatchSemaphore?
 
-    enum Failure: Error { case connect(Int32), path }
+    enum Failure: Error { case socket(Int32), connect(Int32), path }
 
     init(path: String) throws {
-        fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        let s = socket(AF_UNIX, SOCK_STREAM, 0)
+        // Nothing to close yet: a throw before `fd` is set runs no deinit.
+        guard s >= 0 else { throw Failure.socket(errno) }
+        fd = s
+        // From here on a throw runs deinit, which closes `fd` (once).
         var on: Int32 = 1
         setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
         var addr = sockaddr_un()
@@ -206,13 +215,11 @@ final class MiniClient: @unchecked Sendable {
                 connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
             }
         }
-        guard rc == 0 else {
-            let e = errno
-            close(fd)
-            throw Failure.connect(e)
-        }
+        guard rc == 0 else { throw Failure.connect(errno) }
         let fd = self.fd
         let state = self.state
+        let done = DispatchSemaphore(value: 0)
+        readerDone = done
         Thread.detachNewThread {
             var buffer = Data()
             var chunk = [UInt8](repeating: 0, count: 65536)
@@ -229,11 +236,15 @@ final class MiniClient: @unchecked Sendable {
                 }
             }
             state.withLock { $0.ended = true }
+            done.signal()
         }
     }
 
     deinit {
+        // The reader's read returns once the socket is shut down; only then
+        // is the number given back.
         shutdown(fd, SHUT_RDWR)
+        readerDone?.wait()
         close(fd)
     }
 
