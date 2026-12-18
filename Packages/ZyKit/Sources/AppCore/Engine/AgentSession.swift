@@ -99,6 +99,8 @@ public actor AgentSession {
     private var engineKey: String?
     private var enginePump: Task<Void, Never>?
     private var instant: Task<Void, Never>?
+    /// Counts instant commands; only the latest may report or clear `instant`.
+    private var instantID: UInt64 = 0
     private var sink: AsyncStream<EngineEvent>.Continuation?
     private var runningMode: RunMode?
     private var memory = InstantMemory()
@@ -216,7 +218,18 @@ public actor AgentSession {
             await engine.say(request.text)
             return .toRunningTask
         }
-        if instant != nil { await stop() }
+        if instant != nil {
+            await stop()
+            // The stopped command may still be winding down: it reports
+            // nothing more, so its end cannot end the request starting now.
+            instantID &+= 1
+            instant = nil
+            // Its stream ends here, as stopped. Capture stays on for the
+            // request starting now.
+            if runningMode != nil {
+                deliver(.finished(TaskOutcome(state: .stopped, summary: nil, failure: .cancelled)), coolDown: false)
+            }
+        }
         let context = InstantContext(
             lastScroll: memory.lastScroll, now: wiring.clock.now(), app: await frontApp(), resolver: resolver,
             spoken: request.spoken)
@@ -232,7 +245,9 @@ public actor AgentSession {
             await wiring.gate.update(settings: request.safety)
             await warmUp(request.scope)
             let stream = begin(mode: request.mode)
-            instant = Task { [weak self] in await self?.runInstant(intent, request: request) }
+            instantID &+= 1
+            let id = instantID
+            instant = Task { [weak self] in await self?.runInstant(intent, request: request, id: id) }
             return .started(stream, route)
         case .model:
             let models: PlanningModels
@@ -327,14 +342,14 @@ public actor AgentSession {
         return stream
     }
 
-    private func deliver(_ event: EngineEvent) {
+    private func deliver(_ event: EngineEvent, coolDown cool: Bool = true) {
         sink?.yield(event)
         onEvent(event, runningMode ?? .background)
         if case .finished = event {
             sink?.finish()
             sink = nil
             runningMode = nil
-            coolDown(after: 0)
+            if cool { coolDown(after: 0) }
         }
     }
 
@@ -374,8 +389,13 @@ public actor AgentSession {
 
     // MARK: instant commands
 
-    private func runInstant(_ intent: InstantIntent, request: AgentRequest) async {
-        defer { instant = nil }
+    /// Runs one instant command. One that a newer request replaced (it was
+    /// stopped, but may still be winding down) reports nothing more: its end
+    /// must not end the newer task's stream.
+    private func runInstant(_ intent: InstantIntent, request: AgentRequest, id: UInt64) async {
+        defer { if instantID == id { instant = nil } }
+        func deliver(_ event: EngineEvent) { if instantID == id { self.deliver(event) } }
+        func finish(_ outcome: TaskOutcome) { deliver(.finished(outcome)) }
         let runner = wiring.runner
         let clock = wiring.clock
         // The user started it: Esc twice may stop it again.
@@ -418,7 +438,7 @@ public actor AgentSession {
                 origin: .user, mode: request.mode, target: target, app: frame?.frontApp, frame: frame, table: table,
                 taskText: request.text)
             let report = await runner.run(line, context: context) { [weak self] note in
-                await self?.note(note)
+                await self?.note(note, id: id)
             }
             if report.performed {
                 memory.recordExecuted(line.command, at: clock.now())
@@ -436,7 +456,8 @@ public actor AgentSession {
         finish(TaskOutcome(state: .done, summary: nil, failure: nil))
     }
 
-    private func note(_ note: RunnerNote) {
+    private func note(_ note: RunnerNote, id: UInt64) {
+        guard instantID == id else { return }
         switch note {
         case .confirming(let request):
             deliver(.state(.confirming))

@@ -393,6 +393,39 @@ import Testing
         #expect(Self.outcome(events)?.failure == .refused)
     }
 
+    /// A new request replaces an instant command that waits on a
+    /// confirmation: the old one's stream ends as stopped, and its late end
+    /// never reaches the new request's stream.
+    @Test func aReplacedInstantCommandNeverEndsTheNextRequest() async throws {
+        let users = ScriptedUsers(.hold)
+        let rig = await Rig(users: users, front: Self.chat)
+        rig.probe.set {
+            $0.focus = FocusInfo(
+                element: RuleElement(role: "AXTextArea", title: "Message", identifier: "chat-input"), inWebArea: false)
+        }
+        await rig.showFrame(front: Self.chat)
+        guard case .started(let first, .instant) = await rig.session.start(
+            rig.request("press return", models: .failure(.noModel)))
+        else { Issue.record("not an instant command"); return }
+        for _ in 0..<2000 where users.confirms.isEmpty {
+            await rig.clock.advance(by: 0.01, step: 0.01)
+            try? await Task.sleep(nanoseconds: 100_000)
+        }
+        #expect(users.confirms.count == 1)
+        guard case .started(let second, .instant) = await rig.session.start(
+            rig.request("open Notes", models: .failure(.noModel)))
+        else { Issue.record("not an instant command"); return }
+        // The old command winds down only now.
+        users.answer(.refuse)
+        let firstEvents = await rig.collect(first, seconds: 5)
+        #expect(Self.outcome(firstEvents)?.state == .stopped)
+        let secondEvents = await rig.collect(second, seconds: 5)
+        let ends = secondEvents.compactMap { if case .finished(let o) = $0 { o } else { nil } }
+        #expect(ends.map(\.state) == [.done], "\(ends)")
+        #expect(rig.recording.performedLines == ["open \"Notes\""])
+        #expect(await !rig.session.isRunning)
+    }
+
     @Test func wordsWithNothingRunningAreNotTaken() async {
         let rig = await Rig()
         #expect(await !rig.session.say("stop"))
