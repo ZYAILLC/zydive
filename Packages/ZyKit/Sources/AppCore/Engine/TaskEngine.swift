@@ -256,11 +256,22 @@ public actor TaskEngine {
 
     func loop(_ id: UInt64) async {
         while !Task.isCancelled, let j = job, j.id == id, !j.ended {
+            if deps.stopSwitch?.isStopped == true {
+                // Esc twice or the Stop button: no new round goes to the
+                // model, even when the loop gets here before the stop
+                // sequence reaches this engine.
+                await stop()
+                return
+            }
             if let reason = limitReached(j) {
                 await end(.failed, reason, failure: nil)
                 return
             }
             guard let frame = await usableFrame(id) else { return }
+            if deps.stopSwitch?.isStopped == true {
+                await stop()
+                return
+            }
             if case .takeover? = interrupt {
                 // Taken over between rounds: pause, then look again.
                 interrupt = nil
