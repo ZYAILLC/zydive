@@ -29,9 +29,66 @@
   },
   "thinking": {
     "minimum": null,
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "claude-fable-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-mythos-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-opus-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-opus-5-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-opus-4-8": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-opus-4-7": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-opus-4-6": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-sonnet-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-sonnet-5-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-sonnet-4-6": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-haiku-5-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      },
+      "claude-haiku-4-5": {}
+    },
     "canDisable": null,
-    "note": "Check the current models' limits on temperature and thinking parameters before building requests."
+    "note": "Current models think adaptively and reject sampling parameters and thinking budgets; the lowest setting is effort low with the thinking field left out (Opus 4.6-4.8 and Sonnet 4.6 then do not think at all). Haiku 4.5 takes no effort field. Models not listed get no thinking fields. Checked against the official docs on 2026-12-18; not called with a key."
   },
   "limits": {
     "imageURLs": true,
