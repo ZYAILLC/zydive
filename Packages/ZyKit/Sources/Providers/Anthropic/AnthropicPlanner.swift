@@ -110,7 +110,7 @@ public struct AnthropicOptions: Hashable, Sendable {
 /// message names one of them, the request is sent once more without them
 /// (only before any text), and the model is remembered so later requests
 /// leave them out.
-public struct AnthropicPlanner: Planner {
+public struct AnthropicPlanner: Planner, ConnectionPrewarming {
     public let info: ModelInfo
     public let vendor: VendorDescriptor
     public let options: AnthropicOptions
@@ -148,6 +148,10 @@ public struct AnthropicPlanner: Planner {
     @discardableResult
     public func prewarm() async -> ConnectionWarmer.Outcome {
         await warmer.warm(vendor)
+    }
+
+    public func prewarmConnection() async {
+        await prewarm()
     }
 
     private var memoryKey: String { AnthropicFieldMemory.key(vendor: vendor, model: info.model) }

@@ -68,7 +68,7 @@ public struct ResponsesOptions: Hashable, Sendable {
 /// `input_image` (a `data:image/jpeg;base64,` URI), with `stream: true` and
 /// `store: false`. Requests go through the provider transport, so consent,
 /// address and key checks apply; the reply is read by `StreamingCall`.
-public struct ResponsesPlanner: Planner {
+public struct ResponsesPlanner: Planner, ConnectionPrewarming {
     public let info: ModelInfo
     public let vendor: VendorDescriptor
     public let options: ResponsesOptions
@@ -114,6 +114,10 @@ public struct ResponsesPlanner: Planner {
     @discardableResult
     public func prewarm() async -> ConnectionWarmer.Outcome {
         await warmer.warm(vendor)
+    }
+
+    public func prewarmConnection() async {
+        await prewarm()
     }
 
     /// The JSON body for `request`.

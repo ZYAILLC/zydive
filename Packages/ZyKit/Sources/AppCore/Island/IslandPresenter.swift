@@ -190,11 +190,26 @@ public struct IslandPresenter: Sendable {
         return true
     }
 
-    /// Continue after a pause. The engine confirms with `.state(.working)`.
-    /// False (and nothing changes) when there is no pause, or the user took
-    /// over and has not kept still long enough yet.
+    /// The task failed at a limit (rounds, time, no progress): the failed
+    /// card offers Continue.
+    public var canContinueAfterLimit: Bool {
+        phase == .failed && outcome?.canContinue == true
+    }
+
+    /// Continue after a pause, or after a limit stopped the task (the
+    /// counts start again and the island shows the task working). The
+    /// engine confirms with `.state(.working)` or `.state(.starting)`.
+    /// False (and nothing changes) when there is nothing to continue, or
+    /// the user took over and has not kept still long enough yet.
     @discardableResult
     public mutating func resume(at now: Double) -> Bool {
+        if canContinueAfterLimit {
+            outcome = nil
+            quotaVendor = nil
+            taskRunning = true
+            set(taskPhase)
+            return true
+        }
         guard phase == .takeover || phase == .capturePaused else { return false }
         guard canContinue(at: now) else { return false }
         pause = nil

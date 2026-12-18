@@ -276,4 +276,60 @@ import TestSupport
         #expect(!rig.reader.isBusy)
         #expect(rig.output.stops == 2)
     }
+
+    // MARK: - The language of unclear text
+
+    /// Text that does not tell its language ("OK") is read in the speaking
+    /// language when one is set, otherwise in the system's language.
+    @Test func unclearTextFollowsTheSpeakingLanguageThenTheSystem() {
+        let rig = Rig(fallback: "zh-Hans")
+        rig.readThrough(.say("OK"))
+        var settings = VoiceSettings()
+        settings.readAnswersAloud = true
+        settings.spokenLanguage = "ja-JP"
+        rig.reader.apply(settings)
+        rig.readThrough(.say("OK"))
+        settings.spokenLanguage = nil
+        rig.reader.apply(settings)
+        rig.readThrough(.say("OK"))
+        #expect(rig.output.spoken.map(\.language) == ["zh-Hans", "ja-JP", "zh-Hans"])
+        #expect(rig.output.spoken[1].voiceIdentifier == TestVoices.kyoko.identifier)
+    }
+
+    /// Without a fallback passed in, unclear text is read in the first of
+    /// the system's languages (System Settings), which the app's own
+    /// interface language does not change.
+    @Test func theDefaultFallbackIsTheSystemLanguage() {
+        let output = RecordingSpeechOutput()
+        let reader = ReadAloud(output: output)
+        var settings = VoiceSettings()
+        settings.readAnswersAloud = true
+        reader.apply(settings)
+        reader.handle(.say("OK"))
+        #expect(output.spoken.map(\.language) == [SpeechLanguage.systemLanguages().first ?? "en"])
+    }
+
+    // MARK: - Busy, for the Esc watch after a task
+
+    /// The app keeps a key watch running for Esc while something is read
+    /// after the task ended; it learns when reading starts and ends.
+    @Test func busyIsReportedWhenReadingStartsAndWhenItEnds() {
+        let rig = Rig()
+        let seen = Mutex<[Bool]>([])
+        rig.reader.observeBusy { busy in seen.withLock { $0.append(busy) } }
+        rig.reader.handle(.finished(TaskOutcome(state: .done, summary: "Safari is open.", failure: nil)))
+        rig.reader.handle(.say("More."))
+        #expect(seen.withLock { $0 } == [true], "a text waiting behind another is no change")
+        rig.output.finishCurrent()
+        #expect(seen.withLock { $0 } == [true], "the waiting text follows at once")
+        rig.output.finishCurrent()
+        #expect(seen.withLock { $0 } == [true, false])
+        #expect(!rig.reader.isBusy)
+
+        rig.reader.handle(.say("Again."))
+        #expect(rig.reader.stop(.escape))
+        #expect(seen.withLock { $0 } == [true, false, true, false])
+        #expect(!rig.reader.stop(.escape))
+        #expect(seen.withLock { $0 }.count == 4, "a stop with nothing read reports nothing")
+    }
 }

@@ -53,6 +53,27 @@ import Testing
         #expect(SpeechLanguage.locale(setting: nil, preferredLanguages: []).identifier == "en-US")
     }
 
+    /// "Follow system" listens in the system's language even when the app's
+    /// own language list (`AppleLanguages` of the app's domain, which the
+    /// interface language sets) says English: a Chinese system gets Chinese
+    /// recognition.
+    @Test func followSystemUsesTheSystemLanguageNotTheAppsOwn() {
+        let system = SpeechLanguage.systemLanguages(global: { ["zh-Hans-CN", "en-US"] }, appLanguages: { ["en"] })
+        #expect(system == ["zh-Hans-CN", "en-US"])
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, preferredLanguages: system).identifier == "zh-CN")
+        #expect(SpeechLanguage.recognitionLocale(setting: "  ", preferredLanguages: system).identifier == "zh-CN")
+        // A chosen language wins over the system's.
+        #expect(SpeechLanguage.recognitionLocale(setting: "en-GB", preferredLanguages: system).identifier == "en-GB")
+        #expect(SpeechLanguage.recognitionLocale(setting: "zh-Hant", preferredLanguages: system).identifier == "zh-TW")
+        // Traditional Chinese systems listen in zh-TW, regions are kept.
+        let hant = SpeechLanguage.systemLanguages(global: { ["zh-Hant-TW"] }, appLanguages: { ["en"] })
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, preferredLanguages: hant).identifier == "zh-TW")
+        // No global list (or not a list of strings): the app's own list is all there is.
+        #expect(SpeechLanguage.systemLanguages(global: { nil }, appLanguages: { ["fr-FR"] }) == ["fr-FR"])
+        #expect(SpeechLanguage.systemLanguages(global: { [] as [String] }, appLanguages: { ["fr-FR"] }) == ["fr-FR"])
+        #expect(SpeechLanguage.systemLanguages(global: { "zh-Hans" }, appLanguages: { ["fr-FR"] }) == ["fr-FR"])
+    }
+
     /// Without a setting, the first language of the system list is used.
     @Test func theDefaultIsTheFirstSystemLanguage() {
         let system = SpeechLanguage.systemLanguages()

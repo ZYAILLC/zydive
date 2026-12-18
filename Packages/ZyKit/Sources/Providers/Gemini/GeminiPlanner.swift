@@ -70,7 +70,7 @@ public struct GeminiOptions: Hashable, Sendable {
 /// the provider transport (consent, address and key checks; the key goes in
 /// `x-goog-api-key`, never in the address); the reply is read by
 /// `StreamingCall`.
-public struct GeminiPlanner: Planner {
+public struct GeminiPlanner: Planner, ConnectionPrewarming {
     public let info: ModelInfo
     public let vendor: VendorDescriptor
     public let options: GeminiOptions
@@ -189,6 +189,10 @@ public struct GeminiPlanner: Planner {
     @discardableResult
     public func prewarm() async -> ConnectionWarmer.Outcome {
         await warmer.warm(vendor)
+    }
+
+    public func prewarmConnection() async {
+        await prewarm()
     }
 
     /// The JSON body for `request`, with `thinking` as the thinking setting.

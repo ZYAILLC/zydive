@@ -23,7 +23,8 @@ public enum RunMode: String, Hashable, Sendable, Codable, CaseIterable {
     /// Whether guide mode is offered to the user. It points things out on
     /// the drawing layer, which does not exist yet, so until it does the
     /// mode is not offered anywhere (settings, the island's mode switch)
-    /// and a stored choice of it starts tasks in the background mode.
+    /// and a stored choice of it starts tasks as a dry run, which acts on
+    /// nothing.
     /// Turn this on to offer it again; nothing else needs to change.
     public static let guideOffered = false
 
@@ -41,8 +42,9 @@ public enum RunMode: String, Hashable, Sendable, Codable, CaseIterable {
     /// The mode can be chosen now.
     public var isOffered: Bool { self != .guide || Self.guideOffered }
 
-    /// This mode, or the background mode when it is not offered now.
-    public var offeredOrBackground: RunMode { isOffered ? self : .background }
+    /// This mode, or a dry run when it is not offered now. A mode the user
+    /// cannot choose never turns into one that acts.
+    public var offeredOrDryRun: RunMode { isOffered ? self : .dryRun }
 }
 
 /// The process an action is aimed at. `startedAt` guards against pid reuse:

@@ -27,8 +27,14 @@ import Testing
         let session: AgentSession
         let heard: Heard
 
-        init(users: ScriptedUsers = ScriptedUsers(), front: AppRef = AgentSessionTests.notes) async {
-            screen = FakeScreen(clock: clock)
+        init(
+            users: ScriptedUsers = ScriptedUsers(), front: AppRef = AgentSessionTests.notes,
+            screenGate: ScreenGate? = nil, stopSwitch: StopSwitch? = nil
+        ) async {
+            let screen = FakeScreen(clock: clock)
+            self.screen = screen
+            var source: any ScreenSource = screen
+            if let screenGate { source = GatedScreen(screen, gate: screenGate) }
             frames = FrameStore(clock: clock)
             elements = ElementFeed(clock: clock)
             recording = RecordingInput(clock: clock)
@@ -40,11 +46,11 @@ import Testing
             self.heard = heard
             session = AgentSession(
                 AgentWiring(
-                    clock: clock, screen: screen, frames: frames, elements: elements, probe: probe, gate: gate,
-                    runner: runner, userGate: users),
+                    clock: clock, screen: source, frames: frames, elements: elements, probe: probe, gate: gate,
+                    runner: runner, userGate: users, stopSwitch: stopSwitch),
                 pointer: { frame in (frame.width / 2, frame.height / 3) },
                 onEvent: { e, _ in heard.events.withLock { $0.append(e) } })
-            await frames.attach(screen)
+            await frames.attach(source)
             await Harness.warmUp()
         }
 
@@ -81,6 +87,72 @@ import Testing
 
     final class Heard: Sendable {
         let events = Mutex<[EngineEvent]>([])
+    }
+
+    /// Holds every capture start until `release`, so a request can be
+    /// caught halfway through starting.
+    final class ScreenGate: Sendable {
+        private let state = Mutex<(open: Bool, entered: Int, waiting: [CheckedContinuation<Void, Never>])>((false, 0, []))
+
+        var entered: Int { state.withLock { $0.entered } }
+
+        func pass() async {
+            let open = state.withLock { s -> Bool in
+                s.entered += 1
+                return s.open
+            }
+            if open { return }
+            await withCheckedContinuation { c in
+                let now = state.withLock { s -> Bool in
+                    if s.open { return true }
+                    s.waiting.append(c)
+                    return false
+                }
+                if now { c.resume() }
+            }
+        }
+
+        func release() {
+            let waiting = state.withLock { s -> [CheckedContinuation<Void, Never>] in
+                s.open = true
+                defer { s.waiting = [] }
+                return s.waiting
+            }
+            for c in waiting { c.resume() }
+        }
+    }
+
+    /// A fake screen whose starts wait at the gate.
+    final class GatedScreen: ScreenSource {
+        let inner: FakeScreen
+        let gate: ScreenGate
+        init(_ inner: FakeScreen, gate: ScreenGate) {
+            self.inner = inner
+            self.gate = gate
+        }
+        var events: AsyncStream<ScreenEvent> { inner.events }
+        func start(_ scope: ShareScope) async throws {
+            await gate.pass()
+            try await inner.start(scope)
+        }
+        func stop() async { await inner.stop() }
+    }
+
+    /// A planner that can open its connection ahead; counts the warm-ups.
+    final class WarmingPlanner: Planner, ConnectionPrewarming {
+        let info = ModelInfo.fake
+        let warmed = Mutex(0)
+        func stream(_ request: PlanRequest) -> AsyncThrowingStream<PlanEvent, any Error> {
+            AsyncThrowingStream { $0.finish() }
+        }
+        func prewarmConnection() async { warmed.withLock { $0 += 1 } }
+        var count: Int { warmed.withLock { $0 } }
+    }
+
+    /// Lets detached work run until `condition` holds (bounded by polls).
+    static func settle(_ condition: () -> Bool) async {
+        for _ in 0..<10_000 where !condition() { await Task.yield() }
+        for _ in 0..<2_000 where !condition() { try? await Task.sleep(nanoseconds: 1_000_000) }
     }
 
     enum SafetySettingsFree {
@@ -296,6 +368,90 @@ import Testing
         let second = await rig.session.currentEngine
         #expect(first != nil && second != nil && first !== second)
         #expect(b.requests.count == 1, "the second task asked its own model")
+    }
+
+    /// Changing the model choice replaces the task loop; the old loop is
+    /// taken off the process-wide stop, so hooks do not pile up however
+    /// often the choice changes.
+    @Test func aReplacedLoopNoLongerHearsTheStop() async throws {
+        let stop = StopSwitch()
+        let rig = await Rig(stopSwitch: stop)
+        var hooks: Int?
+        for key in ["a", "b", "c", "a", "b"] {
+            let planner = FakePlanner([.lines("done \"ok\"")], clock: rig.clock)
+            await rig.showFrame()
+            guard case .started(let stream, _) = await rig.session.start(
+                rig.request("task \(key)", models: .success(PlanningModels(planner: planner, judge: nil, key: key))))
+            else { Issue.record("not started"); return }
+            _ = await rig.collect(stream)
+            let now = stop.hookCount(.clearQueue)
+            if let hooks { #expect(now == hooks, "after \(key)") } else { hooks = now }
+        }
+        #expect(hooks == 1, "only the loop in use is hooked")
+    }
+
+    // MARK: Requests at the same time
+
+    /// Two requests arrive together; the first is still starting (its
+    /// capture has not started yet). Only one task starts: the second
+    /// request's words go to it, and the first task's events are not cut
+    /// off by the second.
+    @Test func twoRequestsAtOnceStartOneTask() async throws {
+        let gate = ScreenGate()
+        let rig = await Rig(screenGate: gate)
+        let planner = FakePlanner([FakeReply([.stall])], clock: rig.clock)
+        let session = rig.session
+        let firstRequest = rig.request("tidy my desktop", models: Self.models(planner))
+        let secondRequest = rig.request("and empty the trash", models: Self.models(planner))
+        let first = Task { await session.start(firstRequest) }
+        await Self.settle { gate.entered >= 1 }
+        #expect(gate.entered == 1)
+        let second = Task { await session.start(secondRequest) }
+        // The second request has had every chance to get in.
+        for _ in 0..<2_000 { await Task.yield() }
+        #expect(gate.entered == 1, "the second request waits for the first")
+        gate.release()
+        let a = await first.value
+        let b = await second.value
+        guard case .started(let stream, .model) = a else { Issue.record("\(a)"); return }
+        guard case .toRunningTask = b else { Issue.record("\(b)"); return }
+        #expect(await session.isRunning)
+        await session.stop()
+        let events = await rig.collect(stream, seconds: 10)
+        let ends = events.compactMap { if case .finished(let o) = $0 { o } else { nil } }
+        #expect(ends.map(\.state) == [.stopped], "\(ends)")
+        #expect(await !session.isRunning)
+    }
+
+    // MARK: Warming the connection
+
+    /// The text box opened or the talk key went down: the task model's
+    /// connection is opened ahead, at most once a minute for the same
+    /// choice; a planner that cannot warm is left alone.
+    @Test func prewarmOpensTheTaskModelsConnectionAtMostOnceAMinute() async {
+        let rig = await Rig()
+        let planner = WarmingPlanner()
+        let models = PlanningModels(planner: planner, judge: nil, key: "warm/a")
+        await rig.session.prewarm(models)
+        await Self.settle { planner.count == 1 }
+        #expect(planner.count == 1)
+        await rig.session.prewarm(models)
+        await rig.clock.advance(by: 59, step: 1)
+        await rig.session.prewarm(models)
+        for _ in 0..<1_000 { await Task.yield() }
+        #expect(planner.count == 1, "warmed less than a minute ago")
+        await rig.clock.advance(by: 2, step: 1)
+        await rig.session.prewarm(models)
+        await Self.settle { planner.count == 2 }
+        #expect(planner.count == 2)
+        // Another choice is warmed at once.
+        let other = WarmingPlanner()
+        await rig.session.prewarm(PlanningModels(planner: other, judge: nil, key: "warm/b"))
+        await Self.settle { other.count == 1 }
+        #expect(other.count == 1)
+        // Planners without a connection to warm: nothing happens.
+        await rig.session.prewarm(PlanningModels(planner: FakePlanner([], clock: rig.clock), judge: nil, key: "fake"))
+        #expect(rig.screen.startedScopes.isEmpty, "warming the connection captures nothing")
     }
 
     // MARK: Capture scope

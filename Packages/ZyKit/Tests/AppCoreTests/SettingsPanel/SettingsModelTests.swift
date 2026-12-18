@@ -136,15 +136,17 @@ struct SettingsHarness {
     }
 
     /// Guide mode needs the drawing layer; until it is offered, it is not a
-    /// choice anywhere and a stored choice of it starts in the background.
+    /// choice anywhere and a stored choice of it starts as a dry run, which
+    /// acts on nothing (never in a mode that acts).
     @Test func guideModeIsNotOfferedUntilItCanPointThingsOut() {
         #expect(!RunMode.guideOffered)
         #expect(!RunMode.islandCycle.contains(.guide))
         #expect(RunMode.islandCycle == [.background, .takeover, .dryRun])
         #expect(RunMode.defaultModeChoices(allowTakeover: true) == [.dryRun, .background, .takeover])
         #expect(RunMode.defaultModeChoices(allowTakeover: false) == [.dryRun, .background])
-        #expect(RunMode.guide.offeredOrBackground == .background)
-        #expect(RunMode.dryRun.offeredOrBackground == .dryRun)
+        #expect(RunMode.guide.offeredOrDryRun == .dryRun)
+        #expect(RunMode.dryRun.offeredOrDryRun == .dryRun)
+        #expect(RunMode.background.offeredOrDryRun == .background)
 
         let h = SettingsHarness()
         #expect(!h.model.setDefaultMode(.guide))
@@ -153,8 +155,9 @@ struct SettingsHarness {
         let stored = SettingsHarness { store in
             store.update { $0.defaultMode = .guide }
         }
-        #expect(stored.model.settings.effectiveDefaultMode == .background)
-        #expect(stored.sink.last(.defaultMode) == .defaultMode(.background))
+        #expect(stored.model.settings.effectiveDefaultMode == .dryRun)
+        #expect(!stored.model.settings.effectiveDefaultMode.performsInput)
+        #expect(stored.sink.last(.defaultMode) == .defaultMode(.dryRun))
     }
 
     @Test func sensitivityChangesTheTakeoverTolerance() {

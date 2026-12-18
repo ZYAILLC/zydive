@@ -96,12 +96,28 @@ public enum SpeechLanguage {
         return Locale(identifier: "en-US")
     }
 
+    /// The locale speech recognition listens in: `locale(setting:)` mapped
+    /// to a locale the recognizer has (`zh-Hans` becomes `zh-CN`).
+    public static func recognitionLocale(setting: String?, preferredLanguages: [String] = systemLanguages()) -> Locale {
+        let language = locale(setting: setting, preferredLanguages: preferredLanguages).identifier
+        return Locale(identifier: SpokenLanguage.speechLocale(for: language))
+    }
+
     /// The user's languages from System Settings. Not
     /// `Locale.preferredLanguages`: the app sets its own language list to
     /// the interface language, which must not change what it listens for.
     public static func systemLanguages() -> [String] {
-        let global = CFPreferencesCopyAppValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication)
-        if let languages = global as? [String], !languages.isEmpty { return languages }
-        return Locale.preferredLanguages
+        systemLanguages(
+            global: { CFPreferencesCopyAppValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication) },
+            appLanguages: { Locale.preferredLanguages })
+    }
+
+    /// `systemLanguages()` with its two sources passed in: `global` reads
+    /// `AppleLanguages` of the global domain (System Settings), and
+    /// `appLanguages` is the app's own list, used only when the global one
+    /// is missing.
+    static func systemLanguages(global: () -> Any?, appLanguages: () -> [String]) -> [String] {
+        if let languages = global() as? [String], !languages.isEmpty { return languages }
+        return appLanguages()
     }
 }

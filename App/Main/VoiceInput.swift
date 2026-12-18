@@ -36,8 +36,8 @@ final class VoiceInput {
         guard !active else { return }
         active = true
         launcher?.prepare()
-        let language = settings.spokenLanguage ?? Locale.preferredLanguages.first ?? "en"
-        let locale = Locale(identifier: SpokenLanguage.speechLocale(for: language))
+        // "Follow system" is the system's language, never the interface language.
+        let locale = SpeechLanguage.recognitionLocale(setting: settings.spokenLanguage)
         let push = push
         let vocabulary = vocabulary
         Task { await push.keyDown(locale: locale, context: { await vocabulary.words() }) }

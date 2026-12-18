@@ -98,9 +98,10 @@ extension AppSettings {
     }
 
     /// The mode a new task starts in. Take over only while it is allowed;
-    /// a mode that is not offered now starts in the background mode.
+    /// a mode that is not offered now starts as a dry run (it fails safe:
+    /// nothing acts until the user picks a mode that does).
     public var effectiveDefaultMode: RunMode {
-        defaultMode == .takeover && !allowTakeover ? .background : defaultMode.offeredOrBackground
+        defaultMode == .takeover && !allowTakeover ? .background : defaultMode.offeredOrDryRun
     }
 
     /// Every effect of these settings, in a fixed order.

@@ -105,12 +105,26 @@ public struct TaskOutcome: Hashable, Sendable {
     public let state: TaskState
     public let summary: String?
     public let failure: FailureCode?
+    /// Why the task loop ended; nil for tasks that did not run on it
+    /// (instant commands) or ended before it started.
+    public let reason: EndReason?
+    /// Actions that ran before the task ended (the steps the island lists
+    /// as done); nil when not counted.
+    public let actionsDone: Int?
 
-    public init(state: TaskState, summary: String?, failure: FailureCode?) {
+    public init(
+        state: TaskState, summary: String?, failure: FailureCode?, reason: EndReason? = nil, actionsDone: Int? = nil
+    ) {
         self.state = state
         self.summary = summary
         self.failure = failure
+        self.reason = reason
+        self.actionsDone = actionsDone
     }
+
+    /// A limit stopped the task (rounds, active time, no progress): the
+    /// user may continue it, and the counts start again.
+    public var canContinue: Bool { state == .failed && reason?.canContinue == true }
 }
 
 /// Everything the UI learns about a task. The UI only reads this stream and

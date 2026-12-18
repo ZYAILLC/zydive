@@ -44,6 +44,10 @@ public final class ReadAloud: TalkObserver, Sendable {
     private struct State {
         var enabled = false
         var voiceIdentifier: String?
+        /// The "speaking language" setting; nil follows the system.
+        var spokenLanguage: String?
+        /// Busy as last told to the busy observer.
+        var reportedBusy = false
         var talking = false
         var current: UInt64?
         var waiting: Utterance?
@@ -58,15 +62,18 @@ public final class ReadAloud: TalkObserver, Sendable {
     private let fallbackLanguage: @Sendable () -> String
     private let region: String?
     private let state = Mutex(State())
+    private let busyObserver = Mutex<(@Sendable (Bool) -> Void)?>(nil)
 
     /// - Parameters:
     ///   - output: where the speech goes.
     ///   - fallbackLanguage: the language of text whose language cannot be
-    ///     told (a single word, a number); the user's preferred language.
+    ///     told (a single word, a number) when no speaking language is set:
+    ///     the first of the system's languages. Not the app's own language
+    ///     list, which follows the interface language.
     ///   - region: the user's region, to prefer voices with that accent.
     public init(
         output: any SpeechOutput,
-        fallbackLanguage: @escaping @Sendable () -> String = { Locale.preferredLanguages.first ?? "en" },
+        fallbackLanguage: @escaping @Sendable () -> String = { SpeechLanguage.systemLanguages().first ?? "en" },
         region: String? = Locale.current.region?.identifier
     ) {
         self.output = output
@@ -82,6 +89,7 @@ public final class ReadAloud: TalkObserver, Sendable {
             let wasOn = s.enabled
             s.enabled = settings.readAnswersAloud
             s.voiceIdentifier = settings.voiceIdentifier
+            s.spokenLanguage = settings.spokenLanguage
             return wasOn && !s.enabled
         }
         if stopNow { stop(.turnedOff) }
@@ -91,6 +99,35 @@ public final class ReadAloud: TalkObserver, Sendable {
 
     /// Something is being read or waits to be read.
     public var isBusy: Bool { state.withLock { $0.current != nil || $0.waiting != nil } }
+
+    /// Calls `observer` when reading starts (true) or ends (false), on the
+    /// thread that changed it. Calls from different threads may arrive out
+    /// of order: read `isBusy` for the current state.
+    public func observeBusy(_ observer: @escaping @Sendable (Bool) -> Void) {
+        busyObserver.withLock { $0 = observer }
+    }
+
+    /// The language of a text that does not tell its own: the speaking
+    /// language when one is set, else the fallback.
+    func languageWhenUnknown() -> String {
+        let spoken = state.withLock { $0.spokenLanguage?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let spoken, !spoken.isEmpty { return spoken }
+        return fallbackLanguage()
+    }
+
+    /// Notes a change of `isBusy`, with the lock held; returns it for `report`.
+    private static func busyChange(_ s: inout State) -> Bool? {
+        let busy = s.current != nil || s.waiting != nil
+        guard busy != s.reportedBusy else { return nil }
+        s.reportedBusy = busy
+        return busy
+    }
+
+    /// Tells the observer, outside the lock.
+    private func report(_ change: Bool?) {
+        guard let change, let observer = busyObserver.withLock({ $0 }) else { return }
+        observer(change)
+    }
 
     /// Why reading last stopped.
     public var lastStop: StopReason? { state.withLock { $0.lastStop } }
@@ -130,12 +167,12 @@ public final class ReadAloud: TalkObserver, Sendable {
         }
         guard let ready, let spoken = ReadAloudText.spoken(text) else { return }
         // Choosing the voice runs outside the lock; a stop meanwhile drops the text.
-        let language = SpokenLanguage.detect(spoken) ?? fallbackLanguage()
+        let language = SpokenLanguage.detect(spoken) ?? languageWhenUnknown()
         let voice = VoicePicker.pick(
             language: language, voices: output.voices(), preferred: ready.voice,
             systemDefault: output.defaultVoice(for: language), region: region)
-        state.withLock { s in
-            guard s.stops == ready.stops, s.enabled, !s.talking, s.stopSwitch?.isStopped != true else { return }
+        let change = state.withLock { s -> Bool? in
+            guard s.stops == ready.stops, s.enabled, !s.talking, s.stopSwitch?.isStopped != true else { return nil }
             s.lastID += 1
             let utterance = Utterance(id: s.lastID, text: spoken, voiceIdentifier: voice, language: language)
             if s.current == nil {
@@ -143,7 +180,9 @@ public final class ReadAloud: TalkObserver, Sendable {
             } else {
                 s.waiting = utterance
             }
+            return Self.busyChange(&s)
         }
+        report(change)
     }
 
     /// Called with the lock held. `speak` returns at once and never calls
@@ -154,14 +193,16 @@ public final class ReadAloud: TalkObserver, Sendable {
     }
 
     private func ended(_ id: UInt64) {
-        state.withLock { s in
-            guard s.current == id else { return }
+        let change = state.withLock { s -> Bool? in
+            guard s.current == id else { return nil }
             s.current = nil
             if let next = s.waiting {
                 s.waiting = nil
                 start(next, in: &s)
             }
+            return Self.busyChange(&s)
         }
+        report(change)
     }
 
     // MARK: - Stopping
@@ -170,15 +211,17 @@ public final class ReadAloud: TalkObserver, Sendable {
     /// True when something was being read or waiting.
     @discardableResult
     public func stop(_ reason: StopReason) -> Bool {
-        state.withLock { s -> Bool in
+        let (busy, change) = state.withLock { s -> (Bool, Bool?) in
             let busy = s.current != nil || s.waiting != nil
             s.stops &+= 1
             s.current = nil
             s.waiting = nil
             s.lastStop = reason
             output.stopNow()
-            return busy
+            return (busy, Self.busyChange(&s))
         }
+        report(change)
+        return busy
     }
 
     public func talkStarted() {

@@ -111,4 +111,25 @@ import Testing
         #expect(m.judge(ModelChoice(vendor: "openai", model: "gpt-5.2-mini"), clock: SystemSessionClock()) is PlannerJudge)
         #expect(m.judge(nil, clock: SystemSessionClock()) == nil)
     }
+
+    /// Every API-key planner can open its connection ahead of the first
+    /// task (the app does it when the text box opens or the talk key goes
+    /// down): one GET to the model list, with no user content.
+    @Test(arguments: [
+        ("openai", "gpt-5.2"), ("deepseek", "deepseek-chat"), ("anthropic", "claude-sonnet-5-5"),
+        ("gemini", "gemini-3-flash"),
+    ])
+    func eachVendorsPlannerWarmsItsConnection(vendor id: String, model: String) async throws {
+        let consents = settingsConsents()
+        agree(consents, vendor(id))
+        let wire = ScriptedWire([.json(200, "{}")])
+        let planner = try models(wire, consents: consents).planner(ModelChoice(vendor: id, model: model))
+        let warming = try #require(planner as? any ConnectionPrewarming)
+        await warming.prewarmConnection()
+        #expect(wire.requests.count == 1)
+        let request = try #require(wire.requests.first).urlRequest
+        #expect(request.httpMethod == "GET")
+        #expect(request.httpBody == nil)
+        #expect(request.url?.path.hasSuffix("/models") == true, "\(String(describing: request.url))")
+    }
 }

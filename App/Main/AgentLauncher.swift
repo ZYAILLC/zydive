@@ -132,6 +132,17 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         }
         Task { await frames.attach(screen) }
         names.load()
+        // Esc stops reading aloud also after the task ended: while something
+        // is read with no task running, the input watch runs for Esc alone.
+        readAloud?.observeBusy { [weak self] _ in
+            Task { @MainActor in self?.readingChanged() }
+        }
+    }
+
+    /// Reading aloud started or ended; the state is read again here, as
+    /// changes from different threads may arrive out of order.
+    private func readingChanged() {
+        supervisor.readingChanged(readAloud?.isBusy ?? false)
     }
 
     // MARK: TaskLauncher
@@ -227,11 +238,17 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     }
 
     /// The text box opened or the talk key went down: start capturing so an
-    /// instant command has a frame at once.
+    /// instant command has a frame at once, and open the connection to the
+    /// task model so the first request does not wait for it.
     func prepare() {
         let scope = Self.scope(effects.engine.capture.shareScope)
         let session = session
-        Task { await session.warmUp(scope) }
+        let models = try? planningModels(effects.engine.models).get()
+        Task {
+            // Returns at once; the connection opens while capture starts.
+            if let models { await session.prewarm(models) }
+            await session.warmUp(scope)
+        }
     }
 
     /// The text box closed without a request.
@@ -319,6 +336,17 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         stopTap()
         secureWatch?.cancel()
         secureWatch = nil
+    }
+
+    /// No task runs: the input watch runs for Esc alone (it has no task,
+    /// so it never takes over), when the system lets the app watch keys.
+    func listen(_ on: Bool) {
+        if on {
+            tap.setTask(TakeoverWatch.TaskContext())
+            _ = startTap()
+        } else {
+            stopTap()
+        }
     }
 
     func stopReading() {

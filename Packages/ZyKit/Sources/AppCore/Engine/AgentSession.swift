@@ -109,6 +109,13 @@ public actor AgentSession {
     private var captureGeneration: UInt64 = 0
     private var screenOps: Task<String?, Never>?
     private var coolTask: Task<Void, Never>?
+    /// A request is being taken (`start` has not returned yet).
+    private var starting = false
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    /// The model choice last warmed, and when (`prewarm`).
+    private var warmed: (key: String, at: Double)?
+    /// Seconds before the same model choice is warmed again.
+    public static let prewarmInterval = 60.0
     /// Seconds a frame may take to arrive for an instant command.
     public static let instantFrameWait = 1.5
 
@@ -167,6 +174,21 @@ public actor AgentSession {
         if let failed { await wiring.log?.event("capture_start_failed", ["error": failed]) }
     }
 
+    /// Opens the connection to the task model ahead of the request (the
+    /// text box opened, the talk key went down), so the first request does
+    /// not wait for DNS, TCP and TLS. Only planners that can warm a
+    /// connection do; the request carries no user content and goes through
+    /// the same consent checks as any other. The same choice is warmed at
+    /// most once every `prewarmInterval` seconds. Returns at once; the
+    /// warming runs on its own.
+    public func prewarm(_ models: PlanningModels) {
+        guard let planner = models.planner as? any ConnectionPrewarming else { return }
+        let now = wiring.clock.now()
+        if let w = warmed, w.key == models.key, now - w.at < Self.prewarmInterval { return }
+        warmed = (models.key, now)
+        Task.detached(priority: .utility) { await planner.prewarmConnection() }
+    }
+
     /// Runs starts and stops of the screen one after the other, in the
     /// order this actor asked for them (the screen's own calls may hop
     /// executors and overtake each other).
@@ -212,7 +234,26 @@ public actor AgentSession {
 
     // MARK: requests
 
+    /// Takes one request. Requests are taken one at a time: starting one
+    /// suspends several times (capture, the gate, the task loop) before it
+    /// counts as running, and a request that arrives meanwhile waits for
+    /// that, then goes to the running task like any later words. Two
+    /// requests can never both start a task.
     public func start(_ request: AgentRequest) async -> AgentStart {
+        while starting {
+            await withCheckedContinuation { startWaiters.append($0) }
+        }
+        starting = true
+        defer {
+            starting = false
+            let waiting = startWaiters
+            startWaiters = []
+            for w in waiting { w.resume() }
+        }
+        return await take(request)
+    }
+
+    private func take(_ request: AgentRequest) async -> AgentStart {
         if let engine, runningMode != nil, instant == nil {
             // More words while the task loop runs: stop, continue or a follow-up.
             await engine.say(request.text)
@@ -361,6 +402,9 @@ public actor AgentSession {
     private func engine(for models: PlanningModels) async -> TaskEngine {
         if let engine, engineKey == models.key { return engine }
         enginePump?.cancel()
+        // The old loop no longer hears the stop: one hook per engine in use,
+        // however often the choice changes.
+        await engine?.detachStopSwitch()
         let w = wiring
         let engine = TaskEngine(
             EngineDependencies(

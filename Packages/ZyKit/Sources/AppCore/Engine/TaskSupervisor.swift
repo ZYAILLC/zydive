@@ -28,6 +28,10 @@ public protocol TaskGuards: AnyObject {
     func update(_ watch: TaskWatchState)
     /// The task ended: the watches stop.
     func disarm()
+    /// With no task: keeps only the input watch's Esc running (on) or
+    /// stops it (off), so Esc stops reading aloud after a task ended. Only
+    /// where the system lets the app watch keys; never takes over.
+    func listen(_ on: Bool)
     /// Stops reading aloud at once.
     func stopReading()
 }
@@ -39,8 +43,9 @@ public protocol TaskGuards: AnyObject {
 /// replaced no longer touches the guards.
 ///
 /// Stopping and Esc also stop reading aloud, whether or not a task runs:
-/// the summary of a finished task is read after the task (and its input
-/// watch) ended.
+/// the summary of a finished task is read after the task ended, so while
+/// something is read with no task running, the input watch keeps running
+/// for Esc alone (`readingChanged`).
 @MainActor
 public final class TaskSupervisor {
     /// One task's claim on the guards, from `begin`.
@@ -58,6 +63,8 @@ public final class TaskSupervisor {
     /// Tasks whose events are being followed.
     private var following: Set<UInt64> = []
     private var watches: [UInt64: TaskWatchState] = [:]
+    /// Something is being read aloud, or waits to be.
+    private var reading = false
 
     public init(guards: any TaskGuards) {
         self.guards = guards
@@ -92,6 +99,7 @@ public final class TaskSupervisor {
         } else {
             active = nil
             guards?.disarm()
+            if reading { guards?.listen(true) }
         }
     }
 
@@ -139,10 +147,20 @@ public final class TaskSupervisor {
         guards?.stopReading()
     }
 
+    /// Reading aloud started (`busy`) or ended. With no task running, the
+    /// Esc watch runs exactly while something is read; while a task runs
+    /// its own watch hears Esc.
+    public func readingChanged(_ busy: Bool) {
+        guard busy != reading else { return }
+        reading = busy
+        if active == nil { guards?.listen(busy) }
+    }
+
     private func end(_ ticket: Ticket) {
         watches[ticket.id] = nil
         guard active == ticket.id else { return }
         active = nil
         guards?.disarm()
+        if reading { guards?.listen(true) }
     }
 }
