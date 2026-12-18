@@ -116,9 +116,7 @@ final class AgentLauncher: TaskLauncher {
         // Models from the vendor table, the keychain and the ChatGPT sign-in.
         let consents = ConsentStore(settings: settings)
         let wire = URLSessionWire()
-        let lock = try? DataDirectory.standard().file("chatgpt-refresh.lock")
-        if lock != nil { try? DataDirectory.standard().prepare() }
-        let chatGPT = ChatGPTSession(consents: consents, wire: wire, refreshLockFile: lock)
+        let chatGPT = ChatGPTSession.shared(consents: consents, wire: wire)
         taskModels = (try? VendorCatalog.bundled()).map { catalog in
             TaskModels(
                 catalog: catalog, consents: consents, credentials: KeychainStore(), wire: wire, chatGPT: chatGPT,

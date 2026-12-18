@@ -199,6 +199,36 @@ import Testing
         #expect(mock.requests("/api/accounts/oauth/token").count == 2, "the sign-in exchange and one refresh")
     }
 
+    /// The settings page, onboarding, tasks and the bench tool each build a
+    /// session; built through `shared`, they all lock the same file, so a
+    /// settings refresh racing a task refresh sends the rotating token once.
+    @Test func sessionsBuiltForTheAppShareOneLockAndRefreshOnce() async throws {
+        let scratch = ScratchFolder()
+        defer { scratch.cleanUp() }
+        let folder = DataDirectory(url: scratch.url.appending(path: "data", directoryHint: .isDirectory))
+        let settingsSession = ChatGPTSession.shared(
+            consents: settingsConsents(), wire: URLSessionWire(), directory: folder)
+        let taskSession = ChatGPTSession.shared(consents: settingsConsents(), wire: URLSessionWire(), directory: folder)
+        let lock = try #require(ChatGPTSession.sharedRefreshLockFile(in: folder))
+        #expect(settingsSession.refreshLock?.url == lock)
+        #expect(taskSession.refreshLock?.url == lock)
+        #expect(lock.lastPathComponent == ChatGPTSession.refreshLockName)
+
+        let mock = try await MockSignInServer.start { $0.refreshDelay = 0.2 }
+        defer { mock.stop() }
+        let keychain = FakeKeychain()
+        let one = SessionRig.make(mock, keychain: keychain, lockFile: lock)
+        let two = SessionRig.make(mock, keychain: keychain, lockFile: lock)
+        try await one.login()
+        mock.now.advance(3600)
+        async let a = one.session.refresh()
+        async let b = two.session.refresh()
+        let outcomes = try await [a, b]
+        #expect(outcomes.sorted { "\($0)" < "\($1)" } == [.byOtherProcess, .refreshed])
+        #expect(mock.requests("/api/accounts/oauth/token").count == 2, "the sign-in exchange and one refresh")
+        #expect(try await two.session.currentRecord()?.hasTokens == true, "nobody was signed out")
+    }
+
     // MARK: sign-out
 
     @Test func signingOutRevokesTheRefreshTokenAndKeepsTheRegistration() async throws {

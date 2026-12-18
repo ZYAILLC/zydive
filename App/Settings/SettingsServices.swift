@@ -62,7 +62,7 @@ final class SettingsServices {
         let wire = URLSessionWire()
         var models: ModelsModel?
         if let catalog = try? VendorCatalog.bundled() {
-            let session = ChatGPTSession(consents: consents, wire: wire)
+            let session = ChatGPTSession.shared(consents: consents, wire: wire)
             models = ModelsModel(
                 catalog: catalog, settings: settings, vault: KeychainStore(), consents: consents, wire: wire,
                 chatGPT: session)

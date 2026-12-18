@@ -115,7 +115,10 @@ public actor ChatGPTSession: CredentialSource {
     ///   - refreshLockFile: the file two processes lock around a refresh;
     ///     nil for one process only.
     ///   - sleep: waits between revocation attempts; tests return at once.
-    public init(
+    ///
+    /// Not public: outside this module every session is built by `shared`,
+    /// so none can leave out the shared refresh lock.
+    init(
         endpoints: ChatGPTEndpoints = .production, store: ChatGPTStore = ChatGPTStore(), consents: any ConsentChecking,
         wire: any NetworkWire, log: AppLog? = nil, agentName: String = Brand.appName, refreshLockFile: URL? = nil,
         now: @escaping @Sendable () -> Date = { Date() },
@@ -130,6 +133,29 @@ public actor ChatGPTSession: CredentialSource {
         self.refreshLock = refreshLockFile.map(RefreshFileLock.init(url:))
         self.now = now
         self.sleep = sleep
+    }
+
+    /// The name of the refresh lock file in the data folder.
+    public static let refreshLockName = "chatgpt-refresh.lock"
+
+    /// The refresh lock file every session for this Mac's account shares:
+    /// the app's settings, onboarding and tasks, and the bench tool. The
+    /// refresh token rotates, so two sessions that refresh at once without
+    /// it would send the same token twice; the second refresh is refused
+    /// and signs the user out. Prepares the folder (0700).
+    public static func sharedRefreshLockFile(in directory: DataDirectory = .standard()) -> URL? {
+        guard let url = try? directory.file(refreshLockName) else { return nil }
+        try? directory.prepare()
+        return url
+    }
+
+    /// A session for this Mac's signed-in account, with the shared refresh
+    /// lock. Every place that talks to ChatGPT builds its session here.
+    public static func shared(
+        consents: any ConsentChecking, wire: any NetworkWire, log: AppLog? = nil,
+        directory: DataDirectory = .standard()
+    ) -> ChatGPTSession {
+        ChatGPTSession(consents: consents, wire: wire, log: log, refreshLockFile: sharedRefreshLockFile(in: directory))
     }
 
     /// The transport for the sign-in server: never adds a key.

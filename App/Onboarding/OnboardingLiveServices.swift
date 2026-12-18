@@ -33,9 +33,7 @@ final class LiveOnboardingConnector: OnboardingConnecting {
         catalog = try? VendorCatalog.bundled()
         let wire = URLSessionWire()
         self.wire = wire
-        let lock = try? DataDirectory.standard().file("chatgpt-refresh.lock")
-        if lock != nil { try? DataDirectory.standard().prepare() }
-        session = ChatGPTSession(consents: consents, wire: wire, log: log, refreshLockFile: lock)
+        session = ChatGPTSession.shared(consents: consents, wire: wire, log: log)
         check = ConnectionCheck(consents: consents, wire: wire, log: log)
     }
 

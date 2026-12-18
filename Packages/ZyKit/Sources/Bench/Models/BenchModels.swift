@@ -155,7 +155,7 @@ public struct VendorBenchModel: BenchModel {
 
     public init(id: String, model: String, catalog: VendorCatalog, consents: any ConsentChecking) {
         let wire = URLSessionWire()
-        let chatGPT = id == ChatGPTEndpoints.apiVendorID ? ChatGPTSession(consents: consents, wire: wire) : nil
+        let chatGPT = id == ChatGPTEndpoints.apiVendorID ? ChatGPTSession.shared(consents: consents, wire: wire) : nil
         models = TaskModels(
             catalog: catalog, consents: consents, credentials: KeychainStore(), wire: wire, chatGPT: chatGPT,
             refusedFields: StoredRefusedFields(backend: MemorySettingsBackend()))
