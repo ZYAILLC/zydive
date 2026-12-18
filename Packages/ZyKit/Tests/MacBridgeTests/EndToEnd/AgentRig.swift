@@ -250,6 +250,11 @@ struct RigOptions {
     /// Bring FixtureApp to the front before the task (otherwise it stays
     /// behind whatever app is in front).
     var front = false
+    /// The fast judge for the safety gate (a scripted one: no model is asked).
+    var judge: (any Judge)?
+    /// Opens apps and links in place of Launch Services, so a test never
+    /// opens the user's browser.
+    var opener: (any AppOpening)?
 }
 
 /// One FixtureApp process and the agent wired to it.
@@ -314,7 +319,8 @@ final class AgentRig: @unchecked Sendable {
         probe = MacTargetProbe(reader: reader)
         await probe.setTarget(target)
 
-        let environment = InputEnvironment(clock: clock, stop: stop)
+        var environment = InputEnvironment(clock: clock, stop: stop)
+        if let opener = options.opener { environment.opener = opener }
         if options.mode == .takeover {
             let wired = Takeover.makeBackend(
                 environment, takeover: TakeoverEnvironment(frontmostPID: { MacTargetProbe.frontPID() }, watchInterval: 0.05))
@@ -324,7 +330,7 @@ final class AgentRig: @unchecked Sendable {
             takeover = nil
             input = MacInputBackend(environment: environment)
         }
-        gate = SafetyGate(settings: options.safety, judge: nil, clock: clock)
+        gate = SafetyGate(settings: options.safety, judge: options.judge, clock: clock)
         runner = CommandRunner(gate: gate, input: input, userGate: island, clock: clock, frames: frames, probe: probe)
         engine = TaskEngine(
             EngineDependencies(
