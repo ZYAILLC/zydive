@@ -1,0 +1,293 @@
+// Portions derived from Freefall (MIT). See NOTICE.
+import Foundation
+
+/// Everything the user sets, stored as one versioned JSON value
+/// (`SettingsStore`). Every field has a default, so settings saved by an
+/// older build (fewer fields) read fine, and a field that does not read
+/// (wrong type, a value this build does not know, out of range) falls back
+/// to its default on its own without touching the others.
+///
+/// A field's meaning never changes once released: a different meaning gets
+/// a new key. That is what lets an older build write back settings it got
+/// from a newer one (see `preserved`).
+public struct AppSettings: Hashable, Sendable {
+    // General
+    public var language: AppLanguage = .default
+    public var appearance: Appearance = .system
+    public var showMenuBarIcon = true
+    /// Extra instructions added to every task, at most `customInstructionsLimit` characters.
+    public var customInstructions = ""
+    public var memoryEnabled = true
+    public var historyRetention: HistoryRetention = .days30
+
+    // Models
+    /// The model that plans and carries out tasks; nil until one is set up.
+    public var taskModel: ModelChoice?
+    /// The fast judge for risk and completion checks; nil means none.
+    public var judgeModel: ModelChoice?
+    /// The realtime conversation model; nil means none.
+    public var liveModel: ModelChoice?
+    /// Vendors the user agreed to send the screen to.
+    public var consents: [ConsentRecord] = []
+
+    // Voice
+    public var voice = VoiceSettings()
+
+    // Safety and privacy
+    public var defaultMode: RunMode = .background
+    public var allowTakeover = false
+    public var takeoverSensitivity: TakeoverSensitivity = .normal
+    /// "Ask me first". Turning it off never removes the questions the safety
+    /// rules always ask (see the safety gate); actions from other AI tools
+    /// always ask regardless.
+    public var askMeFirst = true
+    /// Seconds a confirmation waits for an answer: one of `confirmWaitChoices`.
+    public var confirmWaitSeconds = 30
+    public var shareScope: ShareScopeSetting = .screen
+    /// Apps never shown to the model, by bundle id; nil means "never edited":
+    /// the installed password managers apply.
+    public var neverLookApps: [String]?
+    /// Let other AI tools use this app through the MCP helper. Off by default.
+    public var otherAIToolsEnabled = false
+
+    // Shortcuts
+    public var shortcuts = ShortcutSettings()
+
+    // About
+    public var checkUpdatesAutomatically = false
+    public var onboardingDone = false
+
+    /// Raw values this build keeps without understanding them: keys it does
+    /// not know (written by a newer build) and known keys whose stored value
+    /// did not read. They are written back unchanged, so opening an older
+    /// build never loses a newer build's settings. A known key leaves this
+    /// list once the user changes that setting (`SettingsStore.update`).
+    public var preserved: [String: JSONValue] = [:]
+
+    public init() {}
+
+    public static let customInstructionsLimit = 2000
+    public static let confirmWaitChoices = [15, 30, 60]
+}
+
+// MARK: - Field types
+
+public enum Appearance: String, Hashable, Sendable, Codable, CaseIterable {
+    case system, light, dark
+}
+
+/// How long finished tasks stay in History.
+public enum HistoryRetention: String, Hashable, Sendable, Codable, CaseIterable {
+    case days7 = "7d"
+    case days30 = "30d"
+    case forever
+    /// Nothing is saved.
+    case off
+
+    /// Seconds a record is kept; nil for `forever`, 0 for `off`.
+    public var seconds: TimeInterval? {
+        switch self {
+        case .days7: 7 * 86_400
+        case .days30: 30 * 86_400
+        case .forever: nil
+        case .off: 0
+        }
+    }
+}
+
+public enum TakeoverSensitivity: String, Hashable, Sendable, Codable, CaseIterable {
+    case low, normal, high
+}
+
+/// What the model may see.
+public enum ShareScopeSetting: Hashable, Sendable, Codable {
+    /// The display under the pointer (or the target app's display).
+    case screen
+    /// Only the windows of one app, by bundle id.
+    case app(bundleID: String)
+}
+
+/// One model the user picked.
+public struct ModelChoice: Hashable, Sendable, Codable {
+    /// Vendor id from the vendor table.
+    public var vendor: String
+    /// Model id as sent to the API.
+    public var model: String
+    /// A custom endpoint for local or self-hosted servers; nil uses the vendor's.
+    public var endpoint: String?
+
+    public init(vendor: String, model: String, endpoint: String? = nil) {
+        self.vendor = vendor
+        self.model = model
+        self.endpoint = endpoint
+    }
+}
+
+/// The user agreed that the screen may go to this vendor at this address,
+/// after reading this version of the notice.
+public struct ConsentRecord: Hashable, Sendable, Codable {
+    public var vendor: String
+    /// The base address requests go to (a custom address counts as a new vendor).
+    public var address: String
+    public var noticeVersion: Int
+    public var agreedAt: Date
+
+    public init(vendor: String, address: String, noticeVersion: Int, agreedAt: Date) {
+        self.vendor = vendor
+        self.address = address
+        self.noticeVersion = noticeVersion
+        self.agreedAt = agreedAt
+    }
+}
+
+public struct VoiceSettings: Hashable, Sendable, Codable {
+    public enum Recognizer: String, Hashable, Sendable, Codable, CaseIterable {
+        /// macOS speech recognition, on this Mac.
+        case system
+    }
+
+    public var recognizer: Recognizer = .system
+    /// Language spoken to the app, a BCP 47 code; nil follows the system
+    /// language. Affects recognition only, never the interface language.
+    public var spokenLanguage: String?
+    /// Core Audio device UID; nil uses the system default microphone.
+    public var microphoneUID: String?
+    public var readAnswersAloud = false
+    /// Voice identifier for reading answers; nil picks one by the text's language.
+    public var voiceIdentifier: String?
+    public var sounds = true
+
+    public init() {}
+
+    enum CodingKeys: String, CodingKey {
+        case recognizer, spokenLanguage, microphoneUID, readAnswersAloud, voiceIdentifier, sounds
+    }
+
+    // Fields one by one, like the settings themselves: a field missing or
+    // unreadable falls back alone.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = VoiceSettings()
+        recognizer = (try? c.decodeIfPresent(Recognizer.self, forKey: .recognizer)) ?? d.recognizer
+        spokenLanguage = (try? c.decodeIfPresent(String.self, forKey: .spokenLanguage)) ?? nil
+        microphoneUID = (try? c.decodeIfPresent(String.self, forKey: .microphoneUID)) ?? nil
+        readAnswersAloud = (try? c.decodeIfPresent(Bool.self, forKey: .readAnswersAloud)) ?? d.readAnswersAloud
+        voiceIdentifier = (try? c.decodeIfPresent(String.self, forKey: .voiceIdentifier)) ?? nil
+        sounds = (try? c.decodeIfPresent(Bool.self, forKey: .sounds)) ?? d.sounds
+    }
+}
+
+// MARK: - JSON form
+
+extension AppSettings {
+    /// The keys this build reads and writes.
+    public static let knownKeys: Set<String> = [
+        "language", "appearance", "showMenuBarIcon", "customInstructions", "memoryEnabled", "historyRetention",
+        "taskModel", "judgeModel", "liveModel", "consents", "voice", "defaultMode", "allowTakeover",
+        "takeoverSensitivity", "askMeFirst", "confirmWaitSeconds", "shareScope", "neverLookApps",
+        "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone",
+    ]
+
+    /// Reads settings from their JSON object. Never fails: a missing field
+    /// keeps its default; a field that does not read keeps its default and
+    /// its raw value goes to `preserved`, as do keys this build does not know.
+    public init(object: [String: JSONValue]) {
+        var r = FieldReader(object: object)
+        language = r.read("language", language)
+        appearance = r.read("appearance", appearance)
+        showMenuBarIcon = r.read("showMenuBarIcon", showMenuBarIcon)
+        customInstructions = r.read("customInstructions", customInstructions) {
+            $0.count <= Self.customInstructionsLimit
+        }
+        memoryEnabled = r.read("memoryEnabled", memoryEnabled)
+        historyRetention = r.read("historyRetention", historyRetention)
+        taskModel = r.read("taskModel", taskModel)
+        judgeModel = r.read("judgeModel", judgeModel)
+        liveModel = r.read("liveModel", liveModel)
+        consents = r.read("consents", consents)
+        voice = r.read("voice", voice)
+        defaultMode = r.read("defaultMode", defaultMode)
+        allowTakeover = r.read("allowTakeover", allowTakeover)
+        takeoverSensitivity = r.read("takeoverSensitivity", takeoverSensitivity)
+        askMeFirst = r.read("askMeFirst", askMeFirst)
+        confirmWaitSeconds = r.read("confirmWaitSeconds", confirmWaitSeconds) { Self.confirmWaitChoices.contains($0) }
+        shareScope = r.read("shareScope", shareScope)
+        neverLookApps = r.read("neverLookApps", neverLookApps)
+        otherAIToolsEnabled = r.read("otherAIToolsEnabled", otherAIToolsEnabled)
+        shortcuts = r.read("shortcuts", shortcuts)
+        checkUpdatesAutomatically = r.read("checkUpdatesAutomatically", checkUpdatesAutomatically)
+        onboardingDone = r.read("onboardingDone", onboardingDone)
+        for (key, value) in object where !Self.knownKeys.contains(key) {
+            r.preserved[key] = value
+        }
+        preserved = r.preserved
+    }
+
+    /// The known fields as JSON, without `preserved`.
+    public var fieldObject: [String: JSONValue] {
+        var w = FieldWriter()
+        w.write("language", language)
+        w.write("appearance", appearance)
+        w.write("showMenuBarIcon", showMenuBarIcon)
+        w.write("customInstructions", customInstructions)
+        w.write("memoryEnabled", memoryEnabled)
+        w.write("historyRetention", historyRetention)
+        w.write("taskModel", taskModel)
+        w.write("judgeModel", judgeModel)
+        w.write("liveModel", liveModel)
+        w.write("consents", consents)
+        w.write("voice", voice)
+        w.write("defaultMode", defaultMode)
+        w.write("allowTakeover", allowTakeover)
+        w.write("takeoverSensitivity", takeoverSensitivity)
+        w.write("askMeFirst", askMeFirst)
+        w.write("confirmWaitSeconds", confirmWaitSeconds)
+        w.write("shareScope", shareScope)
+        w.write("neverLookApps", neverLookApps)
+        w.write("otherAIToolsEnabled", otherAIToolsEnabled)
+        w.write("shortcuts", shortcuts)
+        w.write("checkUpdatesAutomatically", checkUpdatesAutomatically)
+        w.write("onboardingDone", onboardingDone)
+        return w.object
+    }
+
+    /// What is stored: the known fields, with `preserved` raw values in
+    /// place of the fields that did not read, plus unknown keys.
+    public var storedObject: [String: JSONValue] {
+        fieldObject.merging(preserved) { _, raw in raw }
+    }
+
+    /// Drops preserved raw values of known keys whose value differs between
+    /// `old` and `self`: the user chose a new value, which now wins.
+    mutating func forgetPreserved(changedSince old: AppSettings) {
+        guard !preserved.isEmpty else { return }
+        let before = old.fieldObject
+        let after = fieldObject
+        for key in preserved.keys where Self.knownKeys.contains(key) && before[key] != after[key] {
+            preserved[key] = nil
+        }
+    }
+}
+
+/// Reads one field at a time from a JSON object.
+private struct FieldReader {
+    let object: [String: JSONValue]
+    var preserved: [String: JSONValue] = [:]
+
+    mutating func read<T: Decodable>(_ key: String, _ fallback: T, valid: (T) -> Bool = { _ in true }) -> T {
+        guard let raw = object[key] else { return fallback }
+        if let value = try? raw.decode(T.self), valid(value) { return value }
+        preserved[key] = raw
+        return fallback
+    }
+}
+
+/// Writes fields to a JSON object. A nil optional is written as `null`, so
+/// "turned off" stays apart from "never set" (absent: the default applies).
+private struct FieldWriter {
+    var object: [String: JSONValue] = [:]
+
+    mutating func write<T: Encodable>(_ key: String, _ value: T) {
+        object[key] = (try? JSONValue(encoding: value)) ?? .null
+    }
+}
