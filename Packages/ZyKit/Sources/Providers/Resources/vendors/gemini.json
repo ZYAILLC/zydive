@@ -15,7 +15,12 @@
   "visionHint": {
     "source": "modelList",
     "field": null,
-    "models": []
+    "models": [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-4-hydrogen",
+      "gemini-4-neon"
+    ]
   },
   "coordinates": {
     "space": "normalized1000",
@@ -25,7 +30,8 @@
   "thinking": {
     "minimum": null,
     "byModelPrefix": {
-      "gemini-2": {
+      "gemini-2": {},
+      "gemini-2.5-flash": {
         "generationConfig": {
           "thinkingConfig": {
             "thinkingBudget": 0
@@ -35,7 +41,42 @@
       "gemini-3": {
         "generationConfig": {
           "thinkingConfig": {
+            "thinkingLevel": "low"
+          }
+        }
+      },
+      "gemini-3-flash": {
+        "generationConfig": {
+          "thinkingConfig": {
             "thinkingLevel": "minimal"
+          }
+        }
+      },
+      "gemini-3.1-flash-lite": {
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "minimal"
+          }
+        }
+      },
+      "gemini-3.5-flash": {
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "minimal"
+          }
+        }
+      },
+      "gemini-3.6-flash": {
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "minimal"
+          }
+        }
+      },
+      "gemini-3.7": {
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingLevel": "low"
           }
         }
       },
@@ -55,7 +96,7 @@
       }
     },
     "canDisable": null,
-    "note": "Rules taken from Freefall's Gemini provider; check against the current documentation."
+    "note": "The planner's own rules decide for names of the form gemini-N; this table is the fallback and agrees with the docs. thinkingLevel per model: gemini-4-carbon low/medium/high; gemini-4-neon and gemini-4-hydrogen low to xhigh; gemini-3.8-flash and gemini-3.1-pro-preview low/medium/high; gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite and gemini-3-flash-preview also minimal. minimal is not supported on Gemini 4 or gemini-3.8-flash. gemini-3.7-flash is not in the thinking table; OpenRouter lists only low and up for it, so low here. Gemini 2.5 Flash and Pro are deprecated and routed to 3.x models. generateContent stays fully supported; Google recommends the newer Interactions API for new work. Boxes come back as [ymin, xmin, ymax, xmax] on a 0-1000 grid. Docs checked 2026-12-18; not called with a key."
   },
   "limits": {
     "imageURLs": true,
@@ -63,7 +104,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://ai.google.dev/gemini-api/docs",
+  "docsURL": "https://aistudio.google.com/docs/api-key",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

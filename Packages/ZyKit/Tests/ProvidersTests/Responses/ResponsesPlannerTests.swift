@@ -65,7 +65,7 @@ import TestSupport
         _ = await Collected.of(planner.stream(planRequest()))
         let body = try wire.body()
         #expect((body["reasoning"] as? [String: Any])?["effort"] as? String == "low")
-        #expect(wire.requests.first?.urlRequest.url?.absoluteString == "https://api.x.ai/v1/responses")
+        #expect(wire.requests.first?.urlRequest.url?.absoluteString == "https://api.grok.com/v1/responses")
     }
 
     @Test func theChatGPTPlanRouteLeavesOutTheFieldsItRefuses() throws {

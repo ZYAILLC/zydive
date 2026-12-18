@@ -6,7 +6,7 @@
   },
   "region": "global",
   "protocol": "responses",
-  "baseURL": "https://api.x.ai/v1",
+  "baseURL": "https://api.grok.com/v1",
   "auth": {
     "scheme": "bearer",
     "required": true
@@ -16,7 +16,8 @@
     "source": "modelField",
     "field": "input_modalities",
     "models": [
-      "grok-4.7"
+      "grok-4.7",
+      "grok-4.6"
     ]
   },
   "coordinates": {
@@ -30,9 +31,17 @@
         "effort": "low"
       }
     },
-    "byModelPrefix": {},
-    "canDisable": false,
-    "note": "Lowest setting is low."
+    "byModelPrefix": {
+      "grok-4.20": {},
+      "grok-4.20-multi-agent": {},
+      "grok-4.3": {
+        "reasoning": {
+          "effort": "none"
+        }
+      }
+    },
+    "canDisable": null,
+    "note": "reasoning.effort (or reasoning_effort) values are none, low, medium, high, xhigh. grok-4.7 and grok-4.6 take low to xhigh, grok-4.5 low to high, grok-4.3 none to medium; only grok-4.3 can turn reasoning off (none), the others answer 400 to it. grok-4.20 takes no effort, and on grok-4.20-multi-agent effort sets the number of agents, so nothing is sent. Defaults: high, low on grok-4.3. The docs moved to docs.grok.com and use api.grok.com; api.x.ai answered the same way on 2026-12-18. Image input: JPEG, PNG, WebP, ICO up to 25 MiB, data URIs accepted; GET /language-models lists input_modalities per model under models[]. Docs checked 2026-12-18; not called with a key."
   },
   "limits": {
     "imageURLs": true,
@@ -40,7 +49,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://docs.x.ai/docs",
+  "docsURL": "https://docs.grok.com/developers/quickstart",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }
