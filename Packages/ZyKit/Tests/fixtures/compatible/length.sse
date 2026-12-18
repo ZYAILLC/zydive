@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-a81f","object":"chat.completion.chunk","created":1766016005,"model":"glm-5.4","choices":[{"index":0,"delta":{"role":"assistant","content":"click 5 5\n"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-a81f","object":"chat.completion.chunk","created":1766016005,"model":"glm-5.4","choices":[{"index":0,"delta":{"content":"type \"a long"},"finish_reason":"length"}],"usage":{"prompt_tokens":700,"completion_tokens":2048,"total_tokens":2748}}
+
+data: [DONE]
+

@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-r1","object":"chat.completion.chunk","created":1766016009,"model":"gpt-test","choices":[{"index":0,"delta":{"role":"assistant","content":null,"refusal":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-r1","object":"chat.completion.chunk","created":1766016009,"model":"gpt-test","choices":[{"index":0,"delta":{"refusal":"I can't help with that request."},"finish_reason":null}]}
+
+data: [DONE]
+

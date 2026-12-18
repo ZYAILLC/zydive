@@ -1,0 +1,22 @@
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":"click"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":" 412"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":" 230\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":"type \"你好，"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":"世界\"\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":"say 已完成 ✅\n"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{"content":"done"},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"stop"}],"usage":null}
+
+data: {"id":"chatcmpl-9f3a1c27e4b84d0a","object":"chat.completion.chunk","created":1766016000,"model":"mistral-large-4-0","choices":[],"usage":{"prompt_tokens":1543,"completion_tokens":21,"total_tokens":1564,"prompt_tokens_details":{"cached_tokens":1024}}}
+
+data: [DONE]
+

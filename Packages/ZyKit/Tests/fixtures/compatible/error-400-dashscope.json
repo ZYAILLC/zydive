@@ -1,0 +1,1 @@
+{"error":{"code":"invalid_parameter_error","param":null,"message":"<400> InternalError.Algo.InvalidParameter: The value of the thinking.type field must be enabled for this model","type":"invalid_request_error"},"id":"chatcmpl-3b0d","request_id":"3b0d6e5a-9f1c-4c2a-8f43-2c7b1e0d9a11"}
