@@ -28,9 +28,506 @@
         "effort": "none"
       }
     },
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "anthropic/claude-fable-5": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-fable-5.1": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-fable-5.2": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-mythos-5": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-mythos-5.1": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-mythos-5.2": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-opus-5.5": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "anthropic/claude-sonnet-5.5": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-2.5-pro-preview": {},
+      "google/gemini-3-pro-image": {},
+      "google/gemini-3-pro-image-preview": {},
+      "google/gemini-3.1-pro-preview": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-3.1-pro-preview-customtools": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-3.5-flash": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "google/gemini-3.5-flash-lite": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "google/gemini-3.6-flash": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "google/gemini-3.7-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-3.8-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-4-argon": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-4-carbon": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-4-hydrogen": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-4-neon": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-omni-1.1-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "google/gemini-omni-1.2-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "meta/muse-ember": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "meta/muse-ember-1.1": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "meta/muse-glimmer-30b": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "meta/muse-spark-1.1": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "meta/muse-spark-1.2": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "meta/muse-spark-1.3": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "meta/muse-spark-open": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "meta/muse-wonder": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "minimax/minimax-m3.1-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "minimax/minimax-m4": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "mistralai/mistral-5-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "mistralai/mistral-5-nano": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "moonshotai/kimi-k2.7-code": {},
+      "openai/gpt-5": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "openai/gpt-5-mini": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "openai/gpt-5-nano": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "openai/gpt-5.1": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.1-codex": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-5.1-codex-max": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-5.1-codex-mini": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-5.2": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.2-chat": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.2-codex": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-5.2-pro": {
+        "reasoning": {
+          "effort": "medium"
+        }
+      },
+      "openai/gpt-5.3-codex": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.4": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.4-image-2": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.4-mini": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.4-nano": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.4-pro": {
+        "reasoning": {
+          "effort": "medium"
+        }
+      },
+      "openai/gpt-5.5": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.5-pro": {
+        "reasoning": {
+          "effort": "medium"
+        }
+      },
+      "openai/gpt-5.6-cyber": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.6-luna": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.6-luna-pro": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.6-sol": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.6-sol-pro": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.6-terra": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-5.6-terra-pro": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "openai/gpt-6-astra": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6-astra-pro": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.1-sol": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.1-sol-pro": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.1-terra-pro": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.2-astra": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.2-astra-pro": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.2-sol": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.2-sol-pro": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "openai/gpt-6.3-astra": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "perplexity/sonar-pro-search": {},
+      "perplexity/sonar-reasoning-pro": {},
+      "qwen/qwen3.8-max-0902": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "qwen/qwen3.8-max-prime": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "sakana/fugu-max": {
+        "reasoning": {
+          "effort": "high"
+        }
+      },
+      "sakana/fugu-ultra": {
+        "reasoning": {
+          "effort": "high"
+        }
+      },
+      "sakana/fugu-ultra-v2": {
+        "reasoning": {
+          "effort": "high"
+        }
+      },
+      "stepfun/step-3.7-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "stepfun/step-5": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "thinkingmachines/inkling-2-small": {
+        "reasoning": {
+          "effort": "minimal"
+        }
+      },
+      "x-ai/grok-4.20-multi-agent": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "x-ai/grok-4.5": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "x-ai/grok-4.6": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "x-ai/grok-4.7": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "z-ai/glm-5.3-flash": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "z-ai/glm-5.3-flashx": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "z-ai/glm-5.3-flashx-legal": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "z-ai/glm-5.4": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~anthropic/claude-fable-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~anthropic/claude-opus-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~anthropic/claude-sonnet-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~google/gemini-carbon-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~google/gemini-flash-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~google/gemini-hydrogen-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~google/gemini-neon-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~google/gemini-pro-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~openai/gpt-astra-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~openai/gpt-sol-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~x-ai/grok-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~z-ai/glm-flash-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "~z-ai/glm-latest": {
+        "reasoning": {
+          "effort": "low"
+        }
+      }
+    },
     "canDisable": null,
-    "note": "Models with mandatory reasoning refuse effort none."
+    "note": "reasoning.effort takes max, xhigh, high, medium, low, minimal or none (none turns reasoning off); effort and max_tokens are exclusive. Each model in GET /models has reasoning.mandatory, reasoning.supported_efforts (null: all accepted; absent: no effort control) and reasoning.default_effort. Mandatory models refuse none, so the prefixes here give their lowest supported effort as listed on 2026-12-18; models with no effort control get nothing. Docs checked 2026-12-18; not called with a key."
   },
   "limits": {
     "imageURLs": true,
@@ -38,7 +535,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://openrouter.ai/docs",
+  "docsURL": "https://openrouter.ai/docs/api/reference/authentication",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

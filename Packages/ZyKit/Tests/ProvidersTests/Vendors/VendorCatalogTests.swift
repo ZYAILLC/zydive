@@ -13,7 +13,7 @@ import Testing
         "anthropic": (.anthropicMessages, "https://api.anthropic.com/v1"),
         "gemini": (.geminiGenerateContent, "https://generativelanguage.googleapis.com/v1beta"),
         "openrouter": (.chatCompletions, "https://openrouter.ai/api/v1"),
-        "xai": (.responses, "https://api.x.ai/v1"),
+        "xai": (.responses, "https://api.grok.com/v1"),
         "mistral": (.chatCompletions, "https://api.mistral.ai/v1"),
         "qwen-cn": (.chatCompletions, "https://dashscope.aliyuncs.com/compatible-mode/v1"),
         "qwen-intl": (.chatCompletions, "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"),
@@ -43,7 +43,7 @@ import Testing
         for v in try VendorCatalog.bundled().vendors.values {
             #expect(v.verified == false, "\(v.id) has not passed the acceptance tasks")
             #expect(!v.names.en.isEmpty && !v.names.zhHans.isEmpty)
-            #expect(v.checkedOn.wholeMatch(of: /20\d\d-\d\d-\d\d/) != nil && v.checkedOn >= "2026-12-17", "\(v.id)")
+            #expect(VendorDocsTests.isDay(v.checkedOn) && v.checkedOn >= "2026-12-17", "\(v.id): \(v.checkedOn)")
             if !v.isTemplate { #expect(v.docsURL?.scheme == "https", "\(v.id)") }
         }
     }

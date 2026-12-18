@@ -21,8 +21,10 @@ import Testing
         {"name":"models/gemini-embedding-2","supportedGenerationMethods":["embedContent"]}]}
         """
     static let anthropicModels = """
-        {"data":[{"id":"claude-opus-5-5","display_name":"Claude Opus 5.5","type":"model"},\
-        {"id":"claude-legacy-1","display_name":"Claude Legacy","type":"model"}]}
+        {"data":[{"id":"claude-opus-5-5","display_name":"Claude Opus 5.5","type":"model",\
+        "capabilities":{"image_input":{"supported":true}}},\
+        {"id":"claude-legacy-1","display_name":"Claude Legacy","type":"model",\
+        "capabilities":{"image_input":{"supported":false}}}]}
         """
 
     func check(

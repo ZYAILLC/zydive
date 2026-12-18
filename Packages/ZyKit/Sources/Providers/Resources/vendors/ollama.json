@@ -28,8 +28,8 @@
       "think": false
     },
     "byModelPrefix": {},
-    "canDisable": true,
-    "note": null
+    "canDisable": null,
+    "note": "Chat completions take reasoning_effort (or reasoning.effort); each model's values and default are in /api/show. For models with on/off thinking none means off; GPT-OSS cannot turn thinking off and maps none to low; minimal maps to low and xhigh to max for models without metadata. think is the native field, kept for older servers. Images: base64 only, no image URLs. No key on this Mac (the cloud service at ollama.com needs one). Docs checked 2026-12-18; not called."
   },
   "limits": {
     "imageURLs": false,
@@ -39,5 +39,5 @@
   },
   "docsURL": "https://docs.ollama.com/api/openai-compatibility",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

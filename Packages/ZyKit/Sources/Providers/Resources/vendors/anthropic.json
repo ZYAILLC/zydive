@@ -13,8 +13,8 @@
   },
   "modelsEndpoint": "/models",
   "visionHint": {
-    "source": "knownModels",
-    "field": null,
+    "source": "modelField",
+    "field": "capabilities.image_input.supported",
     "models": [
       "claude-fable-5-2",
       "claude-opus-5-5",
@@ -85,10 +85,15 @@
           "effort": "low"
         }
       },
-      "claude-haiku-4-5": {}
+      "claude-haiku-4-5": {},
+      "claude-opus-4-5": {
+        "output_config": {
+          "effort": "low"
+        }
+      }
     },
     "canDisable": null,
-    "note": "Current models think adaptively and reject sampling parameters and thinking budgets; the lowest setting is effort low with the thinking field left out (Opus 4.6-4.8 and Sonnet 4.6 then do not think at all). Haiku 4.5 takes no effort field. Models not listed get no thinking fields. Checked against the official docs on 2026-12-18; not called with a key."
+    "note": "Current models think adaptively and reject sampling parameters and thinking budgets; the lowest setting is output_config.effort low with the thinking field left out (Opus 4.6-4.8 and Sonnet 4.6 then do not think at all). Fable 5.x, Mythos 5.x, Opus 5.5 and Sonnet 5.5 cannot turn thinking off. Opus 4.5 takes effort low, medium, high; Haiku 4.5 and Sonnet 4.5 take no effort field. Models not listed get no thinking fields. The models endpoint marks image input in capabilities.image_input.supported. Coordinates are pixels of the image as Claude processes it: Claude 4.7 and later resize above 2576 px long edge or 4784 visual tokens, older models above 1568 px or 1568 tokens. Docs checked 2026-12-18; not called with a key."
   },
   "limits": {
     "imageURLs": true,
@@ -96,7 +101,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://docs.claude.com/en/api/messages",
+  "docsURL": "https://platform.claude.com/docs/en/get-api-key",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

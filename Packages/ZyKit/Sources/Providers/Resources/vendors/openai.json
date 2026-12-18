@@ -15,7 +15,12 @@
   "visionHint": {
     "source": "modelList",
     "field": null,
-    "models": []
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.1-terra",
+      "gpt-6-luna"
+    ]
   },
   "coordinates": {
     "space": "pixels",
@@ -24,9 +29,45 @@
   },
   "thinking": {
     "minimum": null,
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "gpt-6": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "gpt-6-luna": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "gpt-6-sol": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "gpt-6.1-terra": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "gpt-6.1-terra-pro": {
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "gpt-5.5": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "gpt-5.5-pro": {
+        "reasoning": {
+          "effort": "medium"
+        }
+      }
+    },
     "canDisable": null,
-    "note": "Lowest reasoning.effort the chosen model accepts; read it per model, values differ between model families."
+    "note": "reasoning.effort values are none, minimal, low, medium, high, xhigh, max, and each model accepts a subset. none is accepted by GPT-6 Luna, GPT-6 Sol, GPT-6.1 Terra and GPT-5.5; GPT-6.3 Astra, GPT-6.2 Astra/Sol, GPT-6.1 Sol and GPT-6 Astra reject none (400) and start at low; GPT-5.5 Pro starts at medium. Models not listed get no reasoning field (their default, usually medium). All current models take image input; images in coordinate-sensitive work should use detail original. Docs checked 2026-12-18; not called with a key."
   },
   "limits": {
     "imageURLs": true,
@@ -34,7 +75,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://platform.openai.com/docs/api-reference/responses",
+  "docsURL": "https://developers.openai.com/api/docs/quickstart",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

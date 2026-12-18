@@ -8,7 +8,7 @@
   "protocol": "chatCompletions",
   "baseURL": "http://localhost:1234/v1",
   "auth": {
-    "scheme": "none",
+    "scheme": "bearer",
     "required": false
   },
   "modelsEndpoint": "/models",
@@ -26,7 +26,7 @@
     "minimum": null,
     "byModelPrefix": {},
     "canDisable": null,
-    "note": "Thinking controls not verified."
+    "note": "LM Studio 0.4.8 and later accept reasoning_effort on /v1/chat/completions, but the docs list no values and nothing about turning thinking off, so nothing is sent. No key by default; when the server's authentication switch is on it needs an API token as Authorization: Bearer. Docs checked 2026-12-18; not called."
   },
   "limits": {
     "imageURLs": true,
@@ -34,7 +34,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://lmstudio.ai/docs/app/api/endpoints/openai",
+  "docsURL": "https://lmstudio.ai/docs/developer/core/authentication",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }
