@@ -1,0 +1,408 @@
+import Foundation
+
+/// The parts every request shares: the screen, the frame and element
+/// stores, the safety gate and the one command runner.
+public struct AgentWiring: Sendable {
+    public var clock: any SessionClock
+    /// Started when a request may come (the text box opens, the talk key
+    /// goes down, a task starts) and stopped when none is running: nothing
+    /// is captured while idle.
+    public var screen: any ScreenSource
+    /// Fed by `screen` (the app attaches it once).
+    public var frames: FrameStore
+    public var elements: ElementFeed?
+    public var probe: (any TargetProbe)?
+    public var gate: SafetyGate
+    /// The one exit for actions.
+    public var runner: CommandRunner
+    public var userGate: any UserGate
+    public var stopSwitch: StopSwitch?
+    public var log: (any EngineLog)?
+    public var limits: EngineLimits
+
+    public init(
+        clock: any SessionClock, screen: any ScreenSource, frames: FrameStore, elements: ElementFeed?,
+        probe: (any TargetProbe)?, gate: SafetyGate, runner: CommandRunner, userGate: any UserGate,
+        stopSwitch: StopSwitch? = nil, log: (any EngineLog)? = nil, limits: EngineLimits = EngineLimits()
+    ) {
+        self.clock = clock
+        self.screen = screen
+        self.frames = frames
+        self.elements = elements
+        self.probe = probe
+        self.gate = gate
+        self.runner = runner
+        self.userGate = userGate
+        self.stopSwitch = stopSwitch
+        self.log = log
+        self.limits = limits
+    }
+}
+
+/// One request from the user, with the settings it starts under.
+public struct AgentRequest: Sendable {
+    public var text: String
+    public var mode: RunMode
+    /// BCP 47 code of the language the user spoke or typed.
+    public var language: String
+    /// The text came from speech recognition.
+    public var spoken: Bool
+    public var safety: SafetySettings
+    public var scope: ShareScope
+    /// The task models, or why there are none. Only requests that go to the
+    /// model need them; instant commands run without.
+    public var models: Result<PlanningModels, ModelSetupProblem>
+
+    public init(
+        _ text: String, mode: RunMode, language: String = "en", spoken: Bool = false,
+        safety: SafetySettings = SafetySettings(), scope: ShareScope = .display(id: nil),
+        models: Result<PlanningModels, ModelSetupProblem>
+    ) {
+        self.text = text
+        self.mode = mode
+        self.language = language
+        self.spoken = spoken
+        self.safety = safety
+        self.scope = scope
+        self.models = models
+    }
+}
+
+/// How a request was taken.
+public enum AgentStart: Sendable {
+    /// A task (instant or model) started; its events, ending with `finished`.
+    case started(AsyncStream<EngineEvent>, RequestRoute)
+    /// A task was running: the words went to it (stop, continue, or more to do).
+    case toRunningTask
+    /// The model cannot be used; nothing ran and nothing was sent.
+    case setupProblem(ModelSetupProblem)
+}
+
+/// Routes the user's requests and runs them: "stop" and instant commands
+/// without a model, everything else on the task loop. Every action of
+/// either goes through the one `CommandRunner`, so the same safety gate,
+/// run mode checks and stop apply.
+///
+/// The screen is captured only while a request may come or a task runs;
+/// `coolDown` stops it when nothing runs.
+public actor AgentSession {
+    public let wiring: AgentWiring
+    /// Hears every event of every task, after the stream (reading aloud,
+    /// the takeover watch's task state).
+    private let onEvent: @Sendable (EngineEvent, RunMode) -> Void
+    /// Where the user's pointer is in a frame's pixels (instant scrolls and clicks).
+    private let pointer: @Sendable (Frame) -> (x: Int, y: Int)?
+    /// Installed apps and folders for "open X".
+    private let resolver: (any OpenNameResolver)?
+
+    private var engine: TaskEngine?
+    private var engineKey: String?
+    private var enginePump: Task<Void, Never>?
+    private var instant: Task<Void, Never>?
+    private var sink: AsyncStream<EngineEvent>.Continuation?
+    private var runningMode: RunMode?
+    private var memory = InstantMemory()
+    private var capturing = false
+    private var lastScope: ShareScope = .display(id: nil)
+    private var coolTask: Task<Void, Never>?
+    /// Seconds a frame may take to arrive for an instant command.
+    public static let instantFrameWait = 1.5
+
+    public init(
+        _ wiring: AgentWiring, resolver: (any OpenNameResolver)? = nil,
+        pointer: @escaping @Sendable (Frame) -> (x: Int, y: Int)? = { _ in nil },
+        onEvent: @escaping @Sendable (EngineEvent, RunMode) -> Void = { _, _ in }
+    ) {
+        self.wiring = wiring
+        self.resolver = resolver
+        self.pointer = pointer
+        self.onEvent = onEvent
+    }
+
+    /// A task (instant or model) is running.
+    public var isRunning: Bool { runningMode != nil }
+    public var isCapturing: Bool { capturing }
+    /// The task loop the last model task ran on.
+    public var currentEngine: TaskEngine? { engine }
+
+    // MARK: capture
+
+    /// Starts capturing `scope`, unless already capturing. A pending
+    /// `coolDown` is cancelled.
+    public func warmUp(_ scope: ShareScope) async {
+        coolTask?.cancel()
+        coolTask = nil
+        lastScope = scope
+        guard !capturing else { return }
+        capturing = true
+        do {
+            try await wiring.screen.start(scope)
+        } catch {
+            // The frame store reports no frames; the task ends with `no_frames`.
+            await wiring.log?.event("capture_start_failed", ["error": String(describing: type(of: error))])
+        }
+    }
+
+    /// Stops capturing after `seconds` unless a request comes first; at once
+    /// for 0. Nothing is stopped while a task runs.
+    public func coolDown(after seconds: Double = 0) {
+        coolTask?.cancel()
+        guard capturing, runningMode == nil else { return }
+        if seconds <= 0 {
+            coolTask = nil
+            capturing = false
+            let screen = wiring.screen
+            let frames = wiring.frames
+            Task {
+                await screen.stop()
+                await frames.reset()
+            }
+            return
+        }
+        let clock = wiring.clock
+        coolTask = Task { [weak self] in
+            do { try await clock.sleep(seconds: seconds) } catch { return }
+            await self?.coolDown(after: 0)
+        }
+    }
+
+    // MARK: requests
+
+    public func start(_ request: AgentRequest) async -> AgentStart {
+        if let engine, runningMode != nil, instant == nil {
+            // More words while the task loop runs: stop, continue or a follow-up.
+            await engine.say(request.text)
+            return .toRunningTask
+        }
+        if instant != nil { await stop() }
+        let context = InstantContext(
+            lastScroll: memory.lastScroll, now: wiring.clock.now(), app: await frontApp(), resolver: resolver,
+            spoken: request.spoken)
+        let route = RequestRouter.route(request.text, mode: request.mode, context: context)
+        switch route {
+        case .stop:
+            await stop()
+            let (stream, sink) = AsyncStream<EngineEvent>.makeStream()
+            sink.yield(.finished(TaskOutcome(state: .stopped, summary: nil, failure: nil)))
+            sink.finish()
+            return .started(stream, route)
+        case .instant(let intent):
+            await wiring.gate.update(settings: request.safety)
+            await warmUp(request.scope)
+            let stream = begin(mode: request.mode)
+            instant = Task { [weak self] in await self?.runInstant(intent, request: request) }
+            return .started(stream, route)
+        case .model:
+            let models: PlanningModels
+            switch request.models {
+            case .success(let m): models = m
+            case .failure(let problem): return .setupProblem(problem)
+            }
+            await wiring.gate.update(settings: request.safety)
+            await wiring.gate.setJudge(models.judge)
+            await warmUp(request.scope)
+            let engine = await engine(for: models)
+            let stream = begin(mode: request.mode)
+            let ok = await engine.start(
+                TaskRequest(request.text, mode: request.mode, origin: .user, language: request.language))
+            if !ok { finish(TaskOutcome(state: .failed, summary: nil, failure: nil)) }
+            return .started(stream, route)
+        }
+    }
+
+    /// Stops whatever runs: input stops at once, the model request, a
+    /// waiting confirmation and the queue end, held keys are let go.
+    public func stop() async {
+        wiring.runner.stopInput()
+        if let instant {
+            instant.cancel()
+            await wiring.runner.stop()
+        }
+        await engine?.stop()
+    }
+
+    /// Continue: a paused task goes on; a task stopped by a limit starts
+    /// counting again, with a new stream of events (nil when nothing
+    /// continued).
+    public func resume() async -> AsyncStream<EngineEvent>? {
+        guard let engine else { return nil }
+        if runningMode != nil {
+            await engine.resume()
+            return nil
+        }
+        guard let end = await engine.lastEnd, end.reason.canContinue, let mode = await engine.lastRequest?.mode
+        else { return nil }
+        await warmUp(lastScope)
+        let stream = begin(mode: mode)
+        await engine.resume()
+        return stream
+    }
+
+    /// The user took over (takeover mode) or worked in the target app.
+    public func userTookOver() async {
+        if instant != nil {
+            await stop()
+            return
+        }
+        await engine?.userTookOver()
+    }
+
+    /// macOS secure input turned on or off.
+    public func secureInputChanged(_ on: Bool) async {
+        await engine?.secureInputChanged(on)
+    }
+
+    // MARK: inside
+
+    private func frontApp() async -> InstantApp? {
+        if let app = await wiring.probe?.frontApp() { return InstantApp(app) }
+        if let app = await wiring.frames.latest?.frontApp { return InstantApp(app) }
+        return nil
+    }
+
+    /// A new stream for the task that starts now.
+    private func begin(mode: RunMode) -> AsyncStream<EngineEvent> {
+        sink?.finish()
+        let (stream, sink) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
+        self.sink = sink
+        runningMode = mode
+        return stream
+    }
+
+    private func deliver(_ event: EngineEvent) {
+        sink?.yield(event)
+        onEvent(event, runningMode ?? .background)
+        if case .finished = event {
+            sink?.finish()
+            sink = nil
+            runningMode = nil
+            coolDown(after: 0)
+        }
+    }
+
+    private func finish(_ outcome: TaskOutcome) {
+        deliver(.finished(outcome))
+    }
+
+    /// The task loop for these models; kept while the choice stays the same.
+    private func engine(for models: PlanningModels) async -> TaskEngine {
+        if let engine, engineKey == models.key { return engine }
+        enginePump?.cancel()
+        let w = wiring
+        let engine = TaskEngine(
+            EngineDependencies(
+                planner: models.planner, judge: models.judge, runner: w.runner, userGate: w.userGate, frames: w.frames,
+                elements: w.elements, probe: w.probe, clock: w.clock, log: w.log, stopSwitch: w.stopSwitch),
+            limits: w.limits)
+        await engine.attachStopSwitch()
+        self.engine = engine
+        engineKey = models.key
+        let events = engine.events
+        enginePump = Task { [weak self] in
+            for await e in events {
+                guard let self else { return }
+                await self.fromEngine(e, engine)
+            }
+        }
+        return engine
+    }
+
+    private func fromEngine(_ event: EngineEvent, _ source: TaskEngine) {
+        guard source === engine, instant == nil else { return }
+        // Before a task starts the loop may report idle or listening.
+        guard runningMode != nil else { return }
+        deliver(event)
+    }
+
+    // MARK: instant commands
+
+    private func runInstant(_ intent: InstantIntent, request: AgentRequest) async {
+        defer { instant = nil }
+        let runner = wiring.runner
+        let clock = wiring.clock
+        // The user started it: Esc twice may stop it again.
+        wiring.stopSwitch?.rearm()
+        await runner.attachStopSwitch()
+        runner.allowInput()
+        await runner.beginTask()
+        deliver(.state(.starting))
+        var frame = await wiring.frames.latest
+        if frame == nil, intent.needsFrame {
+            let version = await wiring.frames.version
+            _ = await wiring.frames.waitForUpdate(after: version, timeout: Self.instantFrameWait)
+            frame = await wiring.frames.latest
+        }
+        if Task.isCancelled { return finish(TaskOutcome(state: .stopped, summary: nil, failure: .cancelled)) }
+        let lines: [ParsedLine]
+        do {
+            lines = try Instant.commands(
+                intent, width: frame?.width ?? 1280, height: frame?.height ?? 800,
+                pointer: frame.flatMap { pointer($0) })
+            if intent.needsFrame, frame == nil { throw InstantError.noFrame }
+        } catch {
+            await wiring.log?.event("instant_refused", ["code": error.code])
+            return finish(TaskOutcome(state: .failed, summary: nil, failure: .notFound))
+        }
+        var table: ElementTable?
+        if let frame {
+            table = await wiring.elements?.waitFor(seq: frame.seq, width: frame.width, height: frame.height, timeout: 0)
+        }
+        var target: TargetProcess?
+        if let app = frame?.frontApp {
+            target = await wiring.probe?.process(for: app) ?? TargetProcess(pid: app.pid, startedAt: .distantPast, bundleID: app.bundleID)
+        }
+        deliver(.state(.working))
+        for (i, line) in lines.enumerated() {
+            let text = StepText.of(line)
+            deliver(.step(StepUpdate(id: i + 1, text: text, status: .active)))
+            let context = RunContext(
+                origin: .user, mode: request.mode, target: target, app: frame?.frontApp, frame: frame, table: table,
+                taskText: request.text)
+            let report = await runner.run(line, context: context) { [weak self] note in
+                await self?.note(note)
+            }
+            if report.performed {
+                memory.recordExecuted(line.command, at: clock.now())
+                let ms = Int(((report.result.postedAt ?? report.finishedAt) - report.startedAt) * 1000)
+                deliver(.step(StepUpdate(id: i + 1, text: text, status: .done, durationMs: max(0, ms))))
+                continue
+            }
+            deliver(.step(StepUpdate(id: i + 1, text: text, status: .failed)))
+            let code = report.result.code ?? .eventFailed
+            if Task.isCancelled || code == .cancelled {
+                return finish(TaskOutcome(state: .stopped, summary: nil, failure: .cancelled))
+            }
+            return finish(TaskOutcome(state: .failed, summary: nil, failure: code))
+        }
+        finish(TaskOutcome(state: .done, summary: nil, failure: nil))
+    }
+
+    private func note(_ note: RunnerNote) {
+        switch note {
+        case .confirming(let request):
+            deliver(.state(.confirming))
+            deliver(.confirm(request))
+        case .answered:
+            deliver(.state(.working))
+        }
+    }
+}
+
+extension InstantIntent {
+    /// Scrolls, clicks, keys and typing act on the shared screen and need a
+    /// frame; `open` and `stop` do not.
+    var needsFrame: Bool {
+        switch self {
+        case .open, .stop: false
+        default: true
+        }
+    }
+}
+
+extension Error {
+    /// A short code for logs (no values).
+    fileprivate var code: String {
+        if let e = self as? InstantError { return e.code }
+        return String(describing: type(of: self))
+    }
+}
