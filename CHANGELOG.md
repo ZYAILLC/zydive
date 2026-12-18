@@ -1,0 +1,103 @@
+English | [简体中文](CHANGELOG-zh.md)
+
+# Changelog
+
+All notable changes to ZyDive are listed here, newest first. Versions follow
+[Semantic Versioning](https://semver.org/).
+
+## Unreleased (0.1.0)
+
+The first version. It has not been released yet. Parts that have not been
+tested against the real services are marked *not yet tested*; see
+[What has been tested](README.md#what-has-been-tested).
+
+### Added
+
+**Tasks**
+
+- Ask by voice (hold ⌃Space) or text (⇧⌘Space) from any app; the island at
+  the top of the screen shows what was heard, each step, questions and the
+  result. Menu bar icon with Talk or Type, Live conversation, History,
+  Settings, Stop and Quit.
+- Four run modes: Background (the default, leaves your pointer alone), Take
+  over (real mouse and keyboard, off until allowed, pauses when you move),
+  Dry run (shows the steps, clicks nothing) and Guide (points things out one
+  step at a time, you do the clicking).
+- Instant commands in English and Chinese ("open Safari", "scroll down",
+  "press cmd+l", "打开备忘录", "向下滚动") that run without a model.
+- Drawing on the screen (boxes, circles, arrows, numbered steps, labels),
+  answers in the island and optional reading aloud with system voices.
+- History of finished tasks with their steps; run a task again or save it as
+  a routine that starts by its name.
+- Custom instructions, memory of your requests and stated preferences, notes
+  per app, and common words for speech recognition.
+
+**Models**
+
+- Sign in with ChatGPT to use a Plus or Pro plan without an API key
+  (*not yet tested with a real account*).
+- API keys for OpenAI, Claude (Anthropic), Google Gemini, xAI, Mistral AI,
+  OpenRouter, DeepSeek, Qwen, Doubao, Zhipu GLM / Z.ai, Kimi and MiniMax,
+  with China and International regions where a vendor has both
+  (*no vendor tested with a real key yet; all marked Unverified*).
+- Local models through Ollama or LM Studio, and OpenAI-compatible servers of
+  your own.
+- A separate, optional model for quick checks (is a step risky, is the task
+  done).
+- Live conversations with OpenAI Realtime or Gemini Live: talk while the
+  model sees the shared screen, interrupt or change your mind, and let it
+  act, draw or hand a longer job to the task model
+  (*not yet tested with the real services*).
+- Antigravity: run whole tasks with Google's `agy` command-line tool, which
+  acts only through ZyDive (*not yet tested with the real agy; not offered
+  during setup*).
+
+**Safety and privacy**
+
+- Asks first before sending, deleting, paying, typing into password fields,
+  signing in, quitting or closing, and opening websites you didn't name; no
+  answer in time means it doesn't happen. Refuses dangerous terminal
+  commands, system key combinations such as log out, and running something
+  straight after downloading it.
+- Esc twice stops everything, from any app. While a password field has the
+  keyboard, macOS hides key presses from other apps; use the island's Stop
+  button then.
+- Password fields are blacked out before a screenshot leaves the Mac, and
+  sending pauses while a password field has the keyboard. Installed password
+  managers are on the "Apps it never sees" list by default.
+- Agreement per vendor, address and kind of content before anything is
+  sent; nothing is sent until you choose a model.
+- Keys and sign-ins only in the Keychain; a local log that never holds your
+  requests, typed text, screen text, addresses, keys or tokens; diagnostics
+  export that shows its contents before saving; delete all local data.
+
+**Other AI tools**
+
+- `zydive-mcp`, an MCP server bundled with the app, lets other AI tools see
+  the screen and act through ZyDive, or hand it a whole task, with an access
+  token per tool and every action confirmed by you. Off by default
+  (*not yet tested with a real third-party tool*).
+
+**App**
+
+- First-run setup: choose your AI, see what gets sent, allow permissions,
+  try a first request as a dry run.
+- Settings: General, Models, Voice, Shortcuts (with conflict warnings),
+  Safety and privacy, App notes, About.
+- English interface by default, with Simplified Chinese; switch at any time
+  without restarting.
+- Update check and install from GitHub with a signed release manifest, hash,
+  size and developer checks, and no downgrades. Off by default; builds so far
+  contain no update key, so they never check.
+
+**Development**
+
+- Build, test, end-to-end, bench and release packaging scripts
+  (`scripts/bootstrap.sh`, `build.sh`, `test.sh`, `e2e.sh`, `bench.sh`,
+  `release/package.sh`).
+- FixtureApp, a test app the end-to-end tests drive. Tests that put windows
+  on screen, post input or capture the screen run only with
+  `ZY_LIVE_TESTS=1`.
+- Code, test data and ideas from Freefall (MIT License); see
+  [NOTICE](NOTICE).
+
