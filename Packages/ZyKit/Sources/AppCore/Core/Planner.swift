@@ -75,6 +75,12 @@ public protocol Planner: Sendable {
     func stream(_ request: PlanRequest) -> AsyncThrowingStream<PlanEvent, any Error>
 }
 
+/// A planner that can open its connection ahead of the first request.
+public protocol ConnectionPrewarming: Sendable {
+    /// Opens the connection to the model's server; sends no user content.
+    func prewarmConnection() async
+}
+
 /// What the fast judge is asked.
 public enum JudgeQuestion: Sendable {
     /// How risky is this action? Answer `{"score":0-1,"kind":"send|delete|pay|credential|quit|other"}`.

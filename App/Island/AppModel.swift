@@ -136,7 +136,7 @@ final class AppModel {
     }
 
     func start(_ text: String, mode requested: RunMode) {
-        let mode = adjustMode(requested.offeredOrBackground)
+        let mode = adjustMode(requested.offeredOrDryRun)
         update { p, now in p.beginTask(text, mode: mode, at: now) }
         guard let launcher else {
             setupMissing = true

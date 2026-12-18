@@ -14,6 +14,7 @@ import Testing
             case arm(RunMode)
             case update(TaskWatchState)
             case disarm
+            case listen(Bool)
             case stopReading
         }
         var calls: [Call] = []
@@ -32,7 +33,12 @@ import Testing
             calls.append(.disarm)
             armed = false
         }
+        func listen(_ on: Bool) {
+            calls.append(.listen(on))
+            listening = on
+        }
         func stopReading() { calls.append(.stopReading) }
+        var listening = false
     }
 
     final class Counter { var n = 0 }
@@ -188,6 +194,62 @@ import Testing
         supervisor.userStopped()
         supervisor.escapePressed()
         #expect(guards.calls == [.stopReading, .stopReading])
+    }
+
+    /// The summary is read after the task ended: the Esc watch keeps
+    /// running exactly while it is read, then stops.
+    @Test func escIsWatchedWhileTheSummaryIsReadAfterTheTask() async {
+        let guards = FakeGuards()
+        let supervisor = TaskSupervisor(guards: guards)
+        let ticket = supervisor.begin(mode: .background)
+        await supervisor.follow(ticket, Self.stream([.state(.working), Self.done])) { _ in }
+        #expect(guards.calls.last == .disarm, "nothing is read yet: no watch")
+        #expect(!guards.listening)
+        supervisor.readingChanged(true)
+        #expect(guards.calls.last == .listen(true))
+        #expect(guards.listening)
+        supervisor.readingChanged(true)
+        #expect(guards.calls.filter { $0 == .listen(true) }.count == 1, "no change, no call")
+        supervisor.readingChanged(false)
+        #expect(guards.calls.last == .listen(false))
+        #expect(!guards.listening && !guards.armed)
+    }
+
+    /// Reading that started while the task ran (a `say`) and goes on after
+    /// it ended keeps the Esc watch; while a task runs its own watch hears
+    /// Esc, so nothing else is started.
+    @Test func readingThatOutlastsTheTaskKeepsTheEscWatch() async {
+        let guards = FakeGuards()
+        let supervisor = TaskSupervisor(guards: guards)
+        let ticket = supervisor.begin(mode: .background)
+        let (events, sink) = AsyncStream<EngineEvent>.makeStream()
+        let follow = Task { await supervisor.follow(ticket, events) { _ in } }
+        sink.yield(.state(.working))
+        supervisor.readingChanged(true)
+        #expect(!guards.calls.contains(.listen(true)), "the task's own watch is running")
+        sink.yield(Self.done)
+        sink.finish()
+        await follow.value
+        #expect(Array(guards.calls.suffix(2)) == [.disarm, .listen(true)])
+        #expect(guards.listening)
+        // A new task takes the watch over; when it ends and reading is over, all stops.
+        let next = supervisor.begin(mode: .background)
+        supervisor.readingChanged(false)
+        #expect(guards.calls.last != .listen(false))
+        await supervisor.follow(next, Self.stream([Self.done])) { _ in }
+        #expect(guards.calls.last == .disarm)
+    }
+
+    /// Nothing began (the words went to no task): with reading under way
+    /// the Esc watch stays.
+    @Test func anAbandonedTicketKeepsTheEscWatchWhileReading() {
+        let guards = FakeGuards()
+        let supervisor = TaskSupervisor(guards: guards)
+        supervisor.readingChanged(true)
+        #expect(guards.calls == [.listen(true)])
+        let ticket = supervisor.begin(mode: .background)
+        supervisor.abandon(ticket)
+        #expect(Array(guards.calls.suffix(2)) == [.disarm, .listen(true)])
     }
 
     /// Lets the follow task run until `condition` holds (bounded).

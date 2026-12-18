@@ -1603,6 +1603,24 @@
         }
       }
     },
+    "island.failed.continue" : {
+      "comment" : "Continues a task that a limit stopped; the counts start again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
+        }
+      }
+    },
     "island.failed.header" : {
       "comment" : "Title when the task failed.",
       "extractionState" : "manual",
@@ -1617,6 +1635,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没做成"
+          }
+        }
+      }
+    },
+    "island.failed.limit.noProgress" : {
+      "comment" : "A task stopped after several rounds made no progress. %lld is the number of steps that ran.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped: the last few rounds made no progress. Steps done: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近几轮没有进展，已停下。已完成 %lld 步。"
+          }
+        }
+      }
+    },
+    "island.failed.limit.roundLimit" : {
+      "comment" : "A task stopped at the most rounds it may take. %lld is the number of steps that ran.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped at the round limit. Steps done: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "达到轮数上限，已停下。已完成 %lld 步。"
+          }
+        }
+      }
+    },
+    "island.failed.limit.timeLimit" : {
+      "comment" : "A task stopped at its time limit. %lld is the number of steps that ran.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped at the time limit. Steps done: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "达到时间上限，已停下。已完成 %lld 步。"
           }
         }
       }

@@ -202,6 +202,43 @@ import Testing
         #expect(r10)
     }
 
+    /// A limit (rounds, time, no progress) ends the task as failed with
+    /// Continue offered; Continue shows the task working again with its
+    /// steps kept. Other failures offer only Try again.
+    @Test func aTaskStoppedByALimitCanContinueFromTheFailedCard() {
+        var p = working()
+        p.apply(.step(StepUpdate(id: 1, text: "Click Reply", status: .done)), at: 11)
+        p.apply(
+            .finished(TaskOutcome(state: .failed, summary: nil, failure: nil, reason: .roundLimit, actionsDone: 1)),
+            at: 12)
+        #expect(p.phase == .failed)
+        #expect(p.canContinueAfterLimit)
+        #expect(p.outcome?.reason == .roundLimit && p.outcome?.actionsDone == 1)
+        let continued = p.resume(at: 13)
+        #expect(continued)
+        #expect(p.phase == .acting)
+        #expect(p.outcome == nil && !p.canContinueAfterLimit)
+        #expect(p.steps.rows.count == 1, "the steps done so far stay listed")
+        // The engine confirms; the task can be stopped and fail again as usual.
+        p.apply(.state(.starting), at: 13)
+        #expect(p.phase == .acting)
+        p.apply(.finished(TaskOutcome(state: .failed, summary: nil, failure: .notFound, reason: .failures)), at: 20)
+        #expect(p.phase == .failed)
+        #expect(!p.canContinueAfterLimit)
+        let again = p.resume(at: 21)
+        #expect(!again, "a failure that is not a limit is not continued")
+        #expect(p.phase == .failed)
+
+        for reason in [EndReason.timeLimit, .noProgress] {
+            var q = working()
+            q.apply(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil, reason: reason, actionsDone: 0)), at: 12)
+            #expect(q.canContinueAfterLimit, "\(reason)")
+        }
+        var plain = working()
+        plain.apply(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)), at: 12)
+        #expect(!plain.canContinueAfterLimit)
+    }
+
     @Test func movingAgainBeforeContinueKeepsItDisabled() {
         var p = working(.takeover)
         p.apply(.paused(.userTookOver), at: 0)

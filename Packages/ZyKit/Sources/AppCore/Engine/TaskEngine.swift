@@ -108,6 +108,15 @@ public actor TaskEngine {
         stopToken = s.register(.clearQueue) { [weak self] in await self?.stop() }
     }
 
+    /// Unhooks this engine from the process-wide stop, when another engine
+    /// takes its place (the model choice changed). The shared command
+    /// runner stays attached.
+    public func detachStopSwitch() {
+        guard let token = stopToken else { return }
+        deps.stopSwitch?.remove(token)
+        stopToken = nil
+    }
+
     // MARK: public control
 
     /// The user started talking (the island shows it listening).
@@ -176,6 +185,9 @@ public actor TaskEngine {
             return
         }
         guard machine.state == .failed, let end = lastEnd, end.reason.canContinue, var j = job else { return }
+        // The user chose to go on, as when starting a task: a stop since
+        // the limit (Esc twice to end the reading, say) does not end it.
+        if j.request.origin == .user { deps.stopSwitch?.rearm() }
         if j.request.mode.performsInput { allowInput() }
         j.ended = false
         j.rounds = 0
@@ -461,7 +473,8 @@ public actor TaskEngine {
         // However the task ends, no key or button stays down.
         if j.request.mode.performsInput, !released { await deps.runner.releaseAll() }
         move(state)
-        let outcome = TaskOutcome(state: state, summary: summary, failure: failure)
+        let outcome = TaskOutcome(
+            state: state, summary: summary, failure: failure, reason: reason, actionsDone: j.actions)
         lastEnd = EngineEnd(
             outcome: outcome, reason: reason, rounds: j.rounds, stepsDone: j.steps.filter(\.done).count,
             actions: j.actions)

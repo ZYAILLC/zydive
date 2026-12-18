@@ -58,6 +58,17 @@ enum IslandText {
         }
     }
 
+    /// Which limit stopped the task and how many steps ran, for the
+    /// failed card that offers Continue; nil for other ends.
+    static func limitKey(_ reason: EndReason?) -> String? {
+        switch reason {
+        case .roundLimit?: "island.failed.limit.roundLimit"
+        case .timeLimit?: "island.failed.limit.timeLimit"
+        case .noProgress?: "island.failed.limit.noProgress"
+        default: nil
+        }
+    }
+
     /// Keys the package builds at run time (`ConfirmBuilder`, `StepPhrase`,
     /// `IslandPresenter`), spelled out so the string check sees them in the
     /// app's sources. `IslandStringsTests` in the package checks that each

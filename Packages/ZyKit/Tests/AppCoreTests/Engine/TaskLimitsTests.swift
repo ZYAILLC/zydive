@@ -32,6 +32,49 @@ import Testing
         #expect(h.fake.requests.count == 6)
     }
 
+    /// The finished event of a limit stop says why and how far the task
+    /// got, so the island can offer Continue; Esc twice after the stop (to
+    /// end the reading of a message, say) does not stop the continued task.
+    @Test func aLimitStopSaysItCanContinueAndHowFarItGot() async throws {
+        var limits = EngineLimits()
+        limits.maxRounds = 2
+        let replies = (1...3).map { FakeReply.lines("scroll 640 400 0 \($0)") } + [.lines("done \"scrolled\"")]
+        let stop = StopSwitch()
+        let h = try await Harness(replies, judge: EngineJudge(), limits: limits, stopSwitch: stop)
+        await h.engine.attachStopSwitch()
+        Self.reacting(h)
+        await h.show()
+        await h.start("scroll down")
+        let end = await h.finish()
+        #expect(end?.reason == .roundLimit)
+        #expect(await h.drive { h.log.finished.count == 1 })
+        let outcome = try #require(h.log.finished.last?.outcome)
+        #expect(outcome.state == .failed)
+        #expect(outcome.reason == .roundLimit)
+        #expect(outcome.canContinue)
+        #expect(outcome.actionsDone == 2)
+
+        #expect(await stop.stop(.doubleEscape))
+        await h.engine.resume()
+        let again = await h.finish()
+        #expect(again?.outcome.state == .done, "\(String(describing: again?.reason))")
+        #expect(h.fake.requests.count == 4)
+        #expect(await h.drive { h.log.finished.count == 2 })
+        #expect(h.log.finished.last?.outcome.canContinue == false)
+    }
+
+    /// Ends that are not limits are not offered Continue.
+    @Test func otherEndsCannotContinue() async throws {
+        let h = try await Harness([FakeReply([.fail(QuotaError())])])
+        await h.show()
+        await h.start("anything")
+        _ = await h.finish()
+        #expect(await h.drive { h.log.finished.count == 1 })
+        let outcome = try #require(h.log.finished.last?.outcome)
+        #expect(outcome.reason == .quota)
+        #expect(!outcome.canContinue)
+    }
+
     @Test func waitingForTheUserDoesNotCountAsWorkingTime() async throws {
         var limits = EngineLimits()
         limits.maxActiveSeconds = 10

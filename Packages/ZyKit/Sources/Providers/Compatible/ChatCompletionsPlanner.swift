@@ -81,7 +81,7 @@ public struct ChatCompletionsOptions: Hashable, Sendable {
 ///
 /// Requests go through the provider transport, so consent, address and key
 /// checks apply; the reply is read by `StreamingCall`.
-public struct ChatCompletionsPlanner: Planner {
+public struct ChatCompletionsPlanner: Planner, ConnectionPrewarming {
     public let info: ModelInfo
     public let vendor: VendorDescriptor
     public let options: ChatCompletionsOptions
@@ -190,6 +190,10 @@ public struct ChatCompletionsPlanner: Planner {
     @discardableResult
     public func prewarm() async -> ConnectionWarmer.Outcome {
         await warmer.warm(vendor)
+    }
+
+    public func prewarmConnection() async {
+        await prewarm()
     }
 
     // MARK: the body

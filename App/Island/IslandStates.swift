@@ -468,7 +468,15 @@ struct ProblemIsland: View {
             .padding(.top, 6)
             .padding(.bottom, 16)
             HStack(spacing: 8) {
-                if failed {
+                if failed, p.canContinueAfterLimit {
+                    Button(action: model.dismiss) { Text(model.l10n("island.failed.close")) }
+                        .buttonStyle(IslandButtonStyle())
+                    Button { model.runAgain() } label: { Text(model.l10n("island.failed.retry")) }
+                        .buttonStyle(IslandButtonStyle())
+                        .disabled(model.setupMissing)
+                    Button(action: model.resume) { Text(model.l10n("island.failed.continue")) }
+                        .buttonStyle(IslandButtonStyle(kind: .primary))
+                } else if failed {
                     Button(action: model.dismiss) { Text(model.l10n("island.failed.close")) }
                         .buttonStyle(IslandButtonStyle())
                     Button { model.runAgain() } label: { Text(model.l10n("island.failed.retry")) }
@@ -490,6 +498,9 @@ struct ProblemIsland: View {
         guard p.phase == .failed else { return model.l10n("island.unverified.title") }
         if model.setupMissing { return model.l10n("island.failed.noModel") }
         if let vendor = p.quotaVendor { return model.l10n("island.failed.quota", vendor) }
+        if let o = p.outcome, o.canContinue, let key = IslandText.limitKey(o.reason) {
+            return model.l10n(key, o.actionsDone ?? 0)
+        }
         return model.l10n(IslandText.failureKey(p.outcome?.failure))
     }
 }

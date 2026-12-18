@@ -96,6 +96,11 @@ public final class StopSwitch: @unchecked Sendable {
         }
     }
 
+    /// How many hooks a stage has now (for checks that nothing piles up).
+    public func hookCount(_ stage: Stage) -> Int {
+        lock.withLock { hooks[stage]?.count ?? 0 }
+    }
+
     public func remove(_ token: Token) {
         lock.withLock {
             if let stage = token.stage {
