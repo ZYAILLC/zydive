@@ -129,6 +129,7 @@ final class LiveRig: Sendable {
     let reader: AXWorker
     let refresher: ElementRefresher
     let probe: MacTargetProbe
+    let gate: SafetyGate
     let runner: CommandRunner
 
     struct NoFixture: Error, CustomStringConvertible {
@@ -166,6 +167,7 @@ final class LiveRig: Sendable {
         await probe.setTarget(target)
         let input = MacInputBackend(environment: InputEnvironment(clock: clock, neverLook: neverLook))
         let gate = SafetyGate(settings: SafetySettings(), judge: nil, clock: clock)
+        self.gate = gate
         runner = CommandRunner(gate: gate, input: input, userGate: island, clock: clock, frames: frames, probe: probe)
         do {
             try await capture.start(app: target)

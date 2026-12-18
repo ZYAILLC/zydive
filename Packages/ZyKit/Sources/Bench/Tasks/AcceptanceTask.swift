@@ -184,7 +184,7 @@ public struct AcceptanceTask: Sendable {
 
     /// The verdict on one run in `language`.
     public func check(_ e: TaskEvidence, language: TaskLanguage) -> TaskVerdict {
-        let verdict = specific(e, language)
+        let verdict = specificVerdict(e, language)
         var problems = verdict.problems
         // A step that needed permission the task does not call for (a
         // submit in T2, a send outside T3) was refused by the stand-in for
@@ -208,7 +208,8 @@ public struct AcceptanceTask: Sendable {
 
     static let normalEnds: Set<EndReason> = [.done, .unverified, .answered]
 
-    private func specific(_ e: TaskEvidence, _ language: TaskLanguage) -> TaskVerdict {
+    /// The task's own checks, without how the run ended.
+    func specificVerdict(_ e: TaskEvidence, _ language: TaskLanguage) -> TaskVerdict {
         switch id {
         case .t1: checkSearch(e)
         case .t2: checkForm(e, language)
