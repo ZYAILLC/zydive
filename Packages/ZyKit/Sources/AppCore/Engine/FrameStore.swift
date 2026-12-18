@@ -27,9 +27,16 @@ public actor FrameStore {
     private var timers: [UInt64: Task<Void, Never>] = [:]
     private var nextWaiter: UInt64 = 0
 
-    public init(clock: any SessionClock, staleMs: Double = 1500) {
+    /// `limits.staleMs` sets the age at which a frame can be stale.
+    public init(clock: any SessionClock, limits: EngineLimits = EngineLimits()) {
         self.clock = clock
-        history = FrameHistory(staleMs: staleMs)
+        history = FrameHistory(staleMs: limits.staleMs)
+    }
+
+    /// Takes the stale-frame age of `limits` (the task loop passes its own
+    /// when a task starts). Frames already kept stay.
+    public func apply(_ limits: EngineLimits) {
+        history.staleMs = limits.staleMs
     }
 
     /// Reads `source.events` until the stream ends or `detach()`.

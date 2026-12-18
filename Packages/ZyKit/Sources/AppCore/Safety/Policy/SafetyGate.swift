@@ -14,7 +14,8 @@ struct LineFacts: Sendable {
     /// What the line lands on: the `#N` element, the element read again
     /// under a click, or the focused element for typing, Return and Space.
     let targets: [RuleElement]
-    /// Typing into a password field (or while secure input is on).
+    /// Typing, pasting or pressing character keys into a password field (or
+    /// while secure input is on).
     let secure: Bool
     /// Keys and buttons down while it runs (held by lines that ran, and by
     /// earlier lines of the round), as the rules name them.
@@ -212,19 +213,38 @@ public actor SafetyGate {
             roundFocus: roundFocus)
     }
 
-    /// A key press that puts text into the focused field: paste (⌘V, ⌃V)
-    /// or a single character key, with Shift at most. Into a
+    /// A key press or hold that puts text into the focused field. Into a
     /// password field it asks like typing does (the ported rules only see
     /// typed text).
+    ///
+    /// - With Command or Control down it is a shortcut, not text, except
+    ///   paste (V).
+    /// - Otherwise any character key counts (letters, digits, punctuation,
+    ///   Space), whatever else is down: `press h+u+n+t+e+r` types key by key,
+    ///   Shift and Option change the character (Option+P types π), and
+    ///   `hold a` repeats it.
+    /// - Keys that type nothing (Return, Tab, arrows, Escape, Delete,
+    ///   function keys, modifiers alone) do not count.
     static func pressEntersText(_ command: Command) -> Bool {
-        guard case .press(let keys) = command else { return false }
-        let mods = Set(keys.filter(Keys.isModifier))
-        let rest = keys.filter { !Keys.isModifier($0) }
-        guard rest.count == 1, let key = rest.first?.lowercased() else { return false }
-        if key == "v", mods.contains("cmd") || mods.contains("control") { return true }
-        guard mods.isSubset(of: ["shift"]), key.unicodeScalars.count == 1, let c = key.unicodeScalars.first else {
-            return false
+        let keys: [String]
+        switch command {
+        case .press(let k): keys = k.map { $0.lowercased() }
+        case .hold(let k): keys = [k.lowercased()]
+        default: return false
         }
+        let rest = keys.filter { !Keys.isModifier($0) }
+        if keys.contains(where: chordModifiers.contains) { return rest.contains("v") }
+        return rest.contains(where: producesCharacter)
+    }
+
+    /// Modifiers that turn a character key into a shortcut.
+    static let chordModifiers: Set<String> = ["cmd", "rightcmd", "control", "rightcontrol"]
+
+    /// A key that types a character: Space, or a one-character key name
+    /// (letters, digits, punctuation).
+    static func producesCharacter(_ key: String) -> Bool {
+        if key == "space" { return true }
+        guard key.unicodeScalars.count == 1, let c = key.unicodeScalars.first else { return false }
         return !CharacterSet.whitespacesAndNewlines.contains(c) && !CharacterSet.controlCharacters.contains(c)
     }
 

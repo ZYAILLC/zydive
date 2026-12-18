@@ -37,7 +37,8 @@ public actor CommandRunner {
     private let frames: FrameStore?
     private let probe: (any TargetProbe)?
     private let stopSwitch: StopSwitch?
-    private let staleRadius: Int
+    /// Pixels around a command's point that count for the stale-frame check.
+    public private(set) var staleRadius: Int
 
     private var seen = SeenCommands()
     private var generation: UInt64 = 0
@@ -49,7 +50,8 @@ public actor CommandRunner {
 
     public init(
         gate: SafetyGate, input: any InputBackend, userGate: any UserGate, clock: any SessionClock,
-        frames: FrameStore? = nil, probe: (any TargetProbe)? = nil, stopSwitch: StopSwitch? = nil, staleRadius: Int = 48
+        frames: FrameStore? = nil, probe: (any TargetProbe)? = nil, stopSwitch: StopSwitch? = nil,
+        limits: EngineLimits = EngineLimits()
     ) {
         self.gate = gate
         self.input = input
@@ -58,7 +60,13 @@ public actor CommandRunner {
         self.frames = frames
         self.probe = probe
         self.stopSwitch = stopSwitch
-        self.staleRadius = staleRadius
+        staleRadius = limits.staleRadius
+    }
+
+    /// Takes the stale-check radius of `limits` (the task loop passes its
+    /// own when a task starts).
+    public func apply(_ limits: EngineLimits) {
+        staleRadius = limits.staleRadius
     }
 
     private var stopToken: StopSwitch.Token?

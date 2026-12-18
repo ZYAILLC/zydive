@@ -135,6 +135,8 @@ public actor TaskEngine {
         lastEnd = nil
         interrupt = nil
         move(.starting)
+        await deps.frames.apply(limits)
+        await deps.runner.apply(limits)
         await deps.runner.beginTask()
         loopTask = Task { await self.loop(id) }
         return true
