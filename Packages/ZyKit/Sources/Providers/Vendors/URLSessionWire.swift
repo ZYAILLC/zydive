@@ -54,11 +54,70 @@ public final class URLSessionWire: NetworkWire, Sendable {
             task.cancel()
         }
     }
+
+    /// Opens a WebSocket and returns once the handshake succeeded. A
+    /// refused handshake throws `SocketFailure.handshake` with the status.
+    public func openSocket(_ request: ClearedRequest) async throws -> any SocketConnection {
+        let task = session.webSocketTask(with: request.urlRequest)
+        task.maximumMessageSize = 16 << 20
+        let relay = relay
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (opened: CheckedContinuation<Void, any Error>) in
+                relay.registerSocket(task.taskIdentifier, opened: opened)
+                task.resume()
+            }
+        } onCancel: {
+            task.cancel(with: .goingAway, reason: nil)
+        }
+        return WebSocketConnection(task: task)
+    }
+}
+
+/// An open `URLSessionWebSocketTask`.
+final class WebSocketConnection: SocketConnection {
+    private let task: URLSessionWebSocketTask
+
+    init(task: URLSessionWebSocketTask) {
+        self.task = task
+    }
+
+    func send(_ text: String) async throws {
+        do {
+            try await task.send(.string(text))
+        } catch {
+            throw failure(error)
+        }
+    }
+
+    func receive() async throws -> String {
+        let message: URLSessionWebSocketTask.Message
+        do {
+            message = try await task.receive()
+        } catch {
+            throw failure(error)
+        }
+        switch message {
+        case .string(let text): return text
+        case .data(let data): return String(decoding: data, as: UTF8.self)
+        @unknown default: return ""
+        }
+    }
+
+    func close() {
+        task.cancel(with: .goingAway, reason: nil)
+    }
+
+    /// A closed socket as `SocketFailure.closed`; cancellation stays as is.
+    private func failure(_ error: any Error) -> any Error {
+        if let url = error as? URLError, url.code == .cancelled { return CancellationError() }
+        if task.closeCode != .invalid { return SocketFailure.closed(code: task.closeCode.rawValue) }
+        return error
+    }
 }
 
 /// The session delegate: hands each task's response, body pieces and end
 /// to whoever opened it.
-final class WireRelay: NSObject, URLSessionDataDelegate, Sendable {
+final class WireRelay: NSObject, URLSessionDataDelegate, URLSessionWebSocketDelegate, Sendable {
     private struct Pending {
         var head: CheckedContinuation<WireResponse, any Error>?
         /// Handed out with the response, then dropped here, so that a caller
@@ -68,6 +127,16 @@ final class WireRelay: NSObject, URLSessionDataDelegate, Sendable {
     }
 
     private let pending = Mutex<[Int: Pending]>([:])
+    /// WebSockets waiting for their handshake.
+    private let openingSockets = Mutex<[Int: CheckedContinuation<Void, any Error>]>([:])
+
+    func registerSocket(_ id: Int, opened: CheckedContinuation<Void, any Error>) {
+        openingSockets.withLock { $0[id] = opened }
+    }
+
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
+        openingSockets.withLock { $0.removeValue(forKey: webSocketTask.taskIdentifier) }?.resume()
+    }
 
     func register(
         _ id: Int, head: CheckedContinuation<WireResponse, any Error>, body: AsyncThrowingStream<Data, any Error>,
@@ -103,6 +172,18 @@ final class WireRelay: NSObject, URLSessionDataDelegate, Sendable {
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+        if let opened = openingSockets.withLock({ $0.removeValue(forKey: task.taskIdentifier) }) {
+            if let http = task.response as? HTTPURLResponse, !(100..<200).contains(http.statusCode) {
+                var headers: [String: String] = [:]
+                for (name, value) in http.allHeaderFields {
+                    if let name = name as? String, let value = value as? String { headers[name.lowercased()] = value }
+                }
+                opened.resume(throwing: SocketFailure.handshake(status: http.statusCode, headers: headers))
+            } else {
+                opened.resume(throwing: error ?? URLError(.badServerResponse))
+            }
+            return
+        }
         guard let entry = pending.withLock({ $0.removeValue(forKey: task.taskIdentifier) }) else { return }
         if let head = entry.head {
             head.resume(throwing: error ?? URLError(.badServerResponse))

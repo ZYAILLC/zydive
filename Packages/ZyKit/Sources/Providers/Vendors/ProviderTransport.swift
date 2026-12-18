@@ -74,6 +74,9 @@ public struct WireResponse: Sendable {
 /// Sends cleared requests. `URLSessionWire` in the app; recording fakes in tests.
 public protocol NetworkWire: Sendable {
     func open(_ request: ClearedRequest) async throws -> WireResponse
+    /// Opens a WebSocket (realtime sessions). Wires that only speak HTTP
+    /// keep the default, which refuses.
+    func openSocket(_ request: ClearedRequest) async throws -> any SocketConnection
 }
 
 /// Why the transport did not send a request. Carries codes only.
@@ -162,6 +165,41 @@ public struct ProviderTransport: Sendable {
         } catch let refusal as TransportRefusal {
             await record(vendor, outcome: "refused", reason: refusal.code, start: start)
             throw refusal
+        } catch {
+            await record(vendor, outcome: "failed", reason: (error as? URLError).map { "url_\(-$0.code.rawValue)" } ?? "error", start: start)
+            throw error
+        }
+    }
+
+    /// Opens a WebSocket to `vendor` (realtime sessions) after the same
+    /// checks as `send`: the request must be a GET below the vendor's base
+    /// address, and the user must have agreed to every kind of content the
+    /// session will carry. The address goes from https to wss (http to ws
+    /// for this Mac) only after the checks. The returned socket checks the
+    /// consent again before every message it sends.
+    public func openSocket(_ request: ProviderRequest, to vendor: VendorDescriptor) async throws -> ProviderSocket {
+        let start = clock()
+        do {
+            guard request.method == .get, request.body == nil else { throw TransportRefusal.pathNotAllowed }
+            let cleared = try await clear(request, for: vendor)
+            guard let base = vendor.baseURL, let url = cleared.urlRequest.url, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            else { throw TransportRefusal.pathNotAllowed }
+            parts.scheme = parts.scheme == "http" ? "ws" : "wss"
+            var upgraded = cleared.urlRequest
+            upgraded.url = parts.url
+            let connection = try await wire.openSocket(ClearedRequest(urlRequest: upgraded, vendor: vendor.id))
+            await record(vendor, outcome: "socket_open", start: start)
+            return ProviderSocket(
+                vendor: vendor.id, connection: connection, consents: consents,
+                scope: ConsentScope(vendor: vendor.id, address: base, categories: request.carries))
+        } catch let refusal as TransportRefusal {
+            await record(vendor, outcome: "refused", reason: refusal.code, start: start)
+            throw refusal
+        } catch let failure as SocketFailure {
+            var status: Int?
+            if case .handshake(let s, _) = failure { status = s }
+            await record(vendor, outcome: "failed", status: status, reason: "socket", start: start)
+            throw failure
         } catch {
             await record(vendor, outcome: "failed", reason: (error as? URLError).map { "url_\(-$0.code.rawValue)" } ?? "error", start: start)
             throw error
