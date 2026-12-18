@@ -1,5 +1,1320 @@
 {
   "sourceLanguage" : "en",
-  "strings" : {},
+  "strings" : {
+    "history.action.clear" : {
+      "comment" : "Button at the bottom of the History list: delete every task (asks first).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear history…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部清除…"
+          }
+        }
+      }
+    },
+    "history.action.delete" : {
+      "comment" : "Button and menu item: delete this task from History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "history.action.renameRoutine" : {
+      "comment" : "Button shown instead of Save as routine when the task is already saved as one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename routine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名常用"
+          }
+        }
+      }
+    },
+    "history.action.runAgain" : {
+      "comment" : "Button: start the same request again as a new task.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run again"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再做一次"
+          }
+        }
+      }
+    },
+    "history.action.saveRoutine" : {
+      "comment" : "Button: save the task as a routine to run again by name. Also the title of the naming sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as routine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存为常用"
+          }
+        }
+      }
+    },
+    "history.cancel" : {
+      "comment" : "Cancel button in History alerts and sheets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "history.clear.confirm" : {
+      "comment" : "Destructive button in the alert: delete every task from History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear All"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部清除"
+          }
+        }
+      }
+    },
+    "history.clear.message" : {
+      "comment" : "Message of the alert before deleting every task from History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every task is removed from this Mac. This can’t be undone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会从这台 Mac 上删除所有任务，无法撤销。"
+          }
+        }
+      }
+    },
+    "history.clear.title" : {
+      "comment" : "Title of the alert before deleting every task from History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all history?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除全部历史？"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.credential" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (credential).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved sharing sign-in details"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了填写登录信息"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.delete" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (delete).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved deleting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了删除"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.other" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (other).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved the action"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了这个操作"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.password" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (password).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved typing a password"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了输入密码"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.pay" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (pay).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved paying"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了付款"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.quit" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (quit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved quitting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了退出"
+          }
+        }
+      }
+    },
+    "history.confirm.allowed.send" : {
+      "comment" : "Timeline row: the user said yes to a confirmation (send).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You approved sending"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你允许了发送"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.credential" : {
+      "comment" : "Timeline row: the user said no to a confirmation (credential).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined sharing sign-in details"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了填写登录信息"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.delete" : {
+      "comment" : "Timeline row: the user said no to a confirmation (delete).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined deleting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了删除"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.other" : {
+      "comment" : "Timeline row: the user said no to a confirmation (other).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined the action"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了这个操作"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.password" : {
+      "comment" : "Timeline row: the user said no to a confirmation (password).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined typing a password"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了输入密码"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.pay" : {
+      "comment" : "Timeline row: the user said no to a confirmation (pay).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined paying"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了付款"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.quit" : {
+      "comment" : "Timeline row: the user said no to a confirmation (quit).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined quitting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了退出"
+          }
+        }
+      }
+    },
+    "history.confirm.declined.send" : {
+      "comment" : "Timeline row: the user said no to a confirmation (send).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined sending"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了发送"
+          }
+        }
+      }
+    },
+    "history.confirm.target" : {
+      "comment" : "Under a confirmation: the button or item it was for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    },
+    "history.confirm.targetInApp" : {
+      "comment" : "Under a confirmation: %1$@ is the button or item it was for, %2$@ the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” in %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@里的“%1$@”"
+          }
+        }
+      }
+    },
+    "history.confirm.unanswered" : {
+      "comment" : "Timeline row: a confirmation got no answer; the step did not run.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer in time, so it didn’t run"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有及时回答，没有执行"
+          }
+        }
+      }
+    },
+    "history.day.today" : {
+      "comment" : "History list heading for tasks from today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "history.day.yesterday" : {
+      "comment" : "History list heading for tasks from yesterday.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨天"
+          }
+        }
+      }
+    },
+    "history.empty.detail" : {
+      "comment" : "History window with no tasks, second line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished tasks show up here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成的任务会显示在这里。"
+          }
+        }
+      }
+    },
+    "history.empty.offDetail" : {
+      "comment" : "History window while History is turned off, second line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks aren’t kept. You can turn History on in Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务不会被保存。可以在设置里打开历史。"
+          }
+        }
+      }
+    },
+    "history.empty.offTitle" : {
+      "comment" : "History window while History is turned off in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History is off"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史已关闭"
+          }
+        }
+      }
+    },
+    "history.empty.title" : {
+      "comment" : "History window with no tasks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No history yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有历史"
+          }
+        }
+      }
+    },
+    "history.footer" : {
+      "comment" : "Footer of the History window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History stays on this Mac. Screenshots, recordings and typed text aren’t kept."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史只存在这台 Mac 上，不保存截图、录音和输入的内容。"
+          }
+        }
+      }
+    },
+    "history.list.appsJoiner" : {
+      "comment" : "Separator between app names under a History list row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "、"
+          }
+        }
+      }
+    },
+    "history.list.label" : {
+      "comment" : "Accessibility label of the History task list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务"
+          }
+        }
+      }
+    },
+    "history.meta.joiner" : {
+      "comment" : "Separator between the parts of the line under a task's title (time, duration, mode, model).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "，"
+          }
+        }
+      }
+    },
+    "history.meta.minutes" : {
+      "comment" : "How long a task took: %1$lld minutes and %2$lld seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min %2$lld s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用时 %1$lld 分 %2$lld 秒"
+          }
+        }
+      }
+    },
+    "history.meta.seconds" : {
+      "comment" : "How long a task took, under 1 minute.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "用时 %lld 秒"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "history.meta.today" : {
+      "comment" : "When a task ran today. %@ is the time, such as 10:26.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天 %@"
+          }
+        }
+      }
+    },
+    "history.meta.yesterday" : {
+      "comment" : "When a task ran yesterday. %@ is the time, such as 10:26.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昨天 %@"
+          }
+        }
+      }
+    },
+    "history.note.busy" : {
+      "comment" : "Note while Run again waits for the running task.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A task is running. Run again when it ends."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有任务正在进行，结束后再试。"
+          }
+        }
+      }
+    },
+    "history.note.redacted" : {
+      "comment" : "Note on a task whose request had a secret hidden.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of this request looked like a password, code or key and was hidden, so it can’t be run again or saved as a routine."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个请求里有像密码、验证码或密钥的内容，已隐藏，所以不能再做一次，也不能存为常用。"
+          }
+        }
+      }
+    },
+    "history.note.saveFailed" : {
+      "comment" : "Shown when writing History to disk failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History couldn’t be saved on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史没能保存到这台 Mac 上。"
+          }
+        }
+      }
+    },
+    "history.origin.agy" : {
+      "comment" : "Note on a task Antigravity asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity asked for this. Run again starts it as your own request, with the usual confirmations."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个任务由 Antigravity 发起。“再做一次”会把它作为你自己的请求重新开始，照常询问确认。"
+          }
+        }
+      }
+    },
+    "history.origin.live" : {
+      "comment" : "Note on a task the realtime voice model asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The realtime conversation asked for this. Run again starts it as your own request, with the usual confirmations."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个任务由实时对话发起。“再做一次”会把它作为你自己的请求重新开始，照常询问确认。"
+          }
+        }
+      }
+    },
+    "history.origin.tool" : {
+      "comment" : "Note on a task another AI tool asked for. %@ is the name the tool gave itself.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another AI tool (%@) asked for this. Run again starts it as your own request, with the usual confirmations."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个任务由其他 AI 工具（%@）发起。“再做一次”会把它作为你自己的请求重新开始，照常询问确认。"
+          }
+        }
+      }
+    },
+    "history.routine.detail" : {
+      "comment" : "Explanation in the Save as routine sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A routine keeps the request and its step names, never what was typed or the screen. Sends and deletes still ask you first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常用任务只保存请求和步骤名称，不保存输入的内容和屏幕。发送、删除仍会先问你。"
+          }
+        }
+      }
+    },
+    "history.routine.error.duplicate" : {
+      "comment" : "Error in the Save as routine sheet: the name is taken.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A routine with this name already exists."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有同名的常用任务。"
+          }
+        }
+      }
+    },
+    "history.routine.error.empty" : {
+      "comment" : "Error in the Save as routine sheet: the name is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a name."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入名称。"
+          }
+        }
+      }
+    },
+    "history.routine.error.save" : {
+      "comment" : "Error in the Save as routine sheet: writing failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The routine couldn’t be saved."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没能保存常用任务。"
+          }
+        }
+      }
+    },
+    "history.routine.name" : {
+      "comment" : "Label of the routine name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
+          }
+        }
+      }
+    },
+    "history.routine.save" : {
+      "comment" : "Button in the Save as routine sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        }
+      }
+    },
+    "history.routine.saved" : {
+      "comment" : "Note on a task saved as a routine. %@ is the routine's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved as routine “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存为常用“%@”。"
+          }
+        }
+      }
+    },
+    "history.search.label" : {
+      "comment" : "Accessibility label of the search field in History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search history"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索历史"
+          }
+        }
+      }
+    },
+    "history.search.none" : {
+      "comment" : "Shown in the History list when the search finds nothing. %@ is what the user typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches “%@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到“%@”。"
+          }
+        }
+      }
+    },
+    "history.search.placeholder" : {
+      "comment" : "Placeholder of the search field in History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
+          }
+        }
+      }
+    },
+    "history.status.declined" : {
+      "comment" : "How a task ended: the user declined a confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You declined"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你拒绝了"
+          }
+        }
+      }
+    },
+    "history.status.done" : {
+      "comment" : "How a task ended, in the History list: it finished.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "history.status.failed" : {
+      "comment" : "How a task ended: it failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t finish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没做成"
+          }
+        }
+      }
+    },
+    "history.status.stopped" : {
+      "comment" : "How a task ended: the user stopped it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You stopped it"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你停止了"
+          }
+        }
+      }
+    },
+    "history.status.unverified" : {
+      "comment" : "How a task ended: the model said it finished but the check could not confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not confirmed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能确认"
+          }
+        }
+      }
+    },
+    "history.step.failed" : {
+      "comment" : "Under a step that failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn’t work"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没成功"
+          }
+        }
+      }
+    },
+    "history.step.passwordNotKept" : {
+      "comment" : "Under a step that typed into a password field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was typed isn’t kept"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入的内容不保存"
+          }
+        }
+      }
+    },
+    "history.step.planned" : {
+      "comment" : "Under a step a dry run listed without running it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划的步骤"
+          }
+        }
+      }
+    },
+    "history.step.seconds" : {
+      "comment" : "Time a step took, such as 0.8 s. %@ is the number of seconds with one decimal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 秒"
+          }
+        }
+      }
+    },
+    "history.step.skipped" : {
+      "comment" : "Under a step that did not run (the task stopped first).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn’t run"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有执行"
+          }
+        }
+      }
+    },
+    "history.step.times" : {
+      "comment" : "Under a step that stands for several actions in a row (three scrolls).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 次"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "history.step.wouldAsk" : {
+      "comment" : "Under a step a dry run listed that would ask for confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Would ask you first"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行前会先问你"
+          }
+        }
+      }
+    },
+    "history.timeline.label" : {
+      "comment" : "Accessibility label of a task's timeline.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步骤"
+          }
+        }
+      }
+    },
+    "history.window.title" : {
+      "comment" : "Title of the History window (Window menu, Mission Control).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史"
+          }
+        }
+      }
+    },
+    "history.youSaid" : {
+      "comment" : "Label before the request in the user's own words. Keep the trailing space in English.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You said: "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你说："
+          }
+        }
+      }
+    }
+  },
   "version" : "1.0"
 }

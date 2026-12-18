@@ -10,12 +10,17 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let l10n: L10n
     private let model: AppModel
     private let openTextBox: () -> Void
+    private let openHistory: () -> Void
     private let openSettings: () -> Void
 
-    init(l10n: L10n, model: AppModel, openTextBox: @escaping () -> Void, openSettings: @escaping () -> Void) {
+    init(
+        l10n: L10n, model: AppModel, openTextBox: @escaping () -> Void, openHistory: @escaping () -> Void,
+        openSettings: @escaping () -> Void
+    ) {
         self.l10n = l10n
         self.model = model
         self.openTextBox = openTextBox
+        self.openHistory = openHistory
         self.openSettings = openSettings
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
@@ -33,11 +38,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if model.taskRunning {
             menu.addItem(entry(l10n("common.menu.stop"), #selector(stopTask)))
         }
-        // Live conversations and history come with their own windows;
-        // until then the entries show, disabled.
+        // Live conversations come with their own window; until then the
+        // entry shows, disabled.
         menu.addItem(entry(l10n("common.menu.live"), nil))
         menu.addItem(.separator())
-        menu.addItem(entry(l10n("common.menu.history"), nil))
+        menu.addItem(entry(l10n("common.menu.history"), #selector(showHistory)))
         menu.addItem(entry(l10n("common.menu.settings"), #selector(showSettings), key: ","))
         menu.addItem(.separator())
         let quit = NSMenuItem(
@@ -58,6 +63,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func talkOrType() { openTextBox() }
 
     @objc private func stopTask() { model.stop() }
+
+    @objc private func showHistory() { openHistory() }
 
     @objc private func showSettings() { openSettings() }
 
