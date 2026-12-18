@@ -22,6 +22,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var settings: SettingsModel?
     private var settingsWindow: SettingsWindowController?
     private var neverLook: NeverLookGuard?
+    /// The agent: instant commands, the task loop, the Mac side.
+    private(set) var launcher: AgentLauncher?
+    private var voice: VoiceInput?
 
     /// Remembers that moving the talk shortcut was announced once.
     static let talkMovedKey = "shortcuts.talkMoved"
@@ -38,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             openSettings: { [weak self] in self?.showSettings() })
         self.statusMenu = statusMenu
         startSettings(island: island, statusMenu: statusMenu)
+        startAgent()
         if case .show(let step) = OnboardingLaunch.decide(settings: store.current, progress: onboardingProgress.current) {
             showOnboarding(at: step)
         }
@@ -109,12 +113,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Connects the island to the agent and voice input.
+    private func startAgent() {
+        guard let neverLook else { return }
+        let launcher = AgentLauncher(model: model, effects: effects, settings: store, neverLook: neverLook, l10n: .shared)
+        launcher.onSetupProblem = { [weak self] _ in
+            // Choose a model, agree to send to it, or sign in again: Settings, Models.
+            self?.model.markSetupMissing()
+            self?.showSettings()
+        }
+        model.launcher = launcher
+        model.onPrepare = { [weak launcher] in launcher?.prepare() }
+        model.onRelax = { [weak launcher] in launcher?.relax() }
+        self.launcher = launcher
+        let voice = VoiceInput(model: model, launcher: launcher, readAloud: effects.readAloud, neverLook: neverLook)
+        voice.settings = store.current.voice
+        effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
+        model.onTalk = { [weak voice] in voice?.toggle() }
+        self.voice = voice
+    }
+
     private func shortcut(_ event: ShortcutBinder.Event) {
         switch event {
         case .talk(.start):
-            // Until voice input is connected, talking opens the text box.
-            if let talk = model.onTalk { talk() } else { island?.takeKeyboard() }
-        case .talk(.finish), .live:
+            if let voice { voice.keyDown() } else { island?.takeKeyboard() }
+        case .talk(.finish):
+            voice?.keyUp()
+        case .live:
             break
         case .openBox:
             island?.takeKeyboard()
@@ -135,6 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        launcher?.shutdown()
         island?.stop()
         effects.shortcuts?.unregisterAll()
         neverLook?.stop()

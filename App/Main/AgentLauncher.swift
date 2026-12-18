@@ -1,0 +1,343 @@
+import AppCore
+import AppKit
+import ApplicationServices
+import MacBridge
+import Providers
+import Synchronization
+
+/// Wires the island to the agent: requests go to `AgentSession` (instant
+/// commands, the task loop), every action through the one command runner,
+/// its safety gate and the Mac input backend. Capture runs only while a
+/// request may come or a task runs. Esc twice, the Stop button, the stop
+/// shortcut and quitting all stop through the same switch.
+@MainActor
+final class AgentLauncher: TaskLauncher {
+    private weak var model: AppModel?
+    private let effects: SettingsEffectRouter
+    private let l10n: L10n
+    let session: AgentSession
+    private let taskModels: TaskModels?
+    private let clock: SystemSessionClock
+    private let stopSignal: InputStopSignal
+    private let input: TakeoverInputBackend
+    private let mask: PasswordMask
+    private let relay: StopRelay
+    private let tap: UserInputTap
+    private let crashRelease: CrashRelease
+    private let names: CatalogResolver
+    private var secureWatch: Task<Void, Never>?
+    private var tapRunning = false
+    /// The task's mode and target, for the takeover watch.
+    private var taskMode: RunMode = .background
+    /// The next request came from speech recognition ("open X" then
+    /// forgives a misheard app name a little more).
+    var nextRequestSpoken = false
+    /// Called when the chosen model cannot be used (no model, consent, sign-in).
+    var onSetupProblem: (ModelSetupProblem) -> Void = { _ in }
+
+    init(model: AppModel, effects: SettingsEffectRouter, settings: SettingsStore, neverLook: NeverLookGuard, l10n: L10n) {
+        self.model = model
+        self.effects = effects
+        self.l10n = l10n
+        let names = CatalogResolver()
+        self.names = names
+        let clock = SystemSessionClock()
+        self.clock = clock
+        let stopSignal = InputStopSignal()
+        self.stopSignal = stopSignal
+        let held = HeldKeysRecord.standard()
+        // Keys or buttons left down by a crash or forced quit last time.
+        StrayModifiers.release(record: held, poster: CGEventPoster(stop: InputStopSignal()))
+
+        // Capture of the shared screen or app, password fields blacked out,
+        // never-look apps left out.
+        let mask = PasswordMask.live(neverLook: neverLook)
+        self.mask = mask
+        let capture = ScreenCapture(clock: clock, masker: mask)
+        let reader = AXWorker()
+        let feed = ElementFeed(clock: clock)
+        let refresher = ElementRefresher(reader: reader, feed: feed)
+        let probe = MacTargetProbe(reader: reader)
+        let screen = AppScreen(capture: capture) { frame in
+            guard let app = frame.frontApp, app.pid != getpid(), let target = ProcessLookup.target(pid: app.pid) else {
+                return
+            }
+            mask.setTarget(target)
+            await probe.setTarget(target)
+            await refresher.frameArrived(
+                ElementReadRequest(
+                    frameSeq: frame.seq, mapping: frame.mapping, target: target, neverRead: neverLook.list.bundleIDs))
+        }
+        let frames = FrameStore(clock: clock)
+
+        // Input: background and takeover, the hold watchdog, the held-keys record.
+        let environment = InputEnvironment(clock: clock, stop: stopSignal, neverLook: neverLook, heldRecord: held)
+        let input = Takeover.makeBackend(environment)
+        self.input = input
+        input.watchdog.start()
+        let backend = input.backend
+        crashRelease = CrashRelease(release: CrashRelease.blocking { await backend.releaseAll() })
+        crashRelease.install()
+
+        let gate = SafetyGate(settings: effects.engine.safety, judge: nil, clock: clock)
+        let stopSwitch = StopSwitch.shared
+        let runner = CommandRunner(
+            gate: gate, input: backend, userGate: model.gate, clock: clock, frames: frames, probe: probe,
+            stopSwitch: stopSwitch)
+        let readAloud = effects.readAloud
+        let session = AgentSession(
+            AgentWiring(
+                clock: clock, screen: screen, frames: frames, elements: feed, probe: probe, gate: gate, runner: runner,
+                userGate: model.gate, stopSwitch: stopSwitch),
+            resolver: names,
+            pointer: { frame in
+                let p = CGEvent(source: nil)?.location ?? .zero
+                return Instant.pointer(globalX: p.x, globalY: p.y, mapping: frame.mapping)
+            })
+        self.session = session
+
+        // Esc twice: input stops on the tap's thread, keys are let go, then
+        // the rest of the stop runs.
+        relay = StopRelay(
+            input: stopSignal, release: { Task { await backend.releaseAll() } },
+            rest: { cause in
+                stopSwitch.trip(cause == .doubleEscape ? .doubleEscape : .stopButton)
+                Task { await session.stop() }
+            })
+        let relay = self.relay
+        tap = UserInputTap(
+            clock: clock, input: stopSignal, relay: relay,
+            handlers: UserInputTap.Handlers(
+                onTakeover: { _ in Task { await session.userTookOver() } },
+                onEscape: { readAloud?.stop(.escape) }))
+
+        // Models from the vendor table, the keychain and the ChatGPT sign-in.
+        let consents = ConsentStore(settings: settings)
+        let wire = URLSessionWire()
+        let lock = try? DataDirectory.standard().file("chatgpt-refresh.lock")
+        if lock != nil { try? DataDirectory.standard().prepare() }
+        let chatGPT = ChatGPTSession(consents: consents, wire: wire, refreshLockFile: lock)
+        taskModels = (try? VendorCatalog.bundled()).map { catalog in
+            TaskModels(
+                catalog: catalog, consents: consents, credentials: KeychainStore(), wire: wire, chatGPT: chatGPT,
+                refusedFields: StoredRefusedFields(backend: UserDefaultsSettingsBackend()))
+        }
+        Task { await frames.attach(screen) }
+        names.load()
+    }
+
+    // MARK: TaskLauncher
+
+    func start(_ text: String, mode requested: RunMode, gate: any UserGate) -> AsyncStream<EngineEvent> {
+        let engine = effects.engine
+        // Takeover needs the user's permission and a working input watch.
+        var mode = requested
+        if mode == .takeover, !engine.takeover.allowed || !startTap() { mode = .background }
+        let models = planningModels(engine.models)
+        let request = AgentRequest(
+            text, mode: mode, language: SpokenLanguage.detect(text) ?? l10n.language.rawValue,
+            spoken: nextRequestSpoken, safety: engine.safety, scope: Self.scope(engine.capture.shareScope),
+            models: models)
+        nextRequestSpoken = false
+        let (stream, sink) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
+        let session = session
+        taskMode = mode
+        tap.setTolerance(engine.takeover.tolerance)
+        tap.resetStop()
+        _ = startTap()
+        startSecureWatch()
+        Task { @MainActor [weak self] in
+            switch await session.start(request) {
+            case .started(let events, _):
+                for await e in events {
+                    sink.yield(e)
+                    self?.follow(e)
+                }
+            case .toRunningTask:
+                break
+            case .setupProblem(let problem):
+                sink.yield(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
+                self?.taskEnded()
+                self?.onSetupProblem(problem)
+            }
+            sink.finish()
+        }
+        return stream
+    }
+
+    func stop() {
+        // Input first, on this thread; then the rest of the stop.
+        stopSignal.stop()
+        if !relay.trigger(.stopButton) {
+            let session = session
+            Task { await session.stop() }
+        }
+    }
+
+    func resume() {
+        let session = session
+        _ = startTap()
+        Task { @MainActor [weak self] in
+            guard let events = await session.resume() else { return }
+            self?.model?.consume(events)
+        }
+    }
+
+    /// Explain mode: the next step is the loop continuing.
+    func nextStep() {
+        resume()
+    }
+
+    /// "Check again" after a result that could not be confirmed: the same
+    /// request once more, planned anew on a fresh screen.
+    func checkAgain() {
+        model?.runAgain()
+    }
+
+    /// Words for the running task (stop, continue, or more to do).
+    func say(_ text: String) {
+        let session = session
+        Task { await session.currentEngine?.say(text) }
+    }
+
+    /// The text box opened or the talk key went down: start capturing so an
+    /// instant command has a frame at once.
+    func prepare() {
+        let scope = Self.scope(effects.engine.capture.shareScope)
+        let session = session
+        Task { await session.warmUp(scope) }
+    }
+
+    /// The text box closed without a request.
+    func relax() {
+        let session = session
+        Task { await session.coolDown(after: 10) }
+    }
+
+    func shutdown() {
+        stopSignal.stop()
+        tap.stop()
+        secureWatch?.cancel()
+        input.watchdog.stop()
+        crashRelease.uninstall()
+        let session = session
+        let backend = input.backend
+        CrashRelease.blocking {
+            await session.stop()
+            await backend.releaseAll()
+        }()
+        mask.endSession()
+    }
+
+    // MARK: inside
+
+    private func planningModels(_ selection: ModelSelection) -> Result<PlanningModels, ModelSetupProblem> {
+        guard let taskModels else { return .failure(.unknownVendor) }
+        do {
+            return .success(try taskModels.planning(task: selection.task, judge: selection.judge, clock: clock))
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    static func scope(_ setting: ShareScopeSetting) -> ShareScope {
+        switch setting {
+        case .screen: .display(id: nil)
+        case .app(let bundleID): .app(bundleID: bundleID)
+        }
+    }
+
+    /// Starts the input watch (Esc twice, the user taking over) when the
+    /// system allows it. False when it cannot run.
+    @discardableResult
+    private func startTap() -> Bool {
+        if tapRunning { return tap.takeoverAllowed }
+        guard ListenAccess.current().canWatchKeys, tap.start() else { return false }
+        tap.startTicking()
+        tapRunning = true
+        return true
+    }
+
+    private func stopTap() {
+        guard tapRunning else { return }
+        tap.stop()
+        tapRunning = false
+    }
+
+    /// Secure input pauses the task (keys are hidden from the watch then).
+    private func startSecureWatch() {
+        secureWatch?.cancel()
+        let session = session
+        let watch = SecureInputWatch(clock: clock) { on in Task { await session.secureInputChanged(on) } }
+        secureWatch = Task { await watch.run() }
+    }
+
+    /// Keeps the takeover watch in step with the task.
+    private func follow(_ event: EngineEvent) {
+        switch event {
+        case .state(let s):
+            tap.setTask(TakeoverWatch.TaskContext(state: s, mode: taskMode, target: targetPID))
+        case .finished:
+            taskEnded()
+        default:
+            break
+        }
+    }
+
+    private var targetPID: pid_t? { FrontApp.pid() }
+
+    private func taskEnded() {
+        tap.setTask(TakeoverWatch.TaskContext())
+        stopTap()
+        secureWatch?.cancel()
+        secureWatch = nil
+    }
+}
+
+/// The capture as the agent sees it: frames go on to the frame store, and
+/// the element read of each frame starts before the frame is passed on.
+final class AppScreen: ScreenSource {
+    let events: AsyncStream<ScreenEvent>
+    private let capture: ScreenCapture
+    private let task: Task<Void, Never>
+
+    init(capture: ScreenCapture, onFrame: @escaping @Sendable (Frame) async -> Void) {
+        self.capture = capture
+        let (stream, sink) = AsyncStream<ScreenEvent>.makeStream()
+        events = stream
+        let source = capture.events
+        task = Task {
+            for await e in source {
+                if case .frame(let f) = e { await onFrame(f) }
+                sink.yield(e)
+            }
+            sink.finish()
+        }
+    }
+
+    deinit { task.cancel() }
+
+    func start(_ scope: ShareScope) async throws { try await capture.start(scope) }
+    func stop() async { await capture.stop() }
+}
+
+/// Installed apps and common folders for "open X", read once in the
+/// background; until then names pass through unchanged.
+final class CatalogResolver: OpenNameResolver {
+    private let catalog = Mutex<AppCatalog?>(nil)
+
+    func load() {
+        Task.detached(priority: .utility) { [weak self] in
+            let apps = InstalledAppScanner.scan(InstalledAppScanner.standardRoots)
+            self?.catalog.withLock { $0 = AppCatalog(apps: apps) }
+        }
+    }
+
+    func resolve(_ name: String, folderOnly: Bool) -> String? {
+        catalog.withLock { $0?.resolve(name, folderOnly: folderOnly) }
+    }
+
+    func resolve(_ name: String, folderOnly: Bool, tolerance: NameTolerance) -> String? {
+        catalog.withLock { $0?.resolve(name, folderOnly: folderOnly, tolerance: tolerance) }
+    }
+}
