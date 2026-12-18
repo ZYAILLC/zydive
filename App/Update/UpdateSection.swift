@@ -46,6 +46,9 @@ struct UpdateSection: View {
         case .ready:
             Button(l10n("settings.about.update.restart")) { controller.installAndRestart() }
                 .buttonStyle(.zyPrimary)
+        case .installed:
+            Button(l10n("settings.about.update.quit", Brand.appName)) { controller.quitToReopen() }
+                .buttonStyle(.zyPrimary)
         default:
             Button(l10n("settings.about.update.check.button")) { controller.checkNow() }
                 .buttonStyle(.zyPlain)
@@ -76,6 +79,8 @@ enum UpdateText {
             return l10n("settings.about.update.ready", name, staged.offer.manifest.version.description)
         case .installing:
             return l10n("settings.about.update.installing")
+        case .installed(let version):
+            return l10n("settings.about.update.installed", name, version.description)
         }
     }
 
@@ -124,6 +129,7 @@ enum UpdateText {
         case .notWritable: l10n("settings.about.update.failure.notWritable", name)
         case .installFailed: l10n("settings.about.update.failure.installFailed", name)
         case .taskRunning: l10n("settings.about.update.failure.taskRunning", name)
+        case .inProgress: l10n("settings.about.update.failure.inProgress")
         }
     }
 }

@@ -847,6 +847,24 @@
         }
       }
     },
+    "settings.about.update.failure.inProgress" : {
+      "comment" : "Update problem: another download or install of an update is still running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An update is already under way. Wait for it to finish, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新已在进行中，请等它完成后再试。"
+          }
+        }
+      }
+    },
     "settings.about.update.failure.insecureAddress" : {
       "comment" : "Update problem.",
       "extractionState" : "manual",
@@ -1171,6 +1189,24 @@
         }
       }
     },
+    "settings.about.update.installed" : {
+      "comment" : "Update status when the new version is installed but the app could not reopen itself. %1$@ app name, %2$@ new version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ is installed, but %1$@ could not reopen itself. Quit %1$@ and open it again to use the new version."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 已安装，但 %1$@ 未能自动重新打开。请退出 %1$@ 后再次打开，即可使用新版本。"
+          }
+        }
+      }
+    },
     "settings.about.update.installing" : {
       "comment" : "Update status while the new version replaces the app.",
       "extractionState" : "manual",
@@ -1203,6 +1239,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新说明"
+          }
+        }
+      }
+    },
+    "settings.about.update.quit" : {
+      "comment" : "Button that quits the app after an update was installed but could not reopen the app. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 %@"
           }
         }
       }

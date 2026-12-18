@@ -51,4 +51,6 @@ public enum UpdateFailure: String, Error, Sendable, CaseIterable, Equatable {
     case installFailed
     /// A task or live conversation is under way; the app restarts to install.
     case taskRunning
+    /// Another download or install of an update is still under way.
+    case inProgress
 }
