@@ -560,7 +560,12 @@ public actor LiveToolbox {
             if let why = await gateShown(prepared.line, frame: prepared.frame, table: prepared.table) {
                 return Self.failure(why, done: done, failed: line, notRun: rest)
             }
-            eventSink.yield(.draw(DrawOp(line: prepared.line.canonical)))
+            // With the command and where it goes (the frame's mapping, the
+            // element's rectangle), so the overlay can place it.
+            eventSink.yield(
+                .draw(
+                    DrawOp.shown(
+                        prepared.line, frame: prepared.frame, table: prepared.table, pid: prepared.frame.frontApp?.pid)))
             done.append(.string("\(line.trimmingCharacters(in: .whitespaces)) (drawn)"))
         }
         return .object(["ok": .bool(true), "done": .array(done)])

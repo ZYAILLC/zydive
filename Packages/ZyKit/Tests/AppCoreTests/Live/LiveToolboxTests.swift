@@ -357,6 +357,35 @@ import Testing
         #expect(link["ok"]?.bool == false)
     }
 
+    /// The overlay places a drawing only from its command and where it goes:
+    /// a live drawing on an element, and a live `point`, carry both, so the
+    /// app can put them on screen (and not drop them as unplaceable).
+    @Test func liveDrawingsCarryWhatTheOverlayNeedsToPlaceThem() async {
+        let rig = LiveRig()
+        await rig.show(F.searchEnglish)
+        let result = await rig.call(
+            LiveTools.draw, ["lines": .array([.string("circle @\"Search button\""), .string("point @\"search field\"")])])
+        #expect(result["ok"]?.bool == true, "\(result)")
+        #expect(await realTimeUntil { rig.drawn.count == 2 })
+        let ops = rig.events.compactMap { if case .draw(let d) = $0 { d } else { nil } }
+        guard ops.count == 2 else { return }
+        for op in ops {
+            #expect(op.command != nil, "\(op.line)")
+            #expect(op.place?.mapping != nil, "\(op.line)")
+        }
+        #expect(ops[0].place?.element != nil, "the circle sits on the search button")
+        guard case .draw(let shape, _, let element?, _) = OverlayMark(ops[0]) else {
+            Issue.record("the circle could not be placed: \(OverlayMark(ops[0]))")
+            return
+        }
+        #expect(shape.shape == .circle)
+        #expect(element.width > 0 && element.height > 0)
+        guard case .point = OverlayMark(ops[1]) else {
+            Issue.record("the pointer could not be placed: \(OverlayMark(ops[1]))")
+            return
+        }
+    }
+
     @Test func sayShowsTheTextButNeverAsksForSecretsOrLinks() async {
         let rig = LiveRig()
         let ok = await rig.call(LiveTools.say, ["text": .string("Opening the second result")])
