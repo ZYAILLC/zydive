@@ -78,11 +78,17 @@ final class MCPRig: @unchecked Sendable {
 
     static let finder = AppRef(name: "Finder", bundleID: "com.apple.finder", pid: 4242)
 
+    /// - Parameters:
+    ///   - hosted: the server's one-time admissions (agy runs).
+    ///   - responder: answers the recording input backend (a simulated app).
+    ///   - onLook: runs before every look, as the app starts capture there
+    ///     (a simulated app pushes its new frame).
     init(
         mode: RunMode = .background, credentials: (@Sendable (Int32) -> PeerCredentials?)? = nil,
-        safety: SafetySettings = SafetySettings()
+        safety: SafetySettings = SafetySettings(), hosted: HostedAccess = HostedAccess(),
+        responder: RecordingInput.Responder? = nil, onLook: (@Sendable () async -> Void)? = nil
     ) {
-        input = RecordingInput(clock: clock)
+        input = RecordingInput(clock: clock, responder: responder)
         frames = FrameStore(clock: clock)
         elements = ElementFeed(clock: clock)
         modeState = Locked(mode)
@@ -99,14 +105,18 @@ final class MCPRig: @unchecked Sendable {
         let warmUps = self.warmUps
         bridge = ComputerBridge(
             wiring: wiring, options: .init(frameWait: 0, maxFrameAge: 1_000_000, tableWait: 0, settle: 0),
-            mode: { modeRef.withLock { $0 } }, warmUp: { warmUps.withLock { $0 += 1 } },
+            mode: { modeRef.withLock { $0 } },
+            warmUp: {
+                warmUps.withLock { $0 += 1 }
+                await onLook?()
+            },
             coolDown: { coolDowns.withLock { $0 += 1 } }, emit: { events.add($0) })
         tokens = AccessTokens(vault: vault)
         folder = FileManager.default.temporaryDirectory.appending(
             path: "zmcp-\(UUID().uuidString.prefix(8).lowercased())", directoryHint: .isDirectory)
         host = MCPHost(
             socketURL: folder.appending(path: "run/agent.sock"), tokens: tokens, computer: bridge,
-            credentials: credentials ?? PeerCredentials.of)
+            credentials: credentials ?? PeerCredentials.of, hosted: hosted)
     }
 
     func setMode(_ m: RunMode) { modeState.withLock { $0 = m } }
