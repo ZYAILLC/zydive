@@ -1,6 +1,11 @@
 import AppKit
 
 let app = NSApplication.shared
+// Developer tool for scripts/shots.sh: render the island off screen and quit.
+if CommandLine.arguments.contains("--island-shots") {
+    app.setActivationPolicy(.prohibited)
+    exit(MainActor.assumeIsolated { IslandShots.run(arguments: CommandLine.arguments) })
+}
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
