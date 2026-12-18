@@ -12,11 +12,16 @@
 #                                            FixtureApp
 #   ZY_LIVE_TESTS=1 scripts/bench.sh --model openai:<model>
 #                                            a real model on the real FixtureApp
+#                                            (any vendor of the vendor table)
+#   ZY_LIVE_TESTS=1 scripts/bench.sh --model chatgpt:<model>
+#                                            the ChatGPT plan, with the sign-in
+#                                            made in the app
 #   scripts/bench.sh --help                  every option
 #
 # What is sent to a real model: the built-in 1280x800 calibration picture
 # and screenshots of the FixtureApp process this run starts, never another
-# app or the desktop. The key comes from the keychain item the app saved;
+# app or the desktop. The key (or ChatGPT sign-in) comes from the keychain
+# item the app saved;
 # the tool asks at the terminal before anything is sent (or pass --consent).
 #
 # Live runs open FixtureApp, read it through accessibility and post input to

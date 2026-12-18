@@ -125,62 +125,87 @@ public enum FakeSolutions {
     }
 }
 
-/// A model at a vendor that speaks OpenAI Responses, with the key the app
+/// A model at a vendor of the vendor table, in any of its wire formats, or
+/// on the ChatGPT plan (`chatgpt:<model>`), with the key or sign-in the app
 /// saved in the keychain. Requests go through the provider transport, so
-/// the address, key and consent checks apply; consent is given for this
-/// run only, by the person running the bench.
-public struct ResponsesBenchModel: BenchModel {
+/// the address, key and consent checks apply; consent is given for this run
+/// only, by the person running the bench.
+public struct VendorBenchModel: BenchModel {
     public let info: ModelInfo
     public let choice: ModelArgument
-    let vendor: VendorDescriptor
-    let transport: ProviderTransport
+    let models: TaskModels
+    let model: ModelChoice
 
     /// Why the model cannot be used, in fixed English; nil when it can.
     public static func unavailable(_ id: String, catalog: VendorCatalog) -> String? {
-        guard let vendor = catalog[id], !vendor.isTemplate else { return "unknown vendor" }
-        guard vendor.wireProtocol == .responses else {
-            return "the \(vendor.wireProtocol.rawValue) protocol has no planner in this build yet"
-        }
+        if id == ChatGPTEndpoints.apiVendorID { return nil }
+        guard let vendor = catalog[id], !vendor.isTemplate, vendor.baseURL != nil else { return "unknown vendor" }
         return nil
     }
 
-    public init(vendor: VendorDescriptor, model: String, consents: any ConsentChecking) {
-        self.vendor = vendor
-        choice = .vendor(id: vendor.id, model: model)
-        info = ModelInfo(
-            vendor: vendor.id, model: model, displayName: "\(vendor.names.en) \(model)", seesImages: true,
-            coordinates: .pixels)
-        transport = ProviderTransport(consents: consents, credentials: KeychainStore(), wire: URLSessionWire())
+    /// Where requests for `id` go, for the consent question: the vendor's
+    /// address, and for the ChatGPT plan its sign-in server and model API.
+    public static func addresses(_ id: String, catalog: VendorCatalog) -> [(vendor: String, address: ServiceAddress)] {
+        if id == ChatGPTEndpoints.apiVendorID {
+            return ChatGPTEndpoints.production.consentScopes().map { ($0.vendor, $0.address) }
+        }
+        guard let vendor = catalog[id], let base = vendor.baseURL else { return [] }
+        return [(vendor.id, base)]
     }
 
-    public func calibrationPlanner() -> any Planner { planner(info) }
+    public init(id: String, model: String, catalog: VendorCatalog, consents: any ConsentChecking) {
+        let wire = URLSessionWire()
+        let chatGPT = id == ChatGPTEndpoints.apiVendorID ? ChatGPTSession(consents: consents, wire: wire) : nil
+        models = TaskModels(
+            catalog: catalog, consents: consents, credentials: KeychainStore(), wire: wire, chatGPT: chatGPT,
+            refusedFields: StoredRefusedFields(backend: MemorySettingsBackend()))
+        self.model = ModelChoice(vendor: id, model: model)
+        choice = .vendor(id: id, model: model)
+        let names = catalog[id]?.names.en ?? "ChatGPT"
+        info = ModelInfo(vendor: id, model: model, displayName: "\(names) \(model)", seesImages: true, coordinates: .pixels)
+    }
+
+    public func calibrationPlanner() -> any Planner { planner(.pixels) }
 
     public func taskPlanner(_ task: AcceptanceTask, _ language: TaskLanguage, coordinates: CoordinateSpace) -> any Planner {
-        planner(
-            ModelInfo(
-                vendor: info.vendor, model: info.model, displayName: info.displayName, seesImages: true,
-                coordinates: coordinates))
+        planner(coordinates)
     }
 
-    private func planner(_ info: ModelInfo) -> ResponsesPlanner {
-        ResponsesPlanner(
-            info: info, vendor: vendor, transport: transport, options: .apiKey(vendor: vendor, model: info.model))
+    private func planner(_ coordinates: CoordinateSpace) -> any Planner {
+        do {
+            return try models.planner(model, coordinates: coordinates)
+        } catch {
+            return UnusablePlanner(info: info, problem: error)
+        }
+    }
+}
+
+/// Stands in when the model cannot be used: every request fails at once.
+struct UnusablePlanner: Planner {
+    let info: ModelInfo
+    let problem: ModelSetupProblem
+
+    func stream(_ request: PlanRequest) -> AsyncThrowingStream<PlanEvent, any Error> {
+        AsyncThrowingStream { $0.finish(throwing: problem) }
     }
 }
 
 /// Consent the person running the bench gave at the terminal, for one
 /// vendor at one address, for this process only. Nothing is stored.
 public struct RunConsent: ConsentChecking {
-    public let vendor: String
-    public let address: ServiceAddress
+    public let agreed: [(vendor: String, address: ServiceAddress)]
 
     public init(vendor: String, address: ServiceAddress) {
-        self.vendor = vendor
-        self.address = address
+        agreed = [(vendor, address)]
+    }
+
+    /// Several services at once (the ChatGPT plan: its sign-in server and model API).
+    public init(_ agreed: [(vendor: String, address: ServiceAddress)]) {
+        self.agreed = agreed
     }
 
     public func check(_ scope: ConsentScope) -> ConsentCheck {
-        guard scope.vendor == vendor, scope.address == address else {
+        guard agreed.contains(where: { $0.vendor == scope.vendor && $0.address == scope.address }) else {
             return .needed(ConsentNeed(reason: .never, missing: scope.categories))
         }
         return .granted

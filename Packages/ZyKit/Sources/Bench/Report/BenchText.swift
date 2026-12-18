@@ -192,7 +192,8 @@ public struct BenchText: Sendable {
             "This sends the built-in calibration image and screenshots of FixtureApp (no other app) with the task texts to %@ at %@. Type yes to agree:",
         .usage: """
             Usage: scripts/bench.sh [options]
-              --model NAME       fake, fake:norm1000, fake:blind, or <vendor>:<model> (default fake)
+              --model NAME       fake, fake:norm1000, fake:blind, <vendor>:<model>, or
+                                 chatgpt:<model> for the ChatGPT plan signed in in the app (default fake)
               --fixture KIND     sim or live (default: sim for fake models, live otherwise)
               --runs N           runs per task and language (default 3)
               --languages LIST   en, zh-Hans or both, comma separated (default en,zh-Hans)
@@ -277,7 +278,8 @@ public struct BenchText: Sendable {
         .consentQuestion: "这会把内置校准图、测试应用（不含其他应用）的截图和任务文字发给 %@（%@）。同意请输入 yes：",
         .usage: """
             用法：scripts/bench.sh [参数]
-              --model 名称       fake、fake:norm1000、fake:blind，或 <厂商>:<模型>（默认 fake）
+              --model 名称       fake、fake:norm1000、fake:blind、<厂商>:<模型>，
+                                 或 chatgpt:<模型>（用在应用里登录的 ChatGPT 套餐）（默认 fake）
               --fixture 方式     sim 或 live（默认：假模型用 sim，其他用 live）
               --runs N           每个任务每种语言跑几次（默认 3）
               --languages 列表   en、zh-Hans 或两者，逗号分隔（默认 en,zh-Hans）

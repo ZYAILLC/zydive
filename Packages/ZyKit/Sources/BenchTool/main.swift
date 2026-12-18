@@ -47,21 +47,24 @@ case .vendor(let id, let name):
     } catch {
         fail(text(.errorModelUnavailable, options.model.label, "\(error)"), status: 2)
     }
-    if let reason = ResponsesBenchModel.unavailable(id, catalog: catalog) {
+    if let reason = VendorBenchModel.unavailable(id, catalog: catalog) {
         fail(text(.errorModelUnavailable, options.model.label, reason), status: 2)
     }
-    guard let vendor = catalog[id], let address = vendor.baseURL else {
+    let addresses = VendorBenchModel.addresses(id, catalog: catalog)
+    guard !addresses.isEmpty else {
         fail(text(.errorUnknownModel, options.model.label), status: 2)
     }
     if !options.consent {
         // The person at the terminal agrees, for this run only.
-        print(text(.consentQuestion, vendor.names.en, address.description), terminator: " ")
+        let name = catalog[id]?.names.en ?? "ChatGPT"
+        let shown = addresses.map(\.address.description).joined(separator: ", ")
+        print(text(.consentQuestion, name, shown), terminator: " ")
         fflush(stdout)
         guard readLine()?.trimmingCharacters(in: .whitespaces).lowercased() == "yes" else {
             fail(text(.errorConsentRefused), status: 2)
         }
     }
-    model = ResponsesBenchModel(vendor: vendor, model: name, consents: RunConsent(vendor: vendor.id, address: address))
+    model = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses))
 }
 
 let environment: any FixtureEnvironment =

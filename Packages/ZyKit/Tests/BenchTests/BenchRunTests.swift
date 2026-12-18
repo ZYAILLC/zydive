@@ -217,12 +217,30 @@ import Testing
 
     // MARK: Real models
 
-    @Test func onlyVendorsWithAPlannerCanBeBenched() throws {
+    @Test func everyWireFormatAndTheChatGPTPlanCanBeBenched() throws {
         let catalog = try VendorCatalog.bundled()
-        #expect(ResponsesBenchModel.unavailable("openai", catalog: catalog) == nil)
-        #expect(ResponsesBenchModel.unavailable("anthropic", catalog: catalog) != nil)
-        #expect(ResponsesBenchModel.unavailable("custom", catalog: catalog) == "unknown vendor")
-        #expect(ResponsesBenchModel.unavailable("nobody", catalog: catalog) == "unknown vendor")
+        for id in ["openai", "anthropic", "gemini", "deepseek", "chatgpt"] {
+            #expect(VendorBenchModel.unavailable(id, catalog: catalog) == nil, "\(id)")
+        }
+        #expect(VendorBenchModel.unavailable("custom", catalog: catalog) == "unknown vendor")
+        #expect(VendorBenchModel.unavailable("nobody", catalog: catalog) == "unknown vendor")
+    }
+
+    /// The ChatGPT plan asks consent for its sign-in server and model API;
+    /// a vendor for its own address only.
+    @Test func theConsentQuestionNamesEveryAddressARunSendsTo() throws {
+        let catalog = try VendorCatalog.bundled()
+        let plan = VendorBenchModel.addresses("chatgpt", catalog: catalog)
+        #expect(plan.map(\.vendor).sorted() == [ChatGPTEndpoints.apiVendorID, ChatGPTEndpoints.signInVendorID].sorted())
+        #expect(VendorBenchModel.addresses("anthropic", catalog: catalog).map(\.address.description) == ["https://api.anthropic.com/v1"])
+        // Without the run's consent nothing is built: the run fails at once.
+        let model = VendorBenchModel(id: "anthropic", model: "claude-sonnet-5-5", catalog: catalog, consents: RunConsent([]))
+        #expect(model.calibrationPlanner() is UnusablePlanner)
+        let agreed = VendorBenchModel(
+            id: "anthropic", model: "claude-sonnet-5-5", catalog: catalog,
+            consents: RunConsent(VendorBenchModel.addresses("anthropic", catalog: catalog)))
+        #expect(agreed.calibrationPlanner() is AnthropicPlanner)
+        #expect((agreed.taskPlanner(AcceptanceTask.all[0], .en, coordinates: .norm1000)).info.coordinates == .norm1000)
     }
 
     /// The consent given at the terminal covers one vendor at one address.
