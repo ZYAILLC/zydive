@@ -70,6 +70,17 @@ public enum HistoryOrigin: Hashable, Sendable, Codable {
         }
     }
 
+    /// The origin a task started from this record has: the user for the
+    /// user's own requests and routines, the same origin otherwise.
+    public var requestOrigin: RequestOrigin {
+        switch self {
+        case .user, .routine: .user
+        case .externalTool(let name): .externalTool(name: name)
+        case .agy: .agy
+        case .liveModel: .liveModel
+        }
+    }
+
     /// Not the user's own request: another AI tool, Antigravity or the
     /// realtime model asked for it.
     public var isExternal: Bool {
@@ -202,8 +213,10 @@ public struct HistoryResult: Hashable, Sendable, Codable {
 public struct HistoryRerun: Hashable, Sendable {
     public let text: String
     public let mode: RunMode
-    /// Always `.user`: a task another AI tool asked for runs again only
-    /// because the user pressed the button, so it is the user's request now.
+    /// `.user` for the user's own requests and routines. A task another AI
+    /// tool (or Antigravity, or the realtime model) asked for keeps its
+    /// origin: its text is still not the user's words, so it never spares a
+    /// new web site the question, and every action of it asks first.
     public let origin: RequestOrigin
 
     /// nil when the record cannot be run again: part of the request was
@@ -213,6 +226,6 @@ public struct HistoryRerun: Hashable, Sendable {
         guard !record.redacted, !text.isEmpty else { return nil }
         self.text = text
         mode = record.mode.offeredOrDryRun
-        origin = .user
+        origin = record.origin.requestOrigin
     }
 }

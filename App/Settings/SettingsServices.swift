@@ -45,6 +45,17 @@ final class SettingsServices {
     let eraseAll: () -> Bool
     /// Opens Terminal (for `agy login`).
     let openTerminal: () -> Void
+    /// The microphones connected now.
+    let inputDevices: () -> [InputDevice]
+    /// The diagnostics report, built when the user asks for it.
+    let diagnostics: () async -> String
+    /// Lets the user save `text` under a name they pick; false when it
+    /// could not be written, nil when cancelled.
+    let saveText: (_ text: String, _ suggestedName: String) -> Bool?
+    /// The third-party notices shipped with the app.
+    let notices: () -> String
+    /// Lets the user pick a program file (agy); nil when cancelled.
+    let chooseProgram: () -> String?
 
     init(
         l10n: L10n, settings: SettingsModel, models: ModelsModel?, speechModels: SpeechModelStore?,
@@ -53,8 +64,16 @@ final class SettingsServices {
         chooseApp: @escaping () -> String?, openURL: @escaping (URL) -> Void,
         openBrowser: @escaping @Sendable (URL) async throws -> Void, version: String, personal: PersonalDataModel,
         otherTools: OtherToolsModel? = nil, agyPlan: AgyPlanModel? = nil, eraseAll: @escaping () -> Bool = { false },
-        openTerminal: @escaping () -> Void = {}
+        openTerminal: @escaping () -> Void = {}, inputDevices: @escaping () -> [InputDevice] = { [] },
+        diagnostics: @escaping () async -> String = { "" },
+        saveText: @escaping (String, String) -> Bool? = { _, _ in nil }, notices: @escaping () -> String = { "" },
+        chooseProgram: @escaping () -> String? = { nil }
     ) {
+        self.inputDevices = inputDevices
+        self.diagnostics = diagnostics
+        self.saveText = saveText
+        self.notices = notices
+        self.chooseProgram = chooseProgram
         self.l10n = l10n
         self.settings = settings
         self.models = models
@@ -113,7 +132,49 @@ final class SettingsServices {
                 if let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") {
                     NSWorkspace.shared.openApplication(at: terminal, configuration: NSWorkspace.OpenConfiguration())
                 }
-            })
+            },
+            inputDevices: { InputDevices.list() },
+            diagnostics: { [settings] in await Self.diagnosticsReport(settings: settings.settings) },
+            saveText: Self.save(text:suggestedName:),
+            notices: Self.thirdPartyNotices,
+            chooseProgram: Self.pickProgram)
+    }
+
+    /// The report About shows before it is saved: the newest part of the
+    /// local log, read off the main thread.
+    static func diagnosticsReport(settings: AppSettings) async -> String {
+        let facts = DiagnosticsReport.Facts(
+            appVersion: bundleVersion, system: ProcessInfo.processInfo.operatingSystemVersionString, settings: settings)
+        return await Task.detached(priority: .userInitiated) {
+            let files = DiagnosticsReport.logFiles(in: Brand.logDirectory())
+            return DiagnosticsReport.build(facts, logLines: DiagnosticsReport.logLines(files))
+        }.value
+    }
+
+    static func save(text: String, suggestedName: String) -> Bool? {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = suggestedName
+        panel.allowedContentTypes = [.plainText]
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        return (try? Data(text.utf8).write(to: url, options: .atomic)) != nil
+    }
+
+    /// `ThirdPartyNotices.txt`, a copy of the repository's NOTICE.
+    static func thirdPartyNotices() -> String {
+        guard let url = Bundle.main.url(forResource: "ThirdPartyNotices", withExtension: "txt"),
+            let text = try? String(contentsOf: url, encoding: .utf8)
+        else { return "" }
+        return text
+    }
+
+    static func pickProgram() -> String? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.treatsFilePackagesAsDirectories = true
+        panel.showsHiddenFiles = true
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        return url.path(percentEncoded: false)
     }
 
     static var bundleVersion: String {

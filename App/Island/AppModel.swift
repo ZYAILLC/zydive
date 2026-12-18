@@ -1,3 +1,4 @@
+import AgentHost
 import AppCore
 import AppKit
 import MacBridge
@@ -7,9 +8,10 @@ import Observation
 /// hands the request here and reads the returned event stream.
 @MainActor
 protocol TaskLauncher: AnyObject {
-    /// Starts `text` in `mode`. Confirmations and questions are answered
-    /// through `gate`; everything else arrives on the stream.
-    func start(_ text: String, mode: RunMode, gate: any UserGate) -> AsyncStream<EngineEvent>
+    /// Starts `text` in `mode`, asked for by `origin`. Confirmations and
+    /// questions are answered through `gate`; everything else arrives on
+    /// the stream.
+    func start(_ text: String, mode: RunMode, gate: any UserGate, origin: RequestOrigin) -> AsyncStream<EngineEvent>
     func stop()
     /// Continue after a pause.
     func resume()
@@ -52,6 +54,9 @@ final class AppModel {
     /// The other AI tool whose actions the island shows now, by the name
     /// the user gave its token.
     private(set) var externalTool: String?
+    /// The request as it was asked (History keeps it; the island's title
+    /// may add who asked).
+    private(set) var requestText = ""
 
     @ObservationIgnored let l10n: L10n
     @ObservationIgnored let clock: any SessionClock
@@ -145,14 +150,43 @@ final class AppModel {
         let mode = adjustMode(requested.offeredOrDryRun)
         externalTool = nil
         self.origin = origin
-        update { p, now in p.beginTask(text, mode: mode, at: now) }
+        requestText = text
+        update { p, now in p.beginTask(Self.title(text, origin: origin, l10n), mode: mode, at: now) }
         guard let launcher else {
             setupMissing = true
             apply(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
             return
         }
         setupMissing = false
-        consume(launcher.start(text, mode: mode, gate: gate))
+        consume(launcher.start(text, mode: mode, gate: gate, origin: origin))
+    }
+
+    /// A task another AI tool asked for (`zydive_run_task`): shown in the
+    /// island like any task, under its own origin. Nothing starts while a
+    /// task runs or a tool acts. The returned stream gets the same events
+    /// as the island.
+    func startExternal(_ text: String, mode requested: RunMode, origin: RequestOrigin) -> ExternalTaskLaunch {
+        guard origin.isExternal else { return .unavailable }
+        guard !taskRunning, externalTool == nil else { return .busy }
+        guard let launcher else { return .unavailable }
+        let mode = adjustMode(requested.offeredOrDryRun)
+        self.origin = origin
+        requestText = text
+        setupMissing = false
+        update { p, now in p.beginTask(Self.title(text, origin: origin, l10n), mode: mode, at: now) }
+        let source = launcher.start(text, mode: mode, gate: gate, origin: origin)
+        let (island, toIsland) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
+        let (tool, toTool) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
+        Task {
+            for await e in source {
+                toIsland.yield(e)
+                toTool.yield(e)
+            }
+            toIsland.finish()
+            toTool.finish()
+        }
+        consume(island)
+        return .started(tool)
     }
 
     /// Yes / no on the confirmation (buttons or ⌘Return). Only the request
@@ -204,6 +238,13 @@ final class AppModel {
 
     // MARK: - Other AI tools
 
+    /// The island's title: the request, with the tool's name when another
+    /// AI tool asked for it.
+    static func title(_ text: String, origin: RequestOrigin, _ l10n: L10n) -> String {
+        if case .externalTool(let name) = origin { return l10n("island.external.task", name, text) }
+        return text
+    }
+
     /// Shows what another AI tool does. The first event while the island
     /// is free starts a display under the tool's name; the tool's `done`
     /// (or its leaving) ends it.
@@ -220,6 +261,7 @@ final class AppModel {
             }
             externalTool = tool
             origin = .externalTool(name: tool)
+            requestText = l10n("island.external.title", tool)
             update { p, now in p.beginTask(l10n("island.external.title", tool), mode: draftMode, at: now) }
         }
         if case .finished = event { externalTool = nil }
@@ -247,7 +289,7 @@ final class AppModel {
 
     /// "Try again" after a failure, "Run it" after a dry run.
     func runAgain(as mode: RunMode? = nil) {
-        let text = island.taskTitle
+        let text = requestText
         guard !text.isEmpty, !origin.isExternal else { return }
         start(text, mode: mode ?? island.mode, origin: origin)
     }

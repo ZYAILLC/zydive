@@ -99,7 +99,9 @@ public struct TaskModels: Sendable {
 
     /// The vendor of `choice`, after the consent check for task content.
     func vendor(_ choice: ModelChoice) throws(ModelSetupProblem) -> VendorDescriptor {
-        guard let vendor = catalog[choice.vendor], !vendor.isTemplate, let base = vendor.baseURL else {
+        // A custom server is found by the address the choice was made with;
+        // the address must still give the chosen id.
+        guard let vendor = catalog.resolve(choice.vendor, endpoint: choice.endpoint), let base = vendor.baseURL else {
             throw .unknownVendor
         }
         let scope = ConsentScope(vendor: vendor.id, address: base, categories: ConsentCategory.task)

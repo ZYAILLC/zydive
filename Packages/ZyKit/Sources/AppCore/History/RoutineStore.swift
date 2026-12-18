@@ -57,6 +57,9 @@ public enum RoutineError: Error, Hashable, Sendable {
     case notFound
     /// The file could not be written.
     case saveFailed
+    /// Another AI tool wrote the request: a routine runs as the user's own
+    /// words, so it is not made from one.
+    case fromOtherTool
 }
 
 /// The saved routines, in `routines.json` in the app's data folder (0600,
@@ -105,6 +108,7 @@ public final class RoutineStore {
     @discardableResult
     public func save(_ record: HistoryRecord, name raw: String) throws(RoutineError) -> Routine {
         guard let rerun = HistoryRerun(record) else { throw .redacted }
+        guard !record.origin.isExternal else { throw .fromOtherTool }
         guard let name = Routine.cleanName(raw) else { throw .emptyName }
         if let existing = routine(from: record.id) {
             return try rename(existing.id, to: name)

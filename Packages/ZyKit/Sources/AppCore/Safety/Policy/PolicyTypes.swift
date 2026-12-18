@@ -28,6 +28,9 @@ public enum GateStep: Int, Hashable, Sendable, CaseIterable {
     case inOrder = 9
     /// Allowed because "Ask me first" is off.
     case askMeFirstOff = 10
+    /// Asks because the request is not the user's own (another AI tool):
+    /// every action asks.
+    case externalOrigin = 11
 }
 
 /// User settings the gate reads.
@@ -119,8 +122,14 @@ public struct PolicyContext: Sendable {
     /// Keys and buttons earlier lines of this round hold down (not yet run).
     public var plannedHeld: Set<String>
     /// The user's own words for this task (the request and later additions).
-    /// Never text a model wrote.
+    /// Never text a model wrote. For a request that is not the user's (an
+    /// AI tool wrote it) this is that request's text, which the site check
+    /// never counts (`userWords`).
     public var taskText: String
+
+    /// The words a web site may be named in to count as not new: the task
+    /// text when the user wrote it, nothing otherwise.
+    public var userWords: String { origin.speaksForUser ? taskText : "" }
     /// The latest lines that ran, for the offline word check.
     public var recentActions: [String]
     /// Web sites (registrable names such as `example.com`) the task already
@@ -252,6 +261,14 @@ public struct GateVerdict: Sendable {
         let a = Assessment(
             decision: .allow, risk: assessment.risk, source: "ask_me_first_off:" + assessment.source, fast: assessment.fast)
         return GateVerdict(copy: self, assessment: a, step: .askMeFirstOff, raw: (assessment, step))
+    }
+
+    /// The same verdict, made to ask the user for `reason` (a line the rules
+    /// let run, from a request that is not the user's).
+    func asking(_ reason: AskReason) -> GateVerdict {
+        let a = Assessment(
+            decision: .ask(reason), risk: assessment.risk, source: "origin:" + assessment.source, fast: assessment.fast)
+        return GateVerdict(copy: self, assessment: a, step: .externalOrigin, raw: nil)
     }
 
     /// The verdict as it was before "Ask me first" being off changed it.

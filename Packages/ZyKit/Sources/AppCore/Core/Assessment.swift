@@ -23,6 +23,12 @@ public enum RequestOrigin: Hashable, Sendable {
         case .externalTool, .agy, .liveModel: true
         }
     }
+
+    /// Whether the request's text counts as the user's own words: a web
+    /// site named in it is then not new to the task. Text another AI tool,
+    /// Antigravity or the realtime model wrote never does, so it can never
+    /// spare a new web site the question.
+    public var speaksForUser: Bool { !isExternal }
 }
 
 /// What a risky action would do, as classified by the risk judge or the rules.
@@ -59,6 +65,9 @@ public enum AskReason: Hashable, Sendable {
     /// A key or mouse button held by an earlier line turns this line into
     /// something the earlier check never saw.
     case heldInput
+    /// The task came from another AI tool (or another origin that is not
+    /// the user): every action asks, even one the rules would let run.
+    case externalRequest
 }
 
 /// Why an action is refused outright. These are never offered to the user

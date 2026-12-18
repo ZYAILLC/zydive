@@ -87,11 +87,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let readAloud = ReadAloud(output: SystemSpeechOutput())
         let history = HistoryFeature(settings: store, model: model, l10n: l10n)
         self.history = history
+        let sounds = PromptSounds()
+        sounds.apply(store.current.voice)
         model.onEvent = { event in
             readAloud.handle(event)
             history.handle(event)
+            if let cue = PromptSounds.cue(for: event) { sounds.play(cue) }
         }
         effects.readAloud = readAloud
+        effects.promptSounds = sounds
         let guardian = NeverLookGuard(list: NeverLookList.defaults())
         guardian.start()
         neverLook = guardian
@@ -165,7 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let words = personal.commonWords
         let voice = VoiceInput(
             model: model, launcher: launcher, readAloud: effects.readAloud, neverLook: neverLook,
-            commonWords: { words.words })
+            sounds: effects.promptSounds, commonWords: { words.words })
         voice.settings = store.current.voice
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
         model.onTalk = { [weak voice] in voice?.toggle() }

@@ -73,6 +73,168 @@
         }
       }
     },
+    "settings.about.diagnostics" : {
+      "comment" : "Section title in About for the diagnostics export.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.button" : {
+      "comment" : "Button: builds the diagnostics and shows them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出…"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.detail" : {
+      "comment" : "Detail under Export diagnostics.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The version, which settings are on and the recent log, without keys, requests or addresses. You see all of it before saving."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本、开启了哪些设置和最近的日志，不含 key、请求原文和网址。保存前会完整显示内容。"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.export" : {
+      "comment" : "Row title: export a diagnostics file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export diagnostics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出诊断信息"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.failed" : {
+      "comment" : "Shown when the diagnostics file could not be written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the file. Choose another place and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存文件。请换个位置再试。"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.save" : {
+      "comment" : "Button: saves the diagnostics to a file the user picks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存…"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.saved" : {
+      "comment" : "Shown after the diagnostics file was saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存。"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.subtitle" : {
+      "comment" : "Subtitle of the diagnostics sheet. The argument is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is everything the file holds. %@ sends it nowhere: you choose where to save it and whom to give it to."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件里只有下面这些内容。%@ 不会发送它：保存到哪里、交给谁，由你决定。"
+          }
+        }
+      }
+    },
+    "settings.about.diagnostics.title" : {
+      "comment" : "Title of the sheet that shows the diagnostics before saving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "诊断信息"
+          }
+        }
+      }
+    },
     "settings.about.erase" : {
       "comment" : "Row title in About.",
       "extractionState" : "manual",
@@ -213,6 +375,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除全部本地数据？"
+          }
+        }
+      }
+    },
+    "settings.about.notices" : {
+      "comment" : "Row title and sheet title: the licenses of code the app uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Third-party notices"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第三方声明"
+          }
+        }
+      }
+    },
+    "settings.about.notices.detail" : {
+      "comment" : "Detail under Third-party notices. The argument is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenses of the code %@ uses, including Freefall (MIT)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 使用的代码的许可证，包括 Freefall（MIT）。"
+          }
+        }
+      }
+    },
+    "settings.about.notices.view" : {
+      "comment" : "Button: shows the third-party notices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看"
           }
         }
       }
@@ -2053,6 +2269,96 @@
         }
       }
     },
+    "settings.models.agy.path" : {
+      "comment" : "Row title: where the agy program is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy location"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 位置"
+          }
+        }
+      }
+    },
+    "settings.models.agy.path.auto" : {
+      "comment" : "Detail when no path is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looked for in the usual places and your shell's PATH."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在常用位置和终端的 PATH 里查找。"
+          }
+        }
+      }
+    },
+    "settings.models.agy.path.choose" : {
+      "comment" : "Button: pick the agy program in a file panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择…"
+          }
+        }
+      }
+    },
+    "settings.models.agy.path.chosen" : {
+      "comment" : "Detail when the user chose where agy is. The argument is the path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Using %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 %@"
+          }
+        }
+      }
+    },
+    "settings.models.agy.path.reset" : {
+      "comment" : "Button: forget the chosen path and look in the usual places again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the usual places"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用常用位置"
+          }
+        }
+      }
+    },
     "settings.models.agy.ready" : {
       "comment" : "Status.",
       "extractionState" : "manual",
@@ -2755,6 +3061,240 @@
         }
       }
     },
+    "settings.models.custom.add" : {
+      "comment" : "Button: opens the form to add an OpenAI-compatible server by its address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a server"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加地址"
+          }
+        }
+      }
+    },
+    "settings.models.custom.address" : {
+      "comment" : "Field title: the server's base address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址"
+          }
+        }
+      }
+    },
+    "settings.models.custom.address.detail" : {
+      "comment" : "Help under the address field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The base address, such as https://example.com/v1. Plain http works only for a server on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基础地址，例如 https://example.com/v1。只有本机上的服务可以用 http。"
+          }
+        }
+      }
+    },
+    "settings.models.custom.check" : {
+      "comment" : "Button: checks the server and adds it when it answers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查并添加"
+          }
+        }
+      }
+    },
+    "settings.models.custom.key" : {
+      "comment" : "Field title: the server's API key, which may be left empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key (optional)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key（可不填）"
+          }
+        }
+      }
+    },
+    "settings.models.custom.name" : {
+      "comment" : "Field title: a name for the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
+          }
+        }
+      }
+    },
+    "settings.models.custom.name.placeholder" : {
+      "comment" : "Placeholder of the name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可不填"
+          }
+        }
+      }
+    },
+    "settings.models.custom.notice" : {
+      "comment" : "Shown before checking a server. The argument is its host name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking contacts %@ to list its models. Nothing of yours is sent until you choose one of its models and agree."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查时会连接 %@ 读取模型列表。在你选用它的模型并同意之前，不会发送你的任何内容。"
+          }
+        }
+      }
+    },
+    "settings.models.custom.problem.address" : {
+      "comment" : "Error when the address cannot be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address can't be used. Use https (plain http only for a server on this Mac), without a user name, password or query."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个地址不能用。请用 https（只有本机上的服务可以用 http），不要包含用户名、密码或查询参数。"
+          }
+        }
+      }
+    },
+    "settings.models.custom.problem.full" : {
+      "comment" : "Error when the list of servers is full. The argument is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add up to %lld servers. Remove one first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多可添加 %lld 个地址，请先删除一个。"
+          }
+        }
+      }
+    },
+    "settings.models.custom.seesImages" : {
+      "comment" : "Checkbox: the server's models accept images.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its models can see images"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的模型能看图片"
+          }
+        }
+      }
+    },
+    "settings.models.custom.seesImages.detail" : {
+      "comment" : "Help under the images checkbox.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks need a model that can see the screen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务需要能看屏幕的模型。"
+          }
+        }
+      }
+    },
+    "settings.models.custom.title" : {
+      "comment" : "Title of the form that adds an OpenAI-compatible server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an OpenAI-compatible server"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加兼容 OpenAI 的服务"
+          }
+        }
+      }
+    },
     "settings.models.inUse" : {
       "comment" : "Section heading: which models are used now.",
       "extractionState" : "manual",
@@ -2949,6 +3489,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "国内"
+          }
+        }
+      }
+    },
+    "settings.models.keys.custom" : {
+      "comment" : "Heading of the group of OpenAI-compatible servers the user added by address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own servers"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义地址"
           }
         }
       }
@@ -6319,6 +6877,78 @@
         }
       }
     },
+    "settings.voice.microphone" : {
+      "comment" : "Row title: which microphone hold-to-talk records from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风"
+          }
+        }
+      }
+    },
+    "settings.voice.microphone.detail" : {
+      "comment" : "Detail under the Microphone row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used when you hold the talk key."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说话时使用。"
+          }
+        }
+      }
+    },
+    "settings.voice.microphone.missing" : {
+      "comment" : "Microphone choice shown when the chosen microphone is not connected now; the system default is used meanwhile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chosen microphone (not connected)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选的麦克风（未连接）"
+          }
+        }
+      }
+    },
+    "settings.voice.microphone.system" : {
+      "comment" : "Microphone choice: the one macOS uses by default.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System default"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统默认"
+          }
+        }
+      }
+    },
     "settings.voice.readAloud" : {
       "comment" : "Row title and switch.",
       "extractionState" : "manual",
@@ -6405,6 +7035,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "系统识别"
+          }
+        }
+      }
+    },
+    "settings.voice.sounds" : {
+      "comment" : "Row title: the switch for the short prompt sounds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt sounds"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示音"
+          }
+        }
+      }
+    },
+    "settings.voice.sounds.detail" : {
+      "comment" : "Detail under Prompt sounds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A short sound when listening starts and when something waits for your answer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始听你说话、有事等你回答时，发出一声短提示音。"
           }
         }
       }

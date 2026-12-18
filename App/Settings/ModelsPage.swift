@@ -10,6 +10,7 @@ struct ModelsPage: View {
     @State private var adding: ModelsModel.VendorCard?
     @State private var showing: ModelsModel.VendorCard?
     @State private var consent: ConsentAsk?
+    @State private var addingServer = false
 
     /// A pending "What gets sent" question.
     struct ConsentAsk: Identifiable {
@@ -44,6 +45,12 @@ struct ModelsPage: View {
         .sheet(item: $showing) { card in
             if let models = services.models {
                 VendorSheet(models: models, card: card) { showing = nil }
+                    .environment(l10n)
+            }
+        }
+        .sheet(isPresented: $addingServer) {
+            if let models = services.models {
+                AddServerSheet(models: models) { addingServer = false }
                     .environment(l10n)
             }
         }
@@ -225,6 +232,33 @@ struct ModelsPage: View {
             }
             .padding(.vertical, ZyMetrics.rowVerticalPadding)
             RowNote(text: l10n("settings.models.agy.note", Brand.appName))
+            agyPathRow(agy)
+        }
+    }
+
+    /// Where agy is, when it is not in a usual place.
+    private func agyPathRow(_ agy: AgyPlanModel) -> some View {
+        let path = services.settings.settings.agyPath
+        return SettingsRow(
+            title: l10n("settings.models.agy.path"),
+            detail: path.map { l10n("settings.models.agy.path.chosen", $0) } ?? l10n("settings.models.agy.path.auto"),
+            showsDivider: false
+        ) {
+            HStack(spacing: 8) {
+                if path != nil {
+                    Button(l10n("settings.models.agy.path.reset")) {
+                        services.settings.setAgyPath(nil)
+                        Task { await agy.refresh() }
+                    }
+                    .buttonStyle(.zyPlain)
+                }
+                Button(l10n("settings.models.agy.path.choose")) {
+                    guard let picked = services.chooseProgram() else { return }
+                    services.settings.setAgyPath(picked)
+                    Task { await agy.refresh() }
+                }
+                .buttonStyle(.zyPlain)
+            }
         }
     }
 
@@ -328,8 +362,24 @@ struct ModelsPage: View {
     private func keys(_ models: ModelsModel) -> some View {
         SettingsSection(title: l10n("settings.models.keys"), note: l10n("settings.models.keys.note")) {
             ForEach(ModelsModel.VendorCard.Group.allCases, id: \.self) { group in
-                let cards = models.cards.filter { $0.group == group }
-                if !cards.isEmpty {
+                let cards = models.allCards.filter { $0.group == group }
+                if group == .custom {
+                    HStack {
+                        Text(l10n(Self.groupKey(group)))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(SurfaceColors.secondaryInk)
+                        Spacer()
+                        Button(l10n("settings.models.custom.add")) { addingServer = true }
+                            .buttonStyle(ZyButtonStyle(kind: .plain))
+                    }
+                    .padding(.top, 12)
+                    if !cards.isEmpty {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                            ForEach(cards) { card in vendorCard(card, models) }
+                        }
+                        .padding(.top, 8)
+                    }
+                } else if !cards.isEmpty {
                     Text(l10n(Self.groupKey(group)))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(SurfaceColors.secondaryInk)
@@ -351,6 +401,7 @@ struct ModelsPage: View {
         case .international: "settings.models.keys.international"
         case .china: "settings.models.keys.china"
         case .local: "settings.models.keys.local"
+        case .custom: "settings.models.keys.custom"
         }
     }
 
@@ -628,6 +679,111 @@ struct ConsentSheet: View {
         .padding(.vertical, 9)
         .overlay(alignment: .bottom) {
             if !last { Rectangle().fill(SurfaceColors.line).frame(height: 1) }
+        }
+    }
+}
+
+/// Add an OpenAI-compatible server at an address the user enters: https
+/// (plain http only on this Mac), an optional name and key, and whether its
+/// models see images. The check lists its models before anything is kept.
+struct AddServerSheet: View {
+    let models: ModelsModel
+    let close: () -> Void
+    @Environment(L10n.self) private var l10n
+    @State private var address = ""
+    @State private var name = ""
+    @State private var key = ""
+    @State private var seesImages = true
+    @State private var problem: ModelsModel.CustomProblem?
+    @State private var running = false
+
+    private var host: String? { try? ServiceAddress(address).host }
+
+    var body: some View {
+        SettingsSheet(title: l10n("settings.models.custom.title")) {
+            field(l10n("settings.models.custom.address"), detail: l10n("settings.models.custom.address.detail")) {
+                TextField(l10n("settings.models.custom.address"), text: $address)
+                    .textFieldStyle(.roundedBorder)
+                    .disabled(running)
+            }
+            field(l10n("settings.models.custom.name"), detail: nil) {
+                TextField(l10n("settings.models.custom.name.placeholder"), text: $name)
+                    .textFieldStyle(.roundedBorder)
+                    .disabled(running)
+            }
+            field(l10n("settings.models.custom.key"), detail: nil) {
+                SecureField(l10n("settings.models.custom.key"), text: $key)
+                    .textFieldStyle(.roundedBorder)
+                    .disabled(running)
+            }
+            Toggle(l10n("settings.models.custom.seesImages"), isOn: $seesImages)
+                .toggleStyle(.checkbox)
+                .disabled(running)
+            Text(l10n("settings.models.custom.seesImages.detail"))
+                .font(ZyFont.caption)
+                .foregroundStyle(SurfaceColors.secondaryInk)
+            if let host {
+                Text(l10n("settings.models.custom.notice", host))
+                    .font(ZyFont.caption)
+                    .foregroundStyle(SurfaceColors.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if running {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(l10n("settings.models.addKey.checking")).font(ZyFont.caption).foregroundStyle(SurfaceColors.secondaryInk)
+                }
+            } else if let problem {
+                Text(message(problem))
+                    .font(ZyFont.caption)
+                    .foregroundStyle(Color.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } buttons: {
+            Button(l10n("settings.common.cancel"), action: close)
+                .buttonStyle(.zyPlain)
+                .keyboardShortcut(.cancelAction)
+            Button(l10n("settings.models.custom.check"), action: check)
+                .buttonStyle(.zyPrimary)
+                .disabled(running || address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+    }
+
+    private func field<Content: View>(_ title: String, detail: String?, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink)
+            content()
+            if let detail {
+                Text(detail)
+                    .font(ZyFont.caption)
+                    .foregroundStyle(SurfaceColors.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func message(_ p: ModelsModel.CustomProblem) -> String {
+        switch p {
+        case .address: l10n("settings.models.custom.problem.address")
+        case .full: l10n("settings.models.custom.problem.full", AppSettings.customEndpointLimit)
+        case .check(let f): KeyCheckText.message(f, vendor: host ?? address, l10n)
+        }
+    }
+
+    private func check() {
+        guard !running else { return }
+        running = true
+        problem = nil
+        let (a, n, k, images) = (address, name, key, seesImages)
+        Task {
+            let result = await models.addCustom(address: a, name: n, key: k, seesImages: images)
+            running = false
+            if let result {
+                problem = result
+            } else {
+                key = ""
+                close()
+            }
         }
     }
 }

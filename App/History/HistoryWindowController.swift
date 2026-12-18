@@ -27,7 +27,8 @@ final class HistoryFeature {
         recorder = HistoryRecorder(store: store, appName: Self.appName)
         browser = HistoryBrowser(store: store, routines: routines)
         browser.start = { [weak model] rerun in
-            model?.start(rerun.text, mode: rerun.mode)
+            // Another AI tool's request stays the tool's: every action asks.
+            model?.start(rerun.text, mode: rerun.mode, origin: rerun.origin)
         }
         browser.busy = { [weak model] in model?.taskRunning ?? false }
         let store = store
@@ -42,7 +43,7 @@ final class HistoryFeature {
         recorder.handle(event) { [weak model] in
             guard let model else { return nil }
             return HistoryTaskInfo(
-                request: model.island.taskTitle, mode: model.island.mode, origin: model.origin, model: model.modelName)
+                request: model.requestText, mode: model.island.mode, origin: model.origin, model: model.modelName)
         }
     }
 

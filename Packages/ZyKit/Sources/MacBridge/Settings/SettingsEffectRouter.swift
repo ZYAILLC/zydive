@@ -23,6 +23,7 @@ public struct EngineSettings: Hashable, Sendable {
 @MainActor
 public final class SettingsEffectRouter: SettingsEffectSink {
     public var readAloud: ReadAloud?
+    public var promptSounds: PromptSounds?
     public var shortcuts: ShortcutBinder?
     public var neverLook: NeverLookGuard?
 
@@ -68,6 +69,7 @@ public final class SettingsEffectRouter: SettingsEffectSink {
             neverLook?.setList(c.neverLookApps.map { NeverLookList(bundleIDs: Set($0)) } ?? defaultNeverLook())
         case .voice(let v):
             readAloud?.apply(v)
+            promptSounds?.apply(v)
             onVoiceInput(v)
         case .shortcuts(let s):
             return register(s)

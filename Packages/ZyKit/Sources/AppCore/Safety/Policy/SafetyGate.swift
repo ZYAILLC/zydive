@@ -413,7 +413,7 @@ public actor SafetyGate {
             if ReturnRule.isChatApp(context.app) { return ask(.returnMaySend, .send, "return_in_chat_app") }
             if let focus = context.focus, ReturnRule.isAddressBar(focus, app: context.app) {
                 let sites = visited.union(context.visitedSites)
-                switch SiteCheck.checkAddressBar(focus.value, userText: context.taskText, visited: sites) {
+                switch SiteCheck.checkAddressBar(focus.value, userText: context.userWords, visited: sites) {
                 case .pass: return nil
                 case .newSite(let host), .longQuery(let host):
                     let address = SiteCheck.addressBarValue(focus.value)
@@ -434,7 +434,7 @@ public actor SafetyGate {
         }
         if let url = facts.link {
             let sites = visited.union(context.visitedSites)
-            switch SiteCheck.check(url, userText: context.taskText, visited: sites) {
+            switch SiteCheck.check(url, userText: context.userWords, visited: sites) {
             case .pass: break
             case .newSite(let host), .longQuery(let host):
                 return ask(.unfamiliarURL, .other, "open_site", host: host, url: url.absoluteString)

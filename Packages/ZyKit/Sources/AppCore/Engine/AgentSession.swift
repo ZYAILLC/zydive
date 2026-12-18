@@ -84,6 +84,9 @@ public enum AgentStart: Sendable {
     case toRunningTask
     /// The model cannot be used; nothing ran and nothing was sent.
     case setupProblem(ModelSetupProblem)
+    /// A request that is not the user's (another AI tool's) came while a
+    /// task runs: it never joins or stops that task, and nothing ran.
+    case busy
 }
 
 /// Routes the user's requests and runs them: "stop" and instant commands
@@ -262,6 +265,9 @@ public actor AgentSession {
     }
 
     private func take(_ request: AgentRequest) async -> AgentStart {
+        // Another AI tool's words are never more words for the user's task,
+        // and never stop it.
+        if request.origin.isExternal, runningMode != nil || instant != nil { return .busy }
         if let engine, runningMode != nil, instant == nil {
             // More words while the task loop runs: stop, continue or a follow-up.
             await engine.say(request.text)
@@ -489,8 +495,8 @@ public actor AgentSession {
             let text = StepText.of(line)
             deliver(.step(StepUpdate(id: i + 1, text: text, status: .active)))
             let context = RunContext(
-                origin: .user, mode: request.mode, target: target, app: frame?.frontApp, frame: frame, table: table,
-                taskText: request.text)
+                origin: request.origin, mode: request.mode, target: target, app: frame?.frontApp, frame: frame,
+                table: table, taskText: request.text)
             let report = await runner.run(line, context: context) { [weak self] note in
                 await self?.note(note, id: id)
             }

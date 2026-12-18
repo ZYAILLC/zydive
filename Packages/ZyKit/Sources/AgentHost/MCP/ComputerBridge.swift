@@ -265,7 +265,10 @@ public final class ComputerBridge: Sendable {
         let context = RunContext(
             origin: client.origin, mode: mode, target: target, app: frame.frontApp, frame: frame, table: table,
             taskText: "", recentActions: Array(recent.suffix(4)), round: 0,
-            keysGoTo: mode == .takeover ? frame.frontApp.map(AppExpectation.init) : nil)
+            keysGoTo: mode == .takeover ? frame.frontApp.map(AppExpectation.init) : nil,
+            // This bridge asks the user about every acting line itself
+            // (`ExternalConfirm`, with the tool's name), before the runner.
+            confirmEveryAction: false)
         let runner = wiring.runner
         var verdict: GateVerdict?
         var asked = false

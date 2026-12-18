@@ -79,10 +79,19 @@ import Testing
         b.query = "archive"
         b.opened()
         #expect(started.isEmpty)
-        // The press does, as the user's request (not the tool's).
+        // The press does, still as the tool's request: its text never
+        // becomes the user's words.
         #expect(b.runAgain(record.id))
-        #expect(started.map(\.origin) == [.user])
+        #expect(started.map(\.origin) == [.externalTool(name: "Helper")])
+        #expect(started.first?.origin.speaksForUser == false)
         #expect(started.first?.text == "Archive the newsletter")
+    }
+
+    @Test func anotherToolsRequestNeverBecomesARoutine() throws {
+        let record = HistoryFixtures.record("Archive the newsletter", at: clock.now, origin: .externalTool(name: "Helper"))
+        let b = browser([record])
+        #expect(throws: RoutineError.fromOtherTool) { try b.saveRoutine(record.id, name: "Archive") }
+        #expect(b.routines.routines.isEmpty)
     }
 
     @Test func runAgainWaitsWhileATaskRunsAndRefusesAHiddenRequest() {

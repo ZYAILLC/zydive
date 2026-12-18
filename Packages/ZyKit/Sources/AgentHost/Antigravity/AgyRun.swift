@@ -94,17 +94,52 @@ public actor AgyRun {
     }
 
     /// Stops the run (see the type's notes) and returns its report.
-    public func stop() async -> AgyReport {
+    /// - Parameter grace: seconds between SIGINT, SIGTERM and SIGKILL;
+    ///   nil for the host's `stopGrace`.
+    public func stop(grace: Double? = nil) async -> AgyReport {
+        let grace = grace ?? host.options.stopGrace
         if let report { return report }
         stopRequested = true
         if ending {
             // Already ending by itself: make it quick.
-            _ = await child.stop(grace: host.options.stopGrace)
+            _ = await child.stop(grace: grace)
             return await finalReport()
         }
         ending = true
-        let leftovers = await child.stop(grace: host.options.stopGrace)
+        let leftovers = await child.stop(grace: grace)
         return await conclude(leftovers: leftovers)
+    }
+
+    /// Seconds between signals when the app quits.
+    public static let quitGrace = 0.5
+    /// Longest the app's quit waits for the run to end before it ends what
+    /// is left with SIGKILL itself.
+    public static let quitLimit = 3.5
+
+    /// Ends the run because the app quits, blocking the calling thread
+    /// (the app's last moments; never call it from an actor or a task):
+    /// SIGINT, SIGTERM and SIGKILL with `grace` seconds between them, the
+    /// admission closed and the run's files removed, all within `limit`
+    /// seconds. Whatever of agy or what it started still runs after that
+    /// gets SIGKILL from this thread, so nothing outlives the app (agy runs
+    /// in a process group of its own and does not end with it). Returns the
+    /// pids still running after that (none, normally).
+    @discardableResult
+    public nonisolated func endForQuit(grace: Double = AgyRun.quitGrace, limit: Double = AgyRun.quitLimit) -> [pid_t] {
+        let done = DispatchSemaphore(value: 0)
+        Task.detached(priority: .userInitiated) {
+            _ = await self.stop(grace: grace)
+            done.signal()
+        }
+        if done.wait(timeout: .now() + max(0, limit)) == .success, child.living().isEmpty { return [] }
+        child.signalAll(SIGKILL)
+        let end = DispatchTime.now().uptimeNanoseconds + 1_000_000_000
+        var left = child.living()
+        while !left.isEmpty, DispatchTime.now().uptimeNanoseconds < end {
+            usleep(10_000)
+            left = child.living()
+        }
+        return left.map(\.pid).sorted()
     }
 
     /// The report, once the run ended.

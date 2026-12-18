@@ -141,6 +141,8 @@ import Testing
         #expect(await k.clock.waitForSleepers(1))
         var external = k.context()
         external.origin = .externalTool(name: "other agent")
+        // As the MCP server runs them: it asks the user about each line itself.
+        external.confirmEveryAction = false
         let b = Task { await k.runner.run(k.line("scroll 200 200 0 3"), context: external) }
         for _ in 0..<200 { await Task.yield() }
         #expect(k.input.inFlightCount == 1)  // the second waits for the first

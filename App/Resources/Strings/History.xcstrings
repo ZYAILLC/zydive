@@ -901,6 +901,24 @@
         }
       }
     },
+    "history.routine.error.otherTool" : {
+      "comment" : "Save as routine is refused: another AI tool wrote this request, and a routine runs as the user's own words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another AI tool asked for this task, so it can't become a routine."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个任务是其他 AI 工具提出的，不能存为常用。"
+          }
+        }
+      }
+    },
     "history.routine.error.save" : {
       "comment" : "Error in the Save as routine sheet: writing failed.",
       "extractionState" : "manual",
