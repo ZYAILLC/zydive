@@ -129,16 +129,30 @@ public actor AgentSession {
 
     // MARK: capture
 
-    /// Starts capturing `scope`, unless already capturing. A pending
-    /// `coolDown` is cancelled.
+    /// Starts capturing `scope`. Already capturing the same scope, it goes
+    /// on; capturing another one (the user narrowed what may be shared
+    /// while capture was warm), the old capture stops and its frames are
+    /// dropped before the new scope starts, so nothing outside the chosen
+    /// scope is planned on. A pending `coolDown` is cancelled.
     public func warmUp(_ scope: ShareScope) async {
         coolTask?.cancel()
         coolTask = nil
         captureGeneration &+= 1
+        let previous = lastScope
         lastScope = scope
-        guard !capturing else { return }
-        capturing = true
         let screen = wiring.screen
+        if capturing {
+            guard scope != previous else { return }
+            _ = await onScreen {
+                await screen.stop()
+                return nil
+            }
+            await wiring.frames.reset()
+            // A newer request may have changed the scope again meanwhile;
+            // the latest one starts (or already started) its own capture.
+            guard lastScope == scope else { return }
+        }
+        capturing = true
         let failed = await onScreen {
             do {
                 try await screen.start(scope)
@@ -236,6 +250,22 @@ public actor AgentSession {
             if !ok { finish(TaskOutcome(state: .failed, summary: nil, failure: nil)) }
             return .started(stream, route)
         }
+    }
+
+    /// Words the user said while a task runs (the voice path, which does not
+    /// start a new request then). An instant command is stopped by stop
+    /// words; other words are not for it. The task loop takes stop,
+    /// continue and follow-ups itself. False when nothing ran to take them.
+    @discardableResult
+    public func say(_ text: String) async -> Bool {
+        if instant != nil {
+            let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if UserWords.isStop(words) || Instant.match(words, context: InstantContext()) == .stop { await stop() }
+            return true
+        }
+        guard let engine, runningMode != nil else { return false }
+        await engine.say(text)
+        return true
     }
 
     /// Stops whatever runs: input stops at once, the model request, a

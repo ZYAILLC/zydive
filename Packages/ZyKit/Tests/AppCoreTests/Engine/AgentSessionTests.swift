@@ -298,6 +298,106 @@ import Testing
         #expect(b.requests.count == 1, "the second task asked its own model")
     }
 
+    // MARK: Capture scope
+
+    /// The text box opened with the whole screen shared; the user narrowed
+    /// sharing to one app before the request: the old capture stops, its
+    /// frames are dropped, and only the app is captured.
+    @Test func aNarrowerScopeWhileCaptureIsWarmRestartsTheCapture() async throws {
+        let rig = await Rig()
+        await rig.session.warmUp(.display(id: nil))
+        let frame = rig.screen.sendFrame(changed: nil, frontApp: Self.notes)!
+        for _ in 0..<10_000 where await rig.frames.latest?.seq != frame.seq { await Task.yield() }
+        #expect(await rig.frames.latest != nil)
+
+        await rig.session.warmUp(.app(bundleID: "com.apple.Notes"))
+        #expect(rig.screen.startedScopes == [.display(id: nil), .app(bundleID: "com.apple.Notes")])
+        #expect(rig.screen.stopCount == 1)
+        #expect(rig.screen.isRunning)
+        #expect(await rig.frames.latest == nil, "no frame of the whole screen is left to plan on")
+        #expect(await rig.session.isCapturing)
+
+        // The same scope again: capture just goes on.
+        await rig.session.warmUp(.app(bundleID: "com.apple.Notes"))
+        #expect(rig.screen.startedScopes.count == 2 && rig.screen.stopCount == 1)
+    }
+
+    @Test func aModelTaskStartedWithANewScopeRunsOnlyOnThatScope() async throws {
+        let rig = await Rig()
+        // Warm on the whole screen, with another app's frame already in.
+        await rig.session.warmUp(.display(id: nil))
+        let wide = rig.screen.sendFrame(changed: nil, frontApp: Self.chat)!
+        for _ in 0..<10_000 where await rig.frames.latest?.seq != wide.seq { await Task.yield() }
+        let planner = FakePlanner([.lines("done \"ok\"")], clock: rig.clock)
+        let start = await rig.session.start(
+            AgentRequest("tidy up", mode: .background, scope: .app(bundleID: "com.apple.Notes"), models: Self.models(planner)))
+        guard case .started(let stream, .model) = start else { Issue.record("\(start)"); return }
+        #expect(rig.screen.startedScopes.last == .app(bundleID: "com.apple.Notes"))
+        #expect(rig.screen.stopCount == 1)
+        let feeder = Task {
+            while !Task.isCancelled {
+                _ = rig.screen.sendFrame(changed: Harness.small, frontApp: Self.notes)
+                try? await Task.sleep(nanoseconds: 2_000_000)
+            }
+        }
+        _ = await rig.collect(stream)
+        feeder.cancel()
+        #expect(!planner.requests.isEmpty)
+        #expect(planner.requests.allSatisfy { $0.frame?.frontApp?.bundleID == "com.apple.Notes" })
+    }
+
+    // MARK: Words while a task runs
+
+    /// An instant command waiting on a confirmation hears a spoken "stop".
+    @Test func spokenStopReachesAnInstantCommand() async throws {
+        let users = ScriptedUsers(.hold)
+        let rig = await Rig(users: users, front: Self.chat)
+        rig.probe.set {
+            $0.focus = FocusInfo(
+                element: RuleElement(role: "AXTextArea", title: "Message", identifier: "chat-input"), inWebArea: false)
+        }
+        await rig.showFrame(front: Self.chat)
+        guard case .started(let stream, .instant) = await rig.session.start(
+            rig.request("press return", models: .failure(.noModel)))
+        else { Issue.record("not an instant command"); return }
+        for _ in 0..<2000 where users.confirms.isEmpty {
+            await rig.clock.advance(by: 0.01, step: 0.01)
+            try? await Task.sleep(nanoseconds: 100_000)
+        }
+        #expect(users.confirms.count == 1)
+        #expect(await rig.session.say("停下"))
+        let events = await rig.collect(stream, seconds: 5)
+        #expect(Self.outcome(events)?.state == .stopped)
+        #expect(rig.recording.calls.isEmpty)
+    }
+
+    @Test func otherWordsDoNotStopAnInstantCommand() async throws {
+        let users = ScriptedUsers(.hold)
+        let rig = await Rig(users: users, front: Self.chat)
+        rig.probe.set {
+            $0.focus = FocusInfo(
+                element: RuleElement(role: "AXTextArea", title: "Message", identifier: "chat-input"), inWebArea: false)
+        }
+        await rig.showFrame(front: Self.chat)
+        guard case .started(let stream, .instant) = await rig.session.start(
+            rig.request("press return", models: .failure(.noModel)))
+        else { Issue.record("not an instant command"); return }
+        for _ in 0..<2000 where users.confirms.isEmpty {
+            await rig.clock.advance(by: 0.01, step: 0.01)
+            try? await Task.sleep(nanoseconds: 100_000)
+        }
+        #expect(await rig.session.say("what time is it"))
+        #expect(await rig.session.isRunning)
+        users.answer(.refuse)
+        let events = await rig.collect(stream, seconds: 5)
+        #expect(Self.outcome(events)?.failure == .refused)
+    }
+
+    @Test func wordsWithNothingRunningAreNotTaken() async {
+        let rig = await Rig()
+        #expect(await !rig.session.say("stop"))
+    }
+
     @Test func settingsOfTheRequestReachTheGate() async throws {
         let rig = await Rig()
         let planner = FakePlanner([], clock: rig.clock)

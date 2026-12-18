@@ -200,10 +200,11 @@ final class AgentLauncher: TaskLauncher {
         model?.runAgain()
     }
 
-    /// Words for the running task (stop, continue, or more to do).
+    /// Words for the running task (stop, continue, or more to do); an
+    /// instant command hears stop words.
     func say(_ text: String) {
         let session = session
-        Task { await session.currentEngine?.say(text) }
+        Task { await session.say(text) }
     }
 
     /// The text box opened or the talk key went down: start capturing so an
