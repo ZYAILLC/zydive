@@ -485,3 +485,15 @@ extension DrawScene {
         #expect(main.redraws > still)
     }
 }
+
+/// Drawings on an app go when the app quits, even though reading its
+/// elements then fails without saying they are invalid.
+@Suite struct DrawFollowProcessTests {
+    @Test func aProcessThatExistsIsRunningAndOneThatDoesNotIsNot() {
+        #expect(AXFollowTarget.isRunning(getpid()))
+        #expect(!AXFollowTarget.isRunning(0))
+        #expect(!AXFollowTarget.isRunning(-1))
+        // Far above any pid macOS hands out.
+        #expect(!AXFollowTarget.isRunning(99_999_999))
+    }
+}

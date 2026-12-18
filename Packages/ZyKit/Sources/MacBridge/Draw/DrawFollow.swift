@@ -42,13 +42,21 @@ public struct AXFollowTarget: DrawFollowTarget {
         switch err {
         case .success: break
         case .invalidUIElement: return .gone
-        default: return .unknown
+        // An app that quit does not say its elements are invalid: the read
+        // just fails. Its drawings go once its process is gone.
+        default: return Self.isRunning(node.pid) ? .unknown : .gone
         }
         if isWindow, (node.attr(kAXMinimizedAttribute) as? Bool) == true { return .gone }
         let (sizeErr, size) = node.read(kAXSizeAttribute)
         if sizeErr == .invalidUIElement { return .gone }
         guard let frame = AXNode.frame(position: position, size: size) else { return .unknown }
         return Self.classify(frame)
+    }
+
+    /// Whether a process with this pid still exists.
+    static func isRunning(_ pid: pid_t) -> Bool {
+        guard pid > 0 else { return false }
+        return kill(pid, 0) == 0 || errno == EPERM
     }
 
     /// A zero-size frame means the element is no longer laid out.
