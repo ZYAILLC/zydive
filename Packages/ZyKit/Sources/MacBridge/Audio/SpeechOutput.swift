@@ -124,9 +124,30 @@ public final class SystemSpeechOutput: SpeechOutput, @unchecked Sendable {
                 utterance.voiceIdentifier.flatMap { AVSpeechSynthesisVoice(identifier: $0) }
                 ?? AVSpeechSynthesisVoice(language: SpokenLanguage.speechLocale(for: utterance.language))
             u.volume = volume
+            // Loading the voice can take a while; a stop that came in
+            // meanwhile wins, and the utterance never starts.
+            guard utterance.id > stoppedThrough.load(ordering: .sequentiallyConsistent) else {
+                callbacks.async { ended(utterance.id, false) }
+                return
+            }
             running[ObjectIdentifier(u)] = (utterance.id, ended)
             synthesizer.speak(u)
+            // A stop that came in while `speak` ran: silence it now rather
+            // than when the stop's own block gets the queue (which still
+            // reports the end, once).
+            if utterance.id <= stoppedThrough.load(ordering: .sequentiallyConsistent) {
+                synthesizer.stopSpeaking(at: .immediate)
+            }
         }
+    }
+
+    /// Runs `body` with the private queue held, so nothing queued by `speak`
+    /// or `stopNow` runs until `body` returns. For tests: makes the order of
+    /// queued work certain on a busy machine.
+    func withQueueHeld(_ body: () -> Void) {
+        queue.suspend()
+        defer { queue.resume() }
+        body()
     }
 
     public func stopNow() {

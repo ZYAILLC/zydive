@@ -125,7 +125,8 @@ import Testing
         await h.start("anything")
         #expect(await h.drive(upTo: 19.9) { h.fake.counts.started == 2 } == false)
         let end = await h.finish()
-        #expect(h.fake.counts.cancelled == 1)
+        // The stream's end handler runs on its own after the cut.
+        #expect(await realTimeUntil { h.fake.counts.cancelled == 1 })
         #expect(h.fake.requests.count == 2)
         #expect(h.recording.calls.isEmpty)
         #expect(end?.outcome.state == .done)
@@ -185,7 +186,8 @@ import Testing
         await h.start("wiggle")
         _ = await h.finish()
         #expect(h.recording.performedLines == Array(lines.prefix(12)))
-        #expect(h.fake.counts.cancelled == 1)
+        // The stream's end handler runs on its own after the cut.
+        #expect(await realTimeUntil { h.fake.counts.cancelled == 1 })
     }
 
     @Test func theReplyIsCutAtDone() async throws {
@@ -197,7 +199,8 @@ import Testing
         await h.start("scroll")
         let end = await h.finish()
         #expect(h.recording.performedLines == ["scroll 640 400 0 3"])
-        #expect(h.fake.counts.cancelled == 1)
+        // The stream's end handler runs on its own after the cut.
+        #expect(await realTimeUntil { h.fake.counts.cancelled == 1 })
         #expect(end?.outcome.state == .done)
     }
 

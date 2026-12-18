@@ -138,7 +138,7 @@ private let request = PlanRequest(
         let got = await consumer.value
         #expect(got.pieces == ["click"])
         #expect(!got.finished)
-        #expect(planner.counts.cancelled == 1)
+        #expect(await realTimeUntil { planner.counts.cancelled == 1 })
         // The producer stopped too: nothing is left sleeping on the clock.
         for _ in 0..<1000 where clock.sleeperCount > 0 { await Task.yield() }
         #expect(clock.sleeperCount == 0)

@@ -28,8 +28,10 @@ import Testing
     ) async -> RunReport {
         let line = k.line(text)
         let task = Task { await k.runner.run(line, context: context) }
+        // The judge's time limit may be the first sleeper, so wait for the
+        // confirmation itself, then for its timeout to be armed.
+        #expect(await realTimeUntil { users.confirms.count == 1 })
         #expect(await k.clock.waitForSleepers(1))
-        #expect(users.confirms.count == 1)
         meanwhile()
         users.answer(.allow)
         return await task.value

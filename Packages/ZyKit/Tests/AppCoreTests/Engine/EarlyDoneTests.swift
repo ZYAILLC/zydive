@@ -24,7 +24,7 @@ import Testing
         #expect(end?.reason == .done)
         #expect(h.recording.performedLines == ["click 100 200"])
         #expect(h.fake.requests.count == 2)
-        #expect(h.fake.counts.cancelled == 1)
+        #expect(await realTimeUntil { h.fake.counts.cancelled == 1 })
     }
 
     @Test func aLowScoreLetsTheRoundGoOn() async throws {

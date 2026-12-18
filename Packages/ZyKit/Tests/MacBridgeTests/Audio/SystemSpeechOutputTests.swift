@@ -96,10 +96,14 @@ import TestSupport
     @Test func anUtteranceStoppedBeforeItStartsNeverSpeaks() async throws {
         let output = SystemSpeechOutput(volume: 0)
         let ended = Mutex<[(UInt64, Bool)]>([])
-        output.speak(Utterance(id: 1, text: Self.longEnglish, voiceIdentifier: nil, language: "en")) { id, done in
-            ended.withLock { $0.append((id, done)) }
+        // Both calls are queued before either runs: the stop is certainly
+        // made before the utterance's turn comes, however busy the machine.
+        output.withQueueHeld {
+            output.speak(Utterance(id: 1, text: Self.longEnglish, voiceIdentifier: nil, language: "en")) { id, done in
+                ended.withLock { $0.append((id, done)) }
+            }
+            output.stopNow()
         }
-        output.stopNow()
         var everSpoke = false
         for _ in 0..<30 {
             if output.isSpeaking { everSpoke = true }

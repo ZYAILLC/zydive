@@ -245,7 +245,7 @@ import Testing
         #expect(await h.drive { h.recording.performed.count == 1 })
         await h.engine.say("also check the yearly price")
         let end = await h.finish()
-        #expect(h.fake.counts.cancelled == 1)
+        #expect(await realTimeUntil { h.fake.counts.cancelled == 1 })
         #expect(h.fake.requests.count == 2)
         let context = h.context(1)
         #expect(context.contains("also check the yearly price"))
