@@ -17,6 +17,8 @@
     "field": null,
     "models": [
       "qwen4-max",
+      "qwen3.8-max",
+      "qwen3.8-flash",
       "qwen3.7-plus",
       "qwen3-vl-plus"
     ]
@@ -24,7 +26,8 @@
   "coordinates": {
     "space": "measure",
     "byModelPrefix": {
-      "qwen3": "normalized999"
+      "qwen3": "normalized999",
+      "qwen2.5-vl": "pixels"
     },
     "measured": false
   },
@@ -34,15 +37,15 @@
     },
     "byModelPrefix": {},
     "canDisable": true,
-    "note": "Top-level enable_thinking. Qwen3 models answer in 0-999 coordinates; Qwen4 not documented, measure."
+    "note": "Top-level enable_thinking (body field, not extra_body, over HTTP); on by default for qwen4-max and the qwen3.5-3.8 series, off by default for qwen3-vl-plus; models with a -thinking suffix always think. Grounding: Qwen3-VL and Qwen3.5-3.8 answer relative coordinates in [0, 999], Qwen2.5-VL answers pixels of the scaled image; Qwen4 is not documented, measure. Model list: GET /models under compatible-mode is not documented (the documented list is /api/v1/models), check it with a key. The shared dashscope domains still work but cap the request body at 16 MiB; the docs recommend the per-workspace domain ({WorkspaceId}.<region>.maas.aliyuncs.com)."
   },
   "limits": {
     "imageURLs": true,
     "dataURIPrefix": true,
-    "maxImageTokens": null,
+    "maxImageTokens": 2562,
     "tools": true
   },
-  "docsURL": "https://www.alibabacloud.com/help/en/model-studio/",
+  "docsURL": "https://www.alibabacloud.com/help/en/model-studio/vision",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }
