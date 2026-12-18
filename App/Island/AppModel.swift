@@ -1,5 +1,6 @@
 import AppCore
 import AppKit
+import MacBridge
 import Observation
 
 /// Starts tasks for the island. The island never calls into the engine: it
@@ -52,6 +53,10 @@ final class AppModel {
     @ObservationIgnored var adjustMode: (RunMode) -> RunMode = { $0 }
     /// Hears every engine event after the island (reading aloud).
     @ObservationIgnored var onEvent: (EngineEvent) -> Void = { _ in }
+    /// A request may come soon (the text box opened): capture can start.
+    @ObservationIgnored var onPrepare: () -> Void = {}
+    /// The text box closed without a request.
+    @ObservationIgnored var onRelax: () -> Void = {}
     /// Called with what VoiceOver should say after each change.
     @ObservationIgnored var announce: (IslandAnnouncement) -> Void = { _ in }
     /// A fixed time for offscreen rendering.
@@ -108,6 +113,7 @@ final class AppModel {
 
     func openTextBox() {
         update { p, _ in p.openInput() }
+        onPrepare()
     }
 
     func cycleMode() {
@@ -144,21 +150,26 @@ final class AppModel {
         flush()
     }
 
+    /// Only the user's own input answers: never an event this app posted
+    /// (tagged), and nothing while the input path is acting.
+    static let answers = ConfirmAnswerFilter()
+
     /// A click on the island's buttons. Mouse events this app posts itself
-    /// (tagged) never answer, even if one lands on the island.
+    /// never answer, even if one lands on the island.
     func answerConfirmByClick(allow: Bool) {
-        guard !Self.currentEventIsOurs else { return }
+        guard Self.answers.acceptsClick(NSApp.currentEvent?.cgEvent) else { return }
         answerConfirm(allow: allow)
     }
 
-    func answerQuestionByClick(_ answer: String?) {
-        guard !Self.currentEventIsOurs else { return }
-        answerQuestion(answer)
+    /// ⌘Return, the system hot key registered while a confirmation waits.
+    func answerConfirmByShortcut() {
+        guard Self.answers.acceptsShortcut() else { return }
+        answerConfirm(allow: true)
     }
 
-    static var currentEventIsOurs: Bool {
-        guard let e = NSApp.currentEvent?.cgEvent else { return false }
-        return InputEventTag.isOurs(e.getIntegerValueField(.eventSourceUserData))
+    func answerQuestionByClick(_ answer: String?) {
+        guard Self.answers.acceptsClick(NSApp.currentEvent?.cgEvent) else { return }
+        answerQuestion(answer)
     }
 
     func answerQuestion(_ answer: String?) {
@@ -197,6 +208,7 @@ final class AppModel {
 
     func dismiss() {
         update { p, _ in p.dismiss() }
+        if !taskRunning { onRelax() }
     }
 
     func endLive() {

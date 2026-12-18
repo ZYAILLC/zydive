@@ -76,7 +76,13 @@ import Testing
             button.action = #selector(press)
         }
 
-        @objc func press() { pressed += 1 }
+        /// Presses that count as the user's, by the island's own check.
+        var accepted = 0
+
+        @objc func press() {
+            pressed += 1
+            if ConfirmAnswerFilter().acceptsClick(NSApp.currentEvent?.cgEvent) { accepted += 1 }
+        }
 
         func show() {
             panel.orderFrontRegardless()
@@ -108,6 +114,16 @@ import Testing
             let e = CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: down)
             e?.flags = .maskCommand
             e?.post(tap: .cghidEventTap)
+        }
+    }
+
+    /// A click as this app's input path posts it: tagged.
+    func ownClick(_ p: CGPoint) {
+        for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+            let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)
+            e?.setIntegerValueField(.eventSourceUserData, value: InputEventTag.userData)
+            e?.post(tap: .cghidEventTap)
+            usleep(30_000)
         }
     }
 
@@ -223,6 +239,44 @@ import Testing
         cmdReturn()
         #expect(await waitUntil { !returns().isEmpty })
         #expect(confirmed == 1)
+    }
+
+    /// The app's own click on the confirm button, and ⌘Return while the
+    /// app's input path is acting, never answer; the user's own do.
+    @Test(.enabled(if: IslandEndToEndTests.available))
+    func theAppsOwnClickOrKeyNeverAnswersAConfirmation() async throws {
+        _ = NSApplication.shared
+        let user = UserState()
+        defer { user.restore() }
+        guard let fx = try await frontFixture() else { return }
+        defer { fx.terminate() }
+        let rig = Rig(over: fx.rect)
+        defer { rig.close() }
+        rig.show()
+        let buttonCenter = CGPoint(x: fx.rect.minX + 100, y: fx.rect.minY + 120 - 52)
+        move(to: buttonCenter)
+        usleep(50_000)
+        rig.tracker.tick()
+        ownClick(buttonCenter)
+        await pump()
+        #expect(rig.accepted == 0, "a tagged click does not answer (it reached the button \(rig.pressed) times)")
+        click(buttonCenter)
+        await pump()
+        #expect(rig.accepted == 1, "the user's own click does")
+
+        let keys = CarbonHotKeys()
+        defer { keys.unregisterAll() }
+        let shortcut = ConfirmShortcut(registrar: HotKeyHub(base: keys).channel())
+        let filter = ConfirmAnswerFilter()
+        var answered = 0
+        var refused = 0
+        #expect(shortcut.arm { if filter.acceptsShortcut() { answered += 1 } else { refused += 1 } } == .registered)
+        InjectedInput.shared.begin()
+        cmdReturn()
+        await pump(0.6)
+        InjectedInput.shared.end()
+        #expect(answered == 0, "⌘Return while the input path acts does not answer")
+        #expect(refused == 1)
     }
 
     @Test(.enabled(if: IslandEndToEndTests.available))

@@ -137,7 +137,7 @@ final class IslandController {
         if pending != armedFor {
             confirmShortcut.disarm()
             armedFor = nil
-            if pending != nil, confirmShortcut.arm({ [weak self] in self?.model.answerConfirm(allow: true) }) == .registered {
+            if pending != nil, confirmShortcut.arm({ [weak self] in self?.model.answerConfirmByShortcut() }) == .registered {
                 armedFor = pending
             }
         }
