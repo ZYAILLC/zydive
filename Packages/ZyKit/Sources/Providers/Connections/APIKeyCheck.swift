@@ -86,7 +86,7 @@ public struct APIKeyCheck: Sendable {
     public func check(
         _ vendor: VendorDescriptor, key: Secret?, credentials: (any CredentialSource)? = nil, preferred: String? = nil
     ) async -> KeyCheckResult {
-        let source: any CredentialSource = key.map { OneKey(vendor: vendor.id, secret: $0) } ?? credentials ?? NoKey()
+        let source: any CredentialSource = key.map { OneKey(vendor: vendor.id, key: $0) } ?? credentials ?? NoKey()
         let transport = ProviderTransport(consents: consents, credentials: source, wire: wire, log: log)
         let models: [ModelOption]
         switch await listModels(vendor, transport: transport) {
@@ -244,16 +244,6 @@ public struct APIKeyCheck: Sendable {
         var detail = error.kindCode
         if let status = error.status { detail += " \(status)" }
         return .other(detail: detail)
-    }
-}
-
-/// The one key being checked, for one vendor.
-struct OneKey: CredentialSource {
-    let vendor: String
-    let secret: Secret
-
-    func credential(for vendor: String) async throws -> Secret? {
-        vendor == self.vendor ? secret : nil
     }
 }
 
