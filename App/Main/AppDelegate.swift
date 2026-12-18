@@ -122,6 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.model.markSetupMissing()
             self?.showSettings()
         }
+        launcher.islandFrame = { [weak self] in self?.island?.panel.frame }
         model.launcher = launcher
         model.onPrepare = { [weak launcher] in launcher?.prepare() }
         model.onRelax = { [weak launcher] in launcher?.relax() }

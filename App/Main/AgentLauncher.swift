@@ -32,6 +32,9 @@ final class AgentLauncher: TaskLauncher {
     /// The next request came from speech recognition ("open X" then
     /// forgives a misheard app name a little more).
     var nextRequestSpoken = false
+    /// The island's frame (Cocoa global coordinates): clicks there are the
+    /// user answering, never taking over.
+    var islandFrame: () -> CGRect? = { nil }
     /// Called when the chosen model cannot be used (no model, consent, sign-in).
     var onSetupProblem: (ModelSetupProblem) -> Void = { _ in }
 
@@ -74,7 +77,6 @@ final class AgentLauncher: TaskLauncher {
         let environment = InputEnvironment(clock: clock, stop: stopSignal, neverLook: neverLook, heldRecord: held)
         let input = Takeover.makeBackend(environment)
         self.input = input
-        input.watchdog.start()
         let backend = input.backend
         crashRelease = CrashRelease(release: CrashRelease.blocking { await backend.releaseAll() })
         crashRelease.install()
@@ -143,9 +145,15 @@ final class AgentLauncher: TaskLauncher {
         let session = session
         taskMode = mode
         tap.setTolerance(engine.takeover.tolerance)
+        if let island = islandFrame() {
+            let top = NSScreen.screens.first?.frame.height ?? 0
+            tap.setIslandAreas([CGRect(x: island.minX, y: top - island.maxY, width: island.width, height: island.height)])
+        }
         tap.resetStop()
         _ = startTap()
         startSecureWatch()
+        // Lets go of a key or button held too long; runs only while a task does.
+        input.watchdog.start()
         Task { @MainActor [weak self] in
             switch await session.start(request) {
             case .started(let events, _):
@@ -287,6 +295,7 @@ final class AgentLauncher: TaskLauncher {
     private var targetPID: pid_t? { FrontApp.pid() }
 
     private func taskEnded() {
+        input.watchdog.stop()
         tap.setTask(TakeoverWatch.TaskContext())
         stopTap()
         secureWatch?.cancel()
