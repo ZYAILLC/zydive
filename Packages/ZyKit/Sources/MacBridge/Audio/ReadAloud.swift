@@ -117,7 +117,7 @@ public final class ReadAloud: TalkObserver, Sendable {
             stop(.newTask)
         case .state(.listening):
             stop(.userTalking)
-        case .state, .heard, .step, .confirm, .question, .notice, .paused:
+        case .state, .heard, .step, .confirm, .question, .notice, .paused, .target:
             break
         }
     }

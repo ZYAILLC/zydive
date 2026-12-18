@@ -270,7 +270,7 @@ public struct IslandPresenter: Sendable {
             lastSaid = text
         case .answer(let card):
             answer = card
-        case .draw:
+        case .draw, .target:
             break
         case .notice(let n):
             applyNotice(n)

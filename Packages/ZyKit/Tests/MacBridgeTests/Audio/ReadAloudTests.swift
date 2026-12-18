@@ -225,6 +225,26 @@ import TestSupport
         #expect(rig.output.texts == ["First.", "Next task."])
     }
 
+    /// The done summary is read after the task ended and its key watch
+    /// stopped. Wired as the app does (the stop relay trips the stop
+    /// switch, reading listens to the switch), the Stop button or the stop
+    /// shortcut still silences it.
+    @Test func theDoneSummaryStopsOnTheStopButtonAfterTheTaskEnded() async throws {
+        let rig = Rig()
+        let stopSwitch = StopSwitch()
+        rig.reader.attach(to: stopSwitch)
+        let input = InputStopSignal()
+        let relay = StopRelay(input: input, release: {}, rest: { cause in
+            stopSwitch.trip(cause == .doubleEscape ? .doubleEscape : .stopButton)
+        })
+        rig.reader.handle(.finished(TaskOutcome(state: .done, summary: "Your note is saved.", failure: nil)))
+        #expect(rig.reader.isBusy)
+        #expect(relay.trigger(.stopButton))
+        #expect(!rig.reader.isBusy)
+        #expect(rig.reader.lastStop == .stopSwitch)
+        #expect(rig.output.stops >= 1)
+    }
+
     @Test func aStopWhileTheVoiceIsChosenDropsTheText() {
         let rig = Rig()
         let reader = rig.reader

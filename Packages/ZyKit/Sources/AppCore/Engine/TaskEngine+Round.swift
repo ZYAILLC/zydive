@@ -18,6 +18,7 @@ extension TaskEngine {
                 await deps.probe?.process(for: app)
                 ?? TargetProcess(pid: app.pid, startedAt: Date.distantPast, bundleID: app.bundleID)
         }
+        emit(.target(target))
         var attempt = 0
         while true {
             let end = await streamRound(id, frame: frame, table: table, target: target)

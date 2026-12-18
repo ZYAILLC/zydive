@@ -128,5 +128,10 @@ public enum EngineEvent: Sendable {
     /// The task paused (the state moves to `paused` with it) and waits for
     /// Continue or Stop.
     case paused(PauseReason)
+    /// The process the task acts on now, as the engine found it for the
+    /// current round (nil when it could not tell). Sent each round, so the
+    /// takeover watch follows the task's real target, not whatever app is
+    /// in front.
+    case target(TargetProcess?)
     case finished(TaskOutcome)
 }

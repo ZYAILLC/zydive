@@ -17,6 +17,8 @@ protocol TaskLauncher: AnyObject {
     func nextStep()
     /// "Check again" after a result that could not be confirmed.
     func checkAgain()
+    /// Esc on the island: reading aloud stops.
+    func escapePressed()
 }
 
 /// What the interface shows, for the island and the menu bar.
@@ -219,6 +221,8 @@ final class AppModel {
     func escape() {
         var result = IslandPresenter.EscapeResult.none
         update { p, now in result = p.escape(at: now) }
+        // Every Esc stops reading aloud, also after the task ended.
+        launcher?.escapePressed()
         if result == .stop { stop() }
     }
 

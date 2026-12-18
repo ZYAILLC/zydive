@@ -11,7 +11,7 @@ import Synchronization
 /// request may come or a task runs. Esc twice, the Stop button, the stop
 /// shortcut and quitting all stop through the same switch.
 @MainActor
-final class AgentLauncher: TaskLauncher {
+final class AgentLauncher: TaskLauncher, TaskGuards {
     private weak var model: AppModel?
     private let effects: SettingsEffectRouter
     private let l10n: L10n
@@ -25,10 +25,14 @@ final class AgentLauncher: TaskLauncher {
     private let tap: UserInputTap
     private let crashRelease: CrashRelease
     private let names: CatalogResolver
+    private let readAloud: ReadAloud?
     private var secureWatch: Task<Void, Never>?
     private var tapRunning = false
-    /// The task's mode and target, for the takeover watch.
+    /// The last task's mode (a continued task keeps it).
     private var taskMode: RunMode = .background
+    /// Keeps the input watch, the hold watchdog and the secure-input watch
+    /// in step with every task, started or continued.
+    private lazy var supervisor = TaskSupervisor(guards: self)
     /// The next request came from speech recognition ("open X" then
     /// forgives a misheard app name a little more).
     var nextRequestSpoken = false
@@ -87,6 +91,10 @@ final class AgentLauncher: TaskLauncher {
             gate: gate, input: backend, userGate: model.gate, clock: clock, frames: frames, probe: probe,
             stopSwitch: stopSwitch)
         let readAloud = effects.readAloud
+        self.readAloud = readAloud
+        // Esc twice, the Stop button and the stop shortcut stop reading
+        // aloud too, also after the task ended (its summary is read then).
+        readAloud?.attach(to: stopSwitch)
         let session = AgentSession(
             AgentWiring(
                 clock: clock, screen: screen, frames: frames, elements: feed, probe: probe, gate: gate, runner: runner,
@@ -141,29 +149,23 @@ final class AgentLauncher: TaskLauncher {
         nextRequestSpoken = false
         let (stream, sink) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
         let session = session
+        let supervisor = supervisor
         taskMode = mode
         tap.setTolerance(engine.takeover.tolerance)
         if let island = islandFrame() {
             let top = NSScreen.screens.first?.frame.height ?? 0
             tap.setIslandAreas([CGRect(x: island.minX, y: top - island.maxY, width: island.width, height: island.height)])
         }
-        tap.resetStop()
-        _ = startTap()
-        startSecureWatch()
-        // Lets go of a key or button held too long; runs only while a task does.
-        input.watchdog.start()
+        let ticket = supervisor.begin(mode: mode)
         Task { @MainActor [weak self] in
             switch await session.start(request) {
             case .started(let events, _):
-                for await e in events {
-                    sink.yield(e)
-                    self?.follow(e)
-                }
+                await supervisor.follow(ticket, events) { sink.yield($0) }
             case .toRunningTask:
-                break
+                supervisor.abandon(ticket)
             case .setupProblem(let problem):
                 sink.yield(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
-                self?.taskEnded()
+                supervisor.abandon(ticket)
                 self?.onSetupProblem(problem)
             }
             sink.finish()
@@ -178,14 +180,29 @@ final class AgentLauncher: TaskLauncher {
             let session = session
             Task { await session.stop() }
         }
+        supervisor.userStopped()
     }
 
+    /// Esc on the island.
+    func escapePressed() {
+        supervisor.escapePressed()
+    }
+
+    /// Continue: a paused task goes on in its own stream; a task a limit
+    /// stopped goes on in a new one, with the same guards as a new task.
     func resume() {
         let session = session
-        _ = startTap()
+        let supervisor = supervisor
+        let ticket = supervisor.begin(mode: taskMode)
         Task { @MainActor [weak self] in
-            guard let events = await session.resume() else { return }
-            self?.model?.consume(events)
+            guard let events = await session.resume() else {
+                supervisor.abandon(ticket)
+                return
+            }
+            let (stream, sink) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
+            self?.model?.consume(stream)
+            await supervisor.follow(ticket, events) { sink.yield($0) }
+            sink.finish()
         }
     }
 
@@ -279,26 +296,31 @@ final class AgentLauncher: TaskLauncher {
         secureWatch = Task { await watch.run() }
     }
 
-    /// Keeps the takeover watch in step with the task.
-    private func follow(_ event: EngineEvent) {
-        switch event {
-        case .state(let s):
-            tap.setTask(TakeoverWatch.TaskContext(state: s, mode: taskMode, target: targetPID))
-        case .finished:
-            taskEnded()
-        default:
-            break
-        }
+    // MARK: TaskGuards
+
+    func arm(mode: RunMode) {
+        tap.resetStop()
+        _ = startTap()
+        startSecureWatch()
+        // Lets go of a key or button held too long; runs only while a task does.
+        input.watchdog.start()
     }
 
-    private var targetPID: pid_t? { FrontApp.pid() }
+    /// The takeover watch gets the engine's target, never the front app.
+    func update(_ watch: TaskWatchState) {
+        tap.setTask(TakeoverWatch.TaskContext(state: watch.state, mode: watch.mode, target: watch.target))
+    }
 
-    private func taskEnded() {
+    func disarm() {
         input.watchdog.stop()
         tap.setTask(TakeoverWatch.TaskContext())
         stopTap()
         secureWatch?.cancel()
         secureWatch = nil
+    }
+
+    func stopReading() {
+        readAloud?.stop(.stopSwitch)
     }
 }
 

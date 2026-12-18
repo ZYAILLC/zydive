@@ -409,6 +409,7 @@ public actor AgentSession {
         if let app = frame?.frontApp {
             target = await wiring.probe?.process(for: app) ?? TargetProcess(pid: app.pid, startedAt: .distantPast, bundleID: app.bundleID)
         }
+        deliver(.target(target))
         deliver(.state(.working))
         for (i, line) in lines.enumerated() {
             let text = StepText.of(line)
