@@ -9,16 +9,20 @@ public struct TaskRequest: Sendable {
     /// BCP 47 code of the language the user spoke or typed.
     public var language: String
     public var preferences: UserPreferences
+    /// Every app's notes; each turn sends only those of the app in front
+    /// (`preferences(forFront:)`).
+    public var appNotes: AppNotesBook
 
     public init(
         _ text: String, mode: RunMode, origin: RequestOrigin = .user, language: String = "en",
-        preferences: UserPreferences = .none
+        preferences: UserPreferences = .none, appNotes: AppNotesBook = .empty
     ) {
         self.text = text
         self.mode = mode
         self.origin = origin
         self.language = language
         self.preferences = preferences
+        self.appNotes = appNotes
     }
 }
 

@@ -65,7 +65,8 @@ struct SettingsRootView: View {
         case .voice: VoicePage(services: services)
         case .safety: SafetyPage(services: services)
         case .shortcuts: ShortcutsPage(services: services)
-        case .appNotes, .about: AboutPage(services: services)
+        case .appNotes: AppNotesPage(services: services)
+        case .about: AboutPage(services: services)
         }
     }
 
@@ -76,7 +77,8 @@ struct SettingsRootView: View {
         case .voice: "settings.nav.voice"
         case .safety: "settings.nav.safety"
         case .shortcuts: "settings.nav.shortcuts"
-        case .appNotes, .about: "settings.nav.about"
+        case .appNotes: "settings.nav.appNotes"
+        case .about: "settings.nav.about"
         }
     }
 
@@ -87,7 +89,7 @@ struct SettingsRootView: View {
         case .voice: "mic"
         case .safety: "shield"
         case .shortcuts: "keyboard"
-        case .appNotes: "book"
+        case .appNotes: "note.text"
         case .about: "info.circle"
         }
     }
@@ -146,6 +148,7 @@ struct GeneralPage: View {
                     }
                 }
             }
+            PersonalGeneralSections(services: services)
         }
     }
 }

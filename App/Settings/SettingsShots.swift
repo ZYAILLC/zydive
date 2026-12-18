@@ -67,16 +67,27 @@ enum SettingsShots {
     }
 
     static let shots: [Shot] = [
-        page(.general, height: 700),
+        page(.general, height: 1180) { s in
+            s.settings.update { $0.customInstructions = "Reply in a friendly, short tone.\nUse Chrome for websites." }
+            Sample.memory(s.personal)
+        },
         page(.models, height: 940),
-        page(.voice, height: 700) { s in
+        page(.voice, height: 900) { s in
             s.settings.setReadAnswersAloud(true)
+            s.personal.addWords("Lin Yue, GitHub, Xcode, Figma, Notion")
         },
         page(.safety, height: 820) { s in
             s.settings.setAllowTakeover(true)
         },
         page(.shortcuts, height: 700) { s in
             s.settings.record(Shortcut("cmd+space")!, for: .openBox)
+        },
+        page(.appNotes, height: 760) { s in
+            Sample.notes(s.personal)
+        },
+        Shot(name: "appNotes-empty", height: 700) { s in
+            s.settings.page = .appNotes
+            return AnyView(SettingsRootView(services: s))
         },
         page(.about, height: 700),
         Shot(name: "add-key", height: 420, width: 480) { s in
@@ -153,7 +164,30 @@ enum SettingsShots {
                 runningApps: { [AppChoice(bundleID: "com.apple.Notes", name: "Notes")] },
                 appName: { id in id == "com.apple.Passwords" ? "Passwords" : id },
                 defaultNeverLook: { ["com.apple.Passwords"] }, chooseApp: { nil }, openURL: { _ in },
-                openBrowser: { _ in }, version: "0.1.0 (1)")
+                openBrowser: { _ in }, version: "0.1.0 (1)",
+                personal: PersonalDataModel(data: PersonalData(directory: nil)))
+        }
+    }
+
+    /// Made-up memory and notes for the pictures, in this process only.
+    @MainActor enum Sample {
+        static func memory(_ p: PersonalDataModel) {
+            let at = Date(timeIntervalSince1970: 1_797_000_000)
+            for request in [
+                "Open the Q4 report in Numbers", "Remember that I use Arc for work",
+                "Reply to Lin Yue that Friday works", "Always write dates as 18 Dec 2026",
+            ] {
+                _ = try? p.data.memory.record(request, origin: .user, mode: .background, enabled: true, onboarding: false, at: at)
+            }
+            p.refresh()
+        }
+
+        static func notes(_ p: PersonalDataModel) {
+            p.addApp(bundleID: "com.apple.Notes", name: "Notes")
+            p.addNote("Put new notes in the Work folder")
+            p.addApp(bundleID: "com.apple.mail", name: "Mail")
+            p.addNote("Sign emails with \"Best, Sam\"")
+            p.addNote("Keep replies under five sentences")
         }
     }
 

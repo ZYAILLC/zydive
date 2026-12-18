@@ -355,9 +355,8 @@ struct SettingsHarness {
 }
 
 @Suite struct SettingsPagesTests {
-    @Test func pagesWithoutWorkingSettingsAreNotShown() {
-        #expect(!SettingsPage.shown.contains(.appNotes))
-        #expect(SettingsPage.shown == [.general, .models, .voice, .safety, .shortcuts, .about])
+    @Test func everyPageWithWorkingSettingsIsShownInSidebarOrder() {
+        #expect(SettingsPage.shown == [.general, .models, .voice, .safety, .shortcuts, .appNotes, .about])
     }
 
     @Test func islandScreenIsStoredAndReadBack() {

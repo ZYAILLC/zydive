@@ -52,11 +52,13 @@ public struct AgentRequest: Sendable {
     /// The task models, or why there are none. Only requests that go to the
     /// model need them; instant commands run without.
     public var models: Result<PlanningModels, ModelSetupProblem>
+    /// Custom instructions, memory and app notes: context for the model only.
+    public var personal: PersonalContext
 
     public init(
         _ text: String, mode: RunMode, language: String = "en", spoken: Bool = false,
         safety: SafetySettings = SafetySettings(), scope: ShareScope = .display(id: nil),
-        models: Result<PlanningModels, ModelSetupProblem>
+        models: Result<PlanningModels, ModelSetupProblem>, personal: PersonalContext = .none
     ) {
         self.text = text
         self.mode = mode
@@ -65,6 +67,7 @@ public struct AgentRequest: Sendable {
         self.safety = safety
         self.scope = scope
         self.models = models
+        self.personal = personal
     }
 }
 
@@ -302,7 +305,9 @@ public actor AgentSession {
             let engine = await engine(for: models)
             let stream = begin(mode: request.mode)
             let ok = await engine.start(
-                TaskRequest(request.text, mode: request.mode, origin: .user, language: request.language))
+                TaskRequest(
+                    request.text, mode: request.mode, origin: .user, language: request.language,
+                    preferences: request.personal.preferences, appNotes: request.personal.notes))
             if !ok { finish(TaskOutcome(state: .failed, summary: nil, failure: nil)) }
             return .started(stream, route)
         }

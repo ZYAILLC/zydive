@@ -16,11 +16,15 @@ final class VoiceInput {
     private(set) var active = false
     var settings = VoiceSettings()
 
-    init(model: AppModel, launcher: AgentLauncher, readAloud: ReadAloud?, neverLook: NeverLookGuard) {
+    /// `commonWords`: the user's own words, read on every recording.
+    init(
+        model: AppModel, launcher: AgentLauncher, readAloud: ReadAloud?, neverLook: NeverLookGuard,
+        commonWords: @escaping @Sendable () -> [String]
+    ) {
         self.model = model
         self.launcher = launcher
         push = PushToTalk(microphone: MicrophoneCapture(), recognizer: SystemSpeechRecognizer(), observer: readAloud)
-        vocabulary = SpeechVocabularySource(neverLook: neverLook)
+        vocabulary = SpeechVocabularySource(commonWords: commonWords, neverLook: neverLook)
         let stream = push.events
         events = Task { [weak self] in
             for await e in stream { self?.handle(e) }
