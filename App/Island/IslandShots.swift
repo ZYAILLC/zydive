@@ -30,6 +30,7 @@ enum IslandShots {
         let answer: String
         let said: String
         let guideSaid: String
+        let guideSteps: [String]
         let liveRecipient: String
     }
 
@@ -92,6 +93,14 @@ enum IslandShots {
             let status: StepUpdate.Status =
                 i < current ? .done : i == current ? (confirming ? .confirming : .active) : .pending
             return .step(StepUpdate(id: i + 1, text: line, status: status, durationMs: i < current ? 800 + i * 1300 : nil))
+        }
+    }
+
+    /// A guide's steps in the model's words, `current` the one the user is on.
+    static func guideSteps(_ titles: [String], current: Int) -> [EngineEvent] {
+        titles.enumerated().map { i, title in
+            let status: StepUpdate.Status = i < current ? .done : i == current ? .active : .pending
+            return .step(StepUpdate(id: i + 1, text: title, status: status))
         }
     }
 
@@ -179,7 +188,15 @@ enum IslandShots {
                 task: s.task, mode: .dryRun, at: now)
         },
         Shot(name: "guide", notch: true) { m, s in
-            m.replay([.state(.working)] + steps(s.steps, current: 1) + [.say(s.guideSaid)], task: s.task, mode: .guide, at: now)
+            m.replay([.state(.working)] + guideSteps(s.guideSteps, current: 1), task: s.task, mode: .guide, at: now)
+        },
+        Shot(name: "guide-said", notch: true) { m, s in
+            m.replay(
+                [.state(.working)] + guideSteps(s.guideSteps, current: 0) + [.say(s.guideSaid)], task: s.task, mode: .guide,
+                at: now)
+        },
+        Shot(name: "guide-capsule", notch: false) { m, s in
+            m.replay([.state(.working)] + guideSteps(s.guideSteps, current: 1), task: s.task, mode: .guide, at: now)
         },
         Shot(name: "live", notch: true) { m, s in
             m.mutateForRendering { p in

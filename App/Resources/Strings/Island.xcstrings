@@ -2305,8 +2305,26 @@
         }
       }
     },
+    "island.guide.doIt" : {
+      "comment" : "After a how-to question was shown step by step: have the app do it instead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do it for me"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帮我做"
+          }
+        }
+      }
+    },
     "island.guide.end" : {
-      "comment" : "Ends explain mode.",
+      "comment" : "Ends guide mode.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -2323,14 +2341,50 @@
         }
       }
     },
-    "island.guide.next" : {
-      "comment" : "Goes to the next explained step.",
+    "island.guide.hint" : {
+      "comment" : "Guide mode, under the current step: the app only points; the user clicks.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next step"
+            "value" : "I’ll point things out. You do the clicking."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我只指给你看，由你来点。"
+          }
+        }
+      }
+    },
+    "island.guide.looking" : {
+      "comment" : "Guide mode, before the first step is shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking at your screen…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在看你的屏幕……"
+          }
+        }
+      }
+    },
+    "island.guide.next" : {
+      "comment" : "Guide mode: go on to the next step now (the user did the step).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
           }
         },
         "zh-Hans" : {
@@ -2341,14 +2395,32 @@
         }
       }
     },
-    "island.guide.title" : {
-      "comment" : "Title of explain mode.",
+    "island.guide.progress" : {
+      "comment" : "Accessibility label of the guide's step counter (2/3).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explain"
+            "value" : "Step %1$lld of %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 步，共 %2$lld 步"
+          }
+        }
+      }
+    },
+    "island.guide.title" : {
+      "comment" : "Title of guide mode, which points things out and never acts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide"
           }
         },
         "zh-Hans" : {
@@ -2432,13 +2504,13 @@
       }
     },
     "island.input.mode.guide" : {
-      "comment" : "Run mode: explains and points, never acts.",
+      "comment" : "Run mode: guide, which points things out and never acts.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explain"
+            "value" : "Guide"
           }
         },
         "zh-Hans" : {

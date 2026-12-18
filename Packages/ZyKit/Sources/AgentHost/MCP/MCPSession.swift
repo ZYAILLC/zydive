@@ -448,6 +448,7 @@ public actor MCPSession {
             case .confirmTimeout?: return "not run: the user did not answer in time"
             case .cancelled?: return "stopped"
             case .denied?: return "refused by \(Brand.appName)'s safety rules"
+            case .modeForbidsInput?: return "refused: " + (o.detail ?? "this mode performs no input")
             default:
                 return "failed" + (o.code.map { " (\($0.rawValue))" } ?? "") + (o.detail.map { ": \($0)" } ?? "")
             }
@@ -463,6 +464,12 @@ public actor MCPSession {
         }
         var lines: [String] = []
         if let why = look.withheld { lines.append(withheldText(why)) }
+        if look.mode == .guide {
+            lines.append(
+                "Mode: guide. The user chose to be shown, not to have it done: \(MCPTools.act) lines are "
+                    + "refused. Point things out with \(MCPTools.draw), explain with \(MCPTools.say), and let the "
+                    + "user do each step; look again to see what they did.")
+        }
         if let frame = look.frame {
             if let app = frame.frontApp {
                 lines.append("App in front: \(app.name)" + (app.bundleID.map { " (\($0))" } ?? ""))

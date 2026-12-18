@@ -135,29 +135,29 @@ struct SettingsHarness {
         #expect(h.sink.last(.defaultMode) == .defaultMode(.background))
     }
 
-    /// Guide mode needs the drawing layer; until it is offered, it is not a
-    /// choice anywhere and a stored choice of it starts as a dry run, which
-    /// acts on nothing (never in a mode that acts).
-    @Test func guideModeIsNotOfferedUntilItCanPointThingsOut() {
-        #expect(!RunMode.guideOffered)
-        #expect(!RunMode.islandCycle.contains(.guide))
-        #expect(RunMode.islandCycle == [.background, .takeover, .dryRun])
-        #expect(RunMode.defaultModeChoices(allowTakeover: true) == [.dryRun, .background, .takeover])
-        #expect(RunMode.defaultModeChoices(allowTakeover: false) == [.dryRun, .background])
-        #expect(RunMode.guide.offeredOrDryRun == .dryRun)
-        #expect(RunMode.dryRun.offeredOrDryRun == .dryRun)
-        #expect(RunMode.background.offeredOrDryRun == .background)
+    /// Guide mode is offered everywhere: the island's mode switch, the
+    /// default-mode setting, a stored choice, and a history task run again.
+    @Test func guideModeIsOfferedNowThatItPointsThingsOut() {
+        #expect(RunMode.guideOffered)
+        #expect(RunMode.islandCycle == [.background, .takeover, .dryRun, .guide])
+        #expect(RunMode.defaultModeChoices(allowTakeover: true) == [.dryRun, .background, .takeover, .guide])
+        #expect(RunMode.defaultModeChoices(allowTakeover: false) == [.dryRun, .background, .guide])
+        #expect(RunMode.guide.offeredOrDryRun == .guide)
+        #expect(!RunMode.guide.performsInput)
 
         let h = SettingsHarness()
-        #expect(!h.model.setDefaultMode(.guide))
-        #expect(h.model.settings.defaultMode == .background)
+        #expect(h.model.setDefaultMode(.guide))
+        #expect(h.model.settings.defaultMode == .guide)
+        #expect(h.sink.last(.defaultMode) == .defaultMode(.guide))
 
         let stored = SettingsHarness { store in
             store.update { $0.defaultMode = .guide }
         }
-        #expect(stored.model.settings.effectiveDefaultMode == .dryRun)
-        #expect(!stored.model.settings.effectiveDefaultMode.performsInput)
-        #expect(stored.sink.last(.defaultMode) == .defaultMode(.dryRun))
+        #expect(stored.model.settings.effectiveDefaultMode == .guide)
+        #expect(stored.sink.last(.defaultMode) == .defaultMode(.guide))
+
+        let explained = HistoryFixtures.record("how do I set a fixed IP", at: Date(), mode: .guide)
+        #expect(HistoryRerun(explained)?.mode == .guide)
     }
 
     @Test func sensitivityChangesTheTakeoverTolerance() {

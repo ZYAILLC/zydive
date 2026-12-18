@@ -91,7 +91,7 @@ final class VoiceInput {
             } else {
                 model.apply(.heard(text, final: true))
                 launcher?.nextRequestSpoken = true
-                model.start(text, mode: model.draftMode)
+                model.start(text, mode: model.draftMode, showHowTo: true)
             }
         }
     }

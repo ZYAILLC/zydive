@@ -14,6 +14,7 @@
     "answer": "Thursday 3:00–3:30 pm, with a 10-minute reminder.",
     "said": "OK, I’ve switched to last month’s sheet",
     "guideSaid": "The Export button is in the File menu, near the bottom.",
+    "guideSteps": ["Open Network settings", "Enter a fixed IP address", "Click OK"],
     "liveRecipient": "Google"
   },
   "zh-Hans": {
@@ -31,6 +32,7 @@
     "answer": "周四 15:00–15:30，提前 10 分钟提醒。",
     "said": "好，已经切到上个月的表",
     "guideSaid": "“导出”按钮在“文件”菜单里，靠近底部。",
+    "guideSteps": ["打开“网络”设置", "把 IP 地址改成固定值", "点“好”"],
     "liveRecipient": "Google"
   }
 }

@@ -86,6 +86,8 @@ public struct IslandPresenter: Sendable {
     public private(set) var transcript: String = ""
     public private(set) var transcriptFinal = false
     public private(set) var steps = StepList()
+    /// Guide mode: the steps in the model's words and the one the user is on.
+    public private(set) var guideSteps = GuideSteps()
     public private(set) var confirm: ConfirmRequest?
     public private(set) var question: QuestionRequest?
     public private(set) var pause: PauseReason?
@@ -317,7 +319,9 @@ public struct IslandPresenter: Sendable {
             transcriptFinal = final
             if phase == .idle || phase == .input { set(.listening) }
         case .step(let u):
-            steps.apply(u)
+            // A guide lists the model's own step titles; acting modes list
+            // the commands that ran, never free text.
+            if mode == .guide { guideSteps.apply(u) } else { steps.apply(u) }
         case .confirm(let r):
             confirm = r
             set(.confirm)
@@ -474,6 +478,7 @@ public struct IslandPresenter: Sendable {
         transcript = ""
         transcriptFinal = false
         steps.removeAll()
+        guideSteps.removeAll()
         confirm = nil
         question = nil
         pause = nil

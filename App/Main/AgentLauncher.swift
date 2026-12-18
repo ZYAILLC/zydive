@@ -286,9 +286,10 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         }
     }
 
-    /// Explain mode: the next step is the loop continuing.
+    /// Guide mode: the user did the step shown (Next).
     func nextStep() {
-        resume()
+        let session = session
+        Task { await session.nextGuideStep() }
     }
 
     /// "Check again" after a result that could not be confirmed: the same

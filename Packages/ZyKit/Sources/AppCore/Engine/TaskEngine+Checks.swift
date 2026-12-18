@@ -7,12 +7,11 @@ extension TaskEngine {
     func afterRound(_ r: RoundState) async -> RoundEnd {
         guard let j = job else { return .interrupted }
         let mode = j.request.mode
-        if !mode.performsInput {
-            // A dry run plans once; guide mode answers once (unless the reply
-            // only asked to look closer).
-            if mode == .dryRun { return .finish(.done, .planned, nil, r.done) }
-            return .finish(.done, .answered, nil, r.done)
-        }
+        // A dry run plans once; guide mode shows a step and waits for the
+        // user to do it.
+        if mode == .dryRun { return .finish(.done, .planned, nil, r.done) }
+        if mode == .guide { return await guideAfterRound(r) }
+        guard mode.performsInput else { return .finish(.done, .answered, nil, r.done) }
 
         job?.actedWithoutDone = r.acted && r.done == nil
 

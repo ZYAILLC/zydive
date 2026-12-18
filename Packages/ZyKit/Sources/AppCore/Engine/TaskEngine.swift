@@ -208,6 +208,8 @@ public actor TaskEngine {
     /// answer (confirming, asking, paused).
     public func userTookOver() async {
         guard let job, !job.ended, machine.state.userInputMeansTakeover else { return }
+        // Guide mode never acts: the user's own clicks and keys are the steps.
+        if job.request.mode == .guide { return }
         if job.request.mode.performsInput { deps.runner.stopInput() }
         interruptRound(.takeover)
         if job.request.mode.performsInput { await deps.runner.stop() }
