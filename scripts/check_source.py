@@ -16,6 +16,8 @@ Usage: scripts/check_source.py [--root DIR]. Python 3.9 standard library only.
 """
 
 import argparse
+import fnmatch
+import os
 import re
 import sys
 from pathlib import Path
@@ -41,7 +43,9 @@ BRAND_LITERAL_RE = re.compile(r"\"[^\"\n]*(?:zydive|z-y\.ai|ai\.z-y)[^\"\n]*\"",
 README_EN_LINK = "English | [简体中文](README-zh.md)"
 README_ZH_LINK = "[English](README.md) | 简体中文"
 
-SKIP_DIRS = {".build", "build", ".git", "DerivedData", ".swiftpm", "Spikes"}
+# Build output, tool folders and spikes; `.claude` holds other branches'
+# worktrees, which come and go while this runs.
+SKIP_DIRS = {".build", "build", ".git", "DerivedData", ".swiftpm", "Spikes", ".claude"}
 
 
 def strip_comment(line):
@@ -61,9 +65,13 @@ def strip_comment(line):
 
 
 def walk(root, pattern):
-    for path in sorted(root.rglob(pattern)):
-        if not SKIP_DIRS.intersection(path.relative_to(root).parts):
-            yield path
+    # Skipped folders are never entered, so files changing inside them
+    # cannot break the walk.
+    found = []
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        found += [Path(folder) / f for f in files if fnmatch.fnmatch(f, pattern)]
+    yield from sorted(found)
 
 
 def tree_of(rel):
