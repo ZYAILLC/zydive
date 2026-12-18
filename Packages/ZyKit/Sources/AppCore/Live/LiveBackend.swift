@@ -23,6 +23,11 @@ public protocol LiveBackend: Sendable {
     /// Mono signed 16-bit little-endian PCM at `limits.audioSampleRate`.
     func send(audio: Data) async throws
 
+    /// The microphone paused (about a second or more of no audio), so a
+    /// vendor that buffers audio can flush it. Vendors that detect pauses
+    /// themselves ignore it.
+    func endAudio() async throws
+
     /// A screen frame (already masked), with an optional short note sent
     /// with it. Frames faster than `limits.maxFramesPerSecond` are dropped.
     func send(frame: Frame, note: String?) async throws
@@ -42,20 +47,27 @@ public protocol LiveBackend: Sendable {
     func close() async
 }
 
+extension LiveBackend {
+    public func endAudio() async throws {}
+}
+
 /// What a realtime vendor accepts.
 public struct LiveLimits: Hashable, Sendable {
     /// Most screen frames per second worth sending.
     public var maxFramesPerSecond: Double
-    /// The PCM16 sample rate the vendor wants for microphone audio; the
-    /// model's own voice comes back at the same rate.
+    /// The PCM16 sample rate the vendor wants for microphone audio.
     public var audioSampleRate: Int
+    /// The PCM16 sample rate of the model's own voice (`LiveEvent.audio`);
+    /// the same as `audioSampleRate` unless the vendor says otherwise.
+    public var outputSampleRate: Int
     /// True when every image is a separate, costly item in the context, so
     /// sending only the changed region is better than the whole screen.
     public var prefersCrops: Bool
 
-    public init(maxFramesPerSecond: Double, audioSampleRate: Int, prefersCrops: Bool) {
+    public init(maxFramesPerSecond: Double, audioSampleRate: Int, outputSampleRate: Int? = nil, prefersCrops: Bool) {
         self.maxFramesPerSecond = maxFramesPerSecond
         self.audioSampleRate = audioSampleRate
+        self.outputSampleRate = outputSampleRate ?? audioSampleRate
         self.prefersCrops = prefersCrops
     }
 }
@@ -127,7 +139,7 @@ public enum LiveEvent: Hashable, Sendable {
     case userTranscript(String, final: Bool)
     /// A piece of the model's reply as text (or the transcript of its voice).
     case modelTranscript(String)
-    /// A piece of the model's voice: PCM16 mono at `LiveLimits.audioSampleRate`.
+    /// A piece of the model's voice: PCM16 mono at `LiveLimits.outputSampleRate`.
     case audio(Data)
     /// The model asks for a tool to run. Delivered once per call id.
     case toolCall(ToolCall)
@@ -142,10 +154,13 @@ public enum LiveEvent: Hashable, Sendable {
     case turnComplete
     /// Tokens used by the turn that just finished.
     case usage(LiveUsage)
-    /// The connection dropped; trying again (`attempt` from 1). Run no
-    /// actions until `.resumed`.
+    /// The connection dropped; trying again (`attempt` from 1). Attempt 0
+    /// means the vendor itself asked to move to a new connection (its
+    /// connections have a time limit). Run no actions until `.resumed`.
     case reconnecting(attempt: Int)
-    /// The connection is back after a drop.
+    /// The connection is back after a drop. When the vendor could not keep
+    /// the conversation and a new one began, `.warning(code:
+    /// "session_restarted")` comes just before.
     case resumed
     /// The vendor reported a problem that did not end the session (a code only).
     case warning(code: String)

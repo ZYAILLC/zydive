@@ -17,15 +17,16 @@ public protocol SocketConnection: Sendable {
 public enum SocketFailure: Error, Hashable, Sendable, CustomStringConvertible {
     /// The server answered the opening handshake with this HTTP status.
     case handshake(status: Int, headers: [String: String])
-    /// The connection closed (by the server, or it dropped).
-    case closed(code: Int)
+    /// The connection closed (by the server, or it dropped), with the
+    /// server's close reason when it gave one (scrubbed of secrets).
+    case closed(code: Int, reason: String? = nil)
     /// This wire cannot open WebSockets.
     case unsupported
 
     public var description: String {
         switch self {
         case .handshake(let status, _): "handshake refused (\(status))"
-        case .closed(let code): "closed (\(code))"
+        case .closed(let code, _): "closed (\(code))"
         case .unsupported: "websockets unsupported"
         }
     }

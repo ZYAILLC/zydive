@@ -1,0 +1,2 @@
+{"toolCall":{"functionCalls":[{"id":"function-call-1001","name":"act","args":{"lines":["click @\"Search field\"","type \"weather\"","press enter"]}},{"id":"function-call-1002","name":"find","args":{"target":"发送按钮"}}]}}
+{"toolCall":{"functionCalls":[{"name":"say","args":{"text":"Done"}}]}}

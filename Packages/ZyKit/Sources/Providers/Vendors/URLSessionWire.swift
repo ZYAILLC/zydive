@@ -110,7 +110,10 @@ final class WebSocketConnection: SocketConnection {
     /// A closed socket as `SocketFailure.closed`; cancellation stays as is.
     private func failure(_ error: any Error) -> any Error {
         if let url = error as? URLError, url.code == .cancelled { return CancellationError() }
-        if task.closeCode != .invalid { return SocketFailure.closed(code: task.closeCode.rawValue) }
+        if task.closeCode != .invalid {
+            let reason = task.closeReason.map { SecretScrubber.scrub(String(decoding: $0, as: UTF8.self), limit: 200) }
+            return SocketFailure.closed(code: task.closeCode.rawValue, reason: reason?.isEmpty == false ? reason : nil)
+        }
         return error
     }
 }
