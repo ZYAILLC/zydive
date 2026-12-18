@@ -6,6 +6,8 @@
 //   App -> MacBridge -> LegacyCapture -> AppCore
 //   MacBridge -> AppCore
 // Providers and MacBridge never import each other. AppCore imports Foundation only.
+// Bench (the developer bench tool) may use all of them and TestSupport; nothing
+// imports Bench but its command-line target and tests.
 // scripts/check_source.py enforces the import rules on top of the declared
 // dependencies below.
 import PackageDescription
@@ -29,6 +31,8 @@ let package = Package(
         .library(name: "MacBridge", targets: ["MacBridge"]),
         .library(name: "Providers", targets: ["Providers"]),
         .library(name: "AgentHost", targets: ["AgentHost"]),
+        // Developer tool: calibration, acceptance tasks and speed for one model.
+        .executable(name: "zydive-bench", targets: ["BenchTool"]),
     ],
     targets: [
         // Commands, task loop, safety, instant commands, data. Foundation only.
@@ -109,6 +113,19 @@ let package = Package(
             swiftSettings: strict
         ),
 
+        // Calibration, acceptance tasks in FixtureApp and speed for one model
+        // (scripts/bench.sh). A developer tool; not part of the app.
+        .target(
+            name: "Bench",
+            dependencies: ["AppCore", "MacBridge", "Providers", "TestSupport"],
+            swiftSettings: strict
+        ),
+        .executableTarget(
+            name: "BenchTool",
+            dependencies: ["Bench"],
+            swiftSettings: strict
+        ),
+
         .testTarget(
             name: "AppCoreTests",
             dependencies: ["AppCore", "TestSupport"],
@@ -131,6 +148,11 @@ let package = Package(
             name: "AgentHostTests",
             dependencies: ["AgentHost", "Providers", "AppCore", "TestSupport"],
             resources: [.copy("../fixtures")],
+            swiftSettings: strict
+        ),
+        .testTarget(
+            name: "BenchTests",
+            dependencies: ["Bench", "AppCore", "Providers", "TestSupport"],
             swiftSettings: strict
         ),
     ]
