@@ -26,6 +26,19 @@ protocol TaskLauncher: AnyObject {
     var userIdleSeconds: Double { get }
 }
 
+/// Starts and ends live conversations for the island (`LiveController`).
+@MainActor
+protocol LiveControl: AnyObject {
+    /// Shows what would be sent and to whom (Start / Cancel), or why it cannot start.
+    func offer()
+    /// Start on the offer.
+    func start()
+    /// Cancel on the offer.
+    func cancel()
+    /// End: the microphone is released at once.
+    func end()
+}
+
 /// What the interface shows, for the island and the menu bar.
 ///
 /// Driven only by the engine's event stream (`consume`) and the user's own
@@ -65,6 +78,8 @@ final class AppModel {
     @ObservationIgnored let clock: any SessionClock
     @ObservationIgnored let gate = IslandUserGate()
     @ObservationIgnored weak var launcher: (any TaskLauncher)?
+    /// Live conversations; nil until the app wired them.
+    @ObservationIgnored weak var live: (any LiveControl)?
     /// Starts listening (the microphone buttons); nil until voice input exists.
     @ObservationIgnored var onTalk: (() -> Void)?
     /// Picks the mode a task really starts in (the first task after
@@ -181,7 +196,7 @@ final class AppModel {
     /// as the island.
     func startExternal(_ text: String, mode requested: RunMode, origin: RequestOrigin) -> ExternalTaskLaunch {
         guard origin.isExternal else { return .unavailable }
-        guard !taskRunning, externalTool == nil else { return .busy }
+        guard !taskRunning, externalTool == nil, !island.liveActive else { return .busy }
         guard let launcher else { return .unavailable }
         let mode = adjustMode(requested.offeredOrDryRun)
         self.origin = origin
@@ -325,8 +340,62 @@ final class AppModel {
         if !taskRunning { onRelax() }
     }
 
+    // MARK: - Live conversations
+
+    /// A live conversation runs or connects.
+    var liveActive: Bool { island.liveActive }
+
+    /// The live shortcut or the menu item: offer one, or end (or cancel)
+    /// the one on the island.
+    func toggleLive() {
+        if island.liveActive || island.live?.stage.isOffer == true { endLive() } else { live?.offer() }
+    }
+
+    func startLive() { live?.start() }
+
+    func cancelLive() {
+        if let live { live.cancel() } else { showLiveEnd(.byUser) }
+    }
+
+    /// End on the island: the controller ends it and reports `.ended`.
     func endLive() {
-        update { p, _ in p.endLive() }
+        if let live { live.end() } else { showLiveEnd(.byUser) }
+    }
+
+    func showLiveOffer(recipient: String, needsConsent: Bool) -> Bool {
+        var offered = false
+        update { p, _ in offered = p.offerLive(recipient: recipient, needsConsent: needsConsent) }
+        return offered
+    }
+
+    func showLiveStarting(recipient: String) {
+        update { p, now in p.beginLive(recipient: recipient, at: now) }
+    }
+
+    func showLiveUnavailable(recipient: String, _ reason: LiveEnd) {
+        update { p, _ in p.liveUnavailable(recipient: recipient, reason) }
+    }
+
+    func showLiveEnd(_ reason: LiveEnd) {
+        update { p, _ in p.endLive(reason) }
+        gate.cancelAll()
+    }
+
+    /// What the live conversation reported. Drawings go on to the drawing
+    /// layer; nothing is read aloud (the model has its own voice).
+    func applyLive(_ update: LiveRunner.Update) {
+        switch update {
+        case .engine(let e):
+            island.applyLive(update, at: now())
+            if case .draw = e { onEvent(e) }
+            flush()
+        case .ended(let reason):
+            showLiveEnd(reason)
+            onRelax()
+        default:
+            island.applyLive(update, at: now())
+            flush()
+        }
     }
 
     /// Esc on the island; a second Esc soon after stops the task.

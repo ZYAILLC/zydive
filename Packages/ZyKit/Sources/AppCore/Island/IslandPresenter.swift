@@ -49,11 +49,71 @@ public struct IslandAnnouncement: Hashable, Sendable {
     }
 }
 
-/// A live conversation as the island shows it.
+/// Who is talking in a live conversation right now.
+public enum LiveSpeaker: String, Hashable, Sendable {
+    /// The user is talking; the model listens.
+    case user
+    /// The model's voice is playing.
+    case model
+    /// Nobody talks: the model listens.
+    case nobody
+}
+
+/// A live conversation as the island shows it. Who receives the screen and
+/// voice is shown in every stage, and who is talking whenever it runs.
 public struct LiveSession: Hashable, Sendable {
+    public enum Stage: Hashable, Sendable {
+        /// Before it starts: what will be sent and to whom; Start or Cancel.
+        /// `needsConsent`: the user has not agreed for this vendor yet, so
+        /// Start also records the agreement.
+        case offer(needsConsent: Bool)
+        case connecting
+        case on
+        /// The connection dropped and is being restored (nothing runs).
+        case reconnecting(attempt: Int)
+        /// It ended without the user ending it; the reason stays until closed.
+        case ended(LiveEnd)
+
+        public var isOffer: Bool {
+            if case .offer = self { return true }
+            return false
+        }
+    }
+
     /// Who receives the screen and voice ("Google", "OpenAI").
     public let recipient: String
-    public let startedAt: Double
+    public internal(set) var startedAt: Double?
+    public internal(set) var stage: Stage
+    public internal(set) var userSpeaking = false
+    /// Until when the queued voice of the model plays (`SessionClock` time).
+    public internal(set) var voiceUntil: Double?
+    /// The user's latest words.
+    public internal(set) var heard: String?
+    /// The model's current or latest reply.
+    public internal(set) var reply: String?
+
+    /// Running or about to: the microphone and screen may be in use.
+    public var isActive: Bool {
+        switch stage {
+        case .connecting, .on, .reconnecting: true
+        case .offer, .ended: false
+        }
+    }
+
+    /// Who talks at `now`. The user wins: their voice cuts the model off.
+    public func speaker(at now: Double) -> LiveSpeaker {
+        guard stage == .on else { return .nobody }
+        if userSpeaking { return .user }
+        if let until = voiceUntil, now < until { return .model }
+        return .nobody
+    }
+
+    /// The sentence to show: the model's reply, else what the user said.
+    public var latest: String? {
+        if let r = reply, !r.isEmpty { return r }
+        if let h = heard, !h.isEmpty { return h }
+        return nil
+    }
 }
 
 /// Everything the island shows, derived from the engine's events and the
@@ -127,6 +187,17 @@ public struct IslandPresenter: Sendable {
         (taskStartedAt ?? live?.startedAt).map { max(0, now - $0) } ?? 0
     }
 
+    /// A live conversation runs (or connects): it keeps its place on the
+    /// island under confirmations, questions and pauses.
+    public var liveActive: Bool { live?.isActive == true }
+
+    /// Where the island goes back to after a confirmation, a question or
+    /// a pause: the task, else the live conversation, else idle.
+    private var restPhase: IslandPhase {
+        if taskRunning { return taskPhase }
+        return live != nil ? .live : .idle
+    }
+
     /// The phase the island returns to while a task runs normally.
     private var taskPhase: IslandPhase {
         switch mode {
@@ -156,21 +227,100 @@ public struct IslandPresenter: Sendable {
         set(taskPhase)
     }
 
+    /// Shows what a live conversation would send and to whom, with Start
+    /// and Cancel. Not while a task runs or a conversation is on.
+    @discardableResult
+    public mutating func offerLive(recipient: String, needsConsent: Bool) -> Bool {
+        guard !taskRunning, !liveActive else { return false }
+        resetTask()
+        live = LiveSession(recipient: recipient, startedAt: nil, stage: .offer(needsConsent: needsConsent))
+        set(.live)
+        return true
+    }
+
+    /// The user pressed Start: connecting.
     public mutating func beginLive(recipient: String, at now: Double) {
         resetTask()
-        live = LiveSession(recipient: recipient, startedAt: now)
+        live = LiveSession(recipient: recipient, startedAt: now, stage: .connecting)
         set(.live)
     }
 
-    public mutating func endLive() {
-        guard live != nil else { return }
-        live = nil
-        set(.idle)
+    /// A live conversation that cannot start (no vendor set up): the reason
+    /// shows until closed.
+    public mutating func liveUnavailable(recipient: String, _ reason: LiveEnd) {
+        guard !taskRunning, !liveActive else { return }
+        resetTask()
+        live = LiveSession(recipient: recipient, startedAt: nil, stage: .ended(reason))
+        set(.live)
+        announce(Self.liveEndText(reason, recipient: recipient), high: true)
     }
 
-    /// Close, Esc in the text box, or the done state closing itself.
+    /// The conversation ended. Ended by the user (or the stop switch) the
+    /// island goes idle; otherwise the reason shows until closed.
+    public mutating func endLive(_ reason: LiveEnd = .byUser) {
+        guard var l = live else { return }
+        confirm = nil
+        question = nil
+        pause = nil
+        capturePause = nil
+        if reason.quietly || !l.isActive {
+            live = nil
+            if !taskRunning { set(.idle) }
+            return
+        }
+        l.stage = .ended(reason)
+        l.userSpeaking = false
+        l.voiceUntil = nil
+        live = l
+        if !taskRunning { set(.live) }
+        announce(Self.liveEndText(reason, recipient: l.recipient), high: true)
+    }
+
+    /// What the live conversation reported.
+    public mutating func applyLive(_ update: LiveRunner.Update, at now: Double) {
+        if case .engine(let e) = update {
+            apply(e, at: now)
+            return
+        }
+        if case .ended(let reason) = update {
+            endLive(reason)
+            return
+        }
+        guard var l = live, l.isActive else { return }
+        switch update {
+        case .connected:
+            l.stage = .on
+            l.startedAt = now
+        case .userSpeaking(let on):
+            l.userSpeaking = on
+            if on { l.voiceUntil = nil }
+        case .userSaid(let text, let final):
+            l.heard = text
+            if final { l.userSpeaking = false }
+        case .modelSaid(let text):
+            l.reply = text
+        case .modelVoice(let seconds):
+            l.voiceUntil = max(l.voiceUntil ?? now, now) + max(0, seconds)
+        case .modelStopped:
+            l.voiceUntil = nil
+        case .turnComplete, .usage:
+            break
+        case .reconnecting(let attempt):
+            l.stage = .reconnecting(attempt: attempt)
+            l.userSpeaking = false
+            l.voiceUntil = nil
+        case .resumed:
+            l.stage = .on
+        case .engine, .ended:
+            return
+        }
+        live = l
+    }
+
+    /// Close, Esc in the text box, or the done state closing itself. A
+    /// live conversation in progress is never dismissed: End ends it.
     public mutating func dismiss() {
-        guard !taskRunning else { return }
+        guard !taskRunning, !liveActive else { return }
         resetTask()
         set(.idle)
     }
@@ -180,7 +330,7 @@ public struct IslandPresenter: Sendable {
     public mutating func answerConfirm(_ id: UUID) -> Bool {
         guard let c = confirm, c.id == id else { return false }
         confirm = nil
-        if phase == .confirm { set(taskRunning ? taskPhase : .idle) }
+        if phase == .confirm { set(restPhase) }
         return true
     }
 
@@ -188,7 +338,7 @@ public struct IslandPresenter: Sendable {
     public mutating func answerQuestion(_ id: UUID) -> Bool {
         guard let q = question, q.id == id else { return false }
         question = nil
-        if phase == .question { set(taskRunning ? taskPhase : .idle) }
+        if phase == .question { set(restPhase) }
         return true
     }
 
@@ -218,7 +368,7 @@ public struct IslandPresenter: Sendable {
         tookOverAt = nil
         continueReady = true
         capturePause = nil
-        set(taskPhase)
+        set(restPhase)
         return true
     }
 
@@ -255,7 +405,7 @@ public struct IslandPresenter: Sendable {
 
     public mutating func escape(at now: Double) -> EscapeResult {
         defer { lastEscape = now }
-        if taskRunning, let last = lastEscape, now - last <= Self.doubleEscape {
+        if taskRunning || liveActive, let last = lastEscape, now - last <= Self.doubleEscape {
             lastEscape = nil
             return .stop
         }
@@ -270,7 +420,7 @@ public struct IslandPresenter: Sendable {
             dismiss()
             return .collapse
         default:
-            return taskRunning ? .collapse : .none
+            return taskRunning || liveActive ? .collapse : .none
         }
     }
 
@@ -394,16 +544,16 @@ public struct IslandPresenter: Sendable {
         switch n {
         case .captureHeld(let hold):
             capturePause = CapturePause(hold)
-            if taskRunning {
+            if taskRunning || liveActive {
                 set(.capturePaused)
                 announce(LocalizedText(Self.captureKey(capturePause!)), high: true)
             }
         case .captureResumed:
             capturePause = nil
-            if phase == .capturePaused, pause == nil { set(taskPhase) }
+            if phase == .capturePaused, pause == nil { set(restPhase) }
         case .permissionMissing:
             capturePause = .accessibilityOff
-            if taskRunning {
+            if taskRunning || liveActive {
                 set(.capturePaused)
                 announce(LocalizedText(Self.captureKey(.accessibilityOff)), high: true)
             }
@@ -506,6 +656,19 @@ public struct IslandPresenter: Sendable {
         case .confirmUnanswered: "island.takeover.unanswered"
         case .captureHeld: captureKey(.passwordField)
         case .secureInput: captureKey(.secureInput)
+        }
+    }
+
+    /// Why a live conversation ended or could not start, as the island
+    /// says it. `recipient` is the vendor's name.
+    public static func liveEndText(_ reason: LiveEnd, recipient: String) -> LocalizedText {
+        switch reason {
+        case .byUser, .stopped: LocalizedText("island.live.ended.stopped")
+        case .quiet: LocalizedText("island.live.ended.quiet", [recipient])
+        case .lost: LocalizedText("island.live.ended.lost", [recipient])
+        case .microphone: LocalizedText("island.live.ended.microphone")
+        case .unavailable: LocalizedText("island.live.ended.unavailable")
+        case .refused: LocalizedText("island.live.ended.refused", [recipient])
         }
     }
 

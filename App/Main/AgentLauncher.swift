@@ -350,6 +350,58 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         mask.endSession()
     }
 
+    // MARK: live conversations
+
+    /// A live conversation starts (the user pressed Start): the stop switch
+    /// is armed again (Esc twice stops the conversation), the guards run as
+    /// for a task, and capture starts.
+    func liveBegan() -> TaskSupervisor.Ticket {
+        wiring.stopSwitch?.rearm()
+        let runner = wiring.runner
+        let session = session
+        let scope = Self.scope(effects.engine.capture.shareScope)
+        Task {
+            await runner.attachStopSwitch()
+            await session.warmUp(scope)
+        }
+        return supervisor.begin(mode: .background)
+    }
+
+    /// Keeps capture on while the conversation runs (closing the text box
+    /// elsewhere would let it cool down).
+    func liveKeepsCapturing() {
+        let session = session
+        let scope = Self.scope(effects.engine.capture.shareScope)
+        Task { await session.warmUp(scope) }
+    }
+
+    /// The conversation ended: the guards go, capture cools down.
+    func liveEnded(_ ticket: TaskSupervisor.Ticket) {
+        supervisor.abandon(ticket)
+        relax()
+    }
+
+    /// The task model, the judge, and the request a delegated task starts
+    /// with, all under the settings of this moment.
+    func livePieces(mode: RunMode) -> LivePieces {
+        let engine = effects.engine
+        let models = planningModels(engine.models)
+        let settings = settingsStore.current
+        let personalContext = personal.context(settings: settings)
+        let language = l10n.language.rawValue
+        let safety = engine.safety
+        let scope = Self.scope(engine.capture.shareScope)
+        let planning = try? models.get()
+        return LivePieces(
+            grounder: planning.map { PlannerGrounder(planner: $0.planner) },
+            checker: planning?.judge.map { JudgeChecker(judge: $0) },
+            request: { text in
+                AgentRequest(
+                    text, mode: mode, language: SpokenLanguage.detect(text) ?? language, safety: safety, scope: scope,
+                    models: models, personal: personalContext, origin: .liveModel)
+            })
+    }
+
     // MARK: inside
 
     private func planningModels(_ selection: ModelSelection) -> Result<PlanningModels, ModelSetupProblem> {

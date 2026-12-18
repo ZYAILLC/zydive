@@ -2683,6 +2683,42 @@
         }
       }
     },
+    "island.live.close" : {
+      "comment" : "Closes the note about a live conversation that ended.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "island.live.connecting" : {
+      "comment" : "A live conversation is connecting; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接 %@…"
+          }
+        }
+      }
+    },
     "island.live.end" : {
       "comment" : "Ends the live conversation.",
       "extractionState" : "manual",
@@ -2697,6 +2733,240 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结束"
+          }
+        }
+      }
+    },
+    "island.live.ended.lost" : {
+      "comment" : "The live connection dropped for good; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection to %@ dropped and could not be restored."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与 %@ 的连接断开了，无法恢复。"
+          }
+        }
+      }
+    },
+    "island.live.ended.microphone" : {
+      "comment" : "A live conversation could not open the microphone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live needs the microphone. Allow it in System Settings > Privacy & Security > Microphone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时对话需要麦克风。请在“系统设置 > 隐私与安全性 > 麦克风”中允许。"
+          }
+        }
+      }
+    },
+    "island.live.ended.quiet" : {
+      "comment" : "A live conversation ended by itself after 10 quiet minutes; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live ended: nobody talked for 10 minutes. Nothing is being sent to %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 分钟没有人说话，实时对话已结束。不再向 %@ 发送任何内容。"
+          }
+        }
+      }
+    },
+    "island.live.ended.refused" : {
+      "comment" : "The vendor refused to start a live conversation; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ did not start the conversation. Check the key and the model in Settings > Models."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 没有开始对话。请在“设置 > 模型”中检查 key 和模型。"
+          }
+        }
+      }
+    },
+    "island.live.ended.stopped" : {
+      "comment" : "A live conversation ended.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live conversation ended."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时对话已结束。"
+          }
+        }
+      }
+    },
+    "island.live.ended.unavailable" : {
+      "comment" : "No vendor with a realtime model is set up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live needs an OpenAI or Gemini API key. Add one in Settings > Models."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时对话需要 OpenAI 或 Gemini 的 API key。请在“设置 > 模型”中添加。"
+          }
+        }
+      }
+    },
+    "island.live.notSending" : {
+      "comment" : "After a live conversation ended.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is being sent now."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在没有发送任何内容。"
+          }
+        }
+      }
+    },
+    "island.live.offer.agree" : {
+      "comment" : "Agrees to send to the vendor and starts the live conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and Start"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意并开始"
+          }
+        }
+      }
+    },
+    "island.live.offer.body" : {
+      "comment" : "Shown every time before a live conversation; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your screen and voice will keep going to %@ until you end it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕和声音会持续发给 %@，直到你结束。"
+          }
+        }
+      }
+    },
+    "island.live.offer.cancel" : {
+      "comment" : "Does not start the live conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "island.live.offer.consent" : {
+      "comment" : "Shown before the first live conversation with a vendor; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ receives what you say, what is on the shared screen (password fields blacked out) and the names of buttons and fields. Risky actions still ask you first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会收到你说的话、共享屏幕上的内容（密码框会涂黑）以及按钮和输入框的名称。有风险的操作仍会先问你。"
+          }
+        }
+      }
+    },
+    "island.live.offer.start" : {
+      "comment" : "Starts the live conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始"
+          }
+        }
+      }
+    },
+    "island.live.offer.title" : {
+      "comment" : "Asks before a live conversation starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a live conversation?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始实时对话？"
           }
         }
       }
@@ -2719,6 +2989,24 @@
         }
       }
     },
+    "island.live.reconnecting" : {
+      "comment" : "A live connection dropped and is being restored; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnecting to %@… Nothing runs meanwhile."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重新连接 %@…期间不执行任何操作。"
+          }
+        }
+      }
+    },
     "island.live.title" : {
       "comment" : "Title of a live conversation.",
       "extractionState" : "manual",
@@ -2733,6 +3021,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "实时对话"
+          }
+        }
+      }
+    },
+    "island.live.who.listening" : {
+      "comment" : "In a live conversation the model listens; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is listening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 在听"
+          }
+        }
+      }
+    },
+    "island.live.who.model" : {
+      "comment" : "In a live conversation the model is talking; %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is talking"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 在说话"
+          }
+        }
+      }
+    },
+    "island.live.who.you" : {
+      "comment" : "In a live conversation the user is talking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're talking"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在说话"
           }
         }
       }

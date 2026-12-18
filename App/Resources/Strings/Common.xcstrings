@@ -55,6 +55,24 @@
         }
       }
     },
+    "common.menu.endLive" : {
+      "comment" : "Menu bar item that ends the live conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Live Conversation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束实时对话"
+          }
+        }
+      }
+    },
     "common.menu.history" : {
       "comment" : "Menu bar item that opens the history window.",
       "extractionState" : "manual",

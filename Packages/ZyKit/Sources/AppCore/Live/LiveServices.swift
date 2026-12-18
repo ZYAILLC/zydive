@@ -95,15 +95,23 @@ public protocol LiveTasks: Sendable {
 public actor SessionLiveTasks: LiveTasks {
     let session: AgentSession
     let request: @Sendable (String) -> AgentRequest
+    let onEvent: @Sendable (EngineEvent) -> Void
     private var noted: [String] = []
     private var history: [String] = []
 
-    /// - Parameter request: the request for a delegated text, with the
-    ///   user's mode, models and settings. Its origin is set to the
-    ///   realtime model whatever it says.
-    public init(session: AgentSession, request: @escaping @Sendable (String) -> AgentRequest) {
+    /// - Parameters:
+    ///   - request: the request for a delegated text, with the user's mode,
+    ///     models and settings. Its origin is set to the realtime model
+    ///     whatever it says.
+    ///   - onEvent: hears every event of a delegated task (the island shows
+    ///     its steps, confirmations and questions).
+    public init(
+        session: AgentSession, request: @escaping @Sendable (String) -> AgentRequest,
+        onEvent: @escaping @Sendable (EngineEvent) -> Void = { _ in }
+    ) {
         self.session = session
         self.request = request
+        self.onEvent = onEvent
     }
 
     public func delegate(_ text: String) async -> LiveTaskStart {
@@ -117,9 +125,11 @@ public actor SessionLiveTasks: LiveTasks {
         }
         switch await session.start(r) {
         case .started(let events, _):
+            let onEvent = self.onEvent
             let watcher = Task {
                 var outcome = TaskOutcome(state: .stopped, summary: nil, failure: .cancelled)
                 for await e in events {
+                    onEvent(e)
                     if case .finished(let o) = e { outcome = o }
                 }
                 return outcome

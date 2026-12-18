@@ -198,11 +198,69 @@ enum IslandShots {
         Shot(name: "guide-capsule", notch: false) { m, s in
             m.replay([.state(.working)] + guideSteps(s.guideSteps, current: 1), task: s.task, mode: .guide, at: now)
         },
+        Shot(name: "live-offer", notch: true) { m, s in
+            m.mutateForRendering { p in _ = p.offerLive(recipient: s.liveRecipient, needsConsent: true) }
+        },
+        Shot(name: "live-offer-again", notch: true) { m, s in
+            m.mutateForRendering { p in _ = p.offerLive(recipient: s.liveRecipient, needsConsent: false) }
+        },
+        Shot(name: "live-connecting", notch: true) { m, s in
+            m.mutateForRendering { p in p.beginLive(recipient: s.liveRecipient, at: now - 1) }
+        },
         Shot(name: "live", notch: true) { m, s in
             m.mutateForRendering { p in
-                p.beginLive(recipient: s.liveRecipient, at: now - 42)
-                p.apply(.say(s.said), at: now)
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.modelSaid(s.said), at: now)
+                p.applyLive(.modelVoice(seconds: 3600), at: now)
             }
+        },
+        Shot(name: "live-listening", notch: true) { m, s in
+            m.mutateForRendering { p in
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.modelSaid(s.said), at: now)
+                p.applyLive(.engine(.step(StepUpdate(id: 1, text: "press #7", status: .done, durationMs: 300))), at: now)
+            }
+        },
+        Shot(name: "live-you", notch: true) { m, s in
+            m.mutateForRendering { p in
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.userSpeaking(true), at: now)
+                p.applyLive(.userSaid(s.transcript, final: false), at: now)
+            }
+        },
+        Shot(name: "live-capsule", notch: false) { m, s in
+            m.mutateForRendering { p in
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.modelSaid(s.said), at: now)
+            }
+        },
+        Shot(name: "live-reconnecting", notch: true) { m, s in
+            m.mutateForRendering { p in
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.reconnecting(attempt: 1), at: now)
+            }
+        },
+        Shot(name: "live-confirm", notch: true) { m, s in
+            m.mutateForRendering { p in
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.engine(.confirm(confirm(s))), at: now)
+            }
+        },
+        Shot(name: "live-ended", notch: true) { m, s in
+            m.mutateForRendering { p in
+                p.beginLive(recipient: s.liveRecipient, at: now - 43)
+                p.applyLive(.connected, at: now - 42)
+                p.applyLive(.ended(.lost), at: now)
+            }
+        },
+        Shot(name: "live-unavailable", notch: true) { m, _ in
+            m.mutateForRendering { p in p.liveUnavailable(recipient: "", .unavailable) }
         },
         Shot(name: "capture-paused", notch: true) { m, s in
             m.replay([.state(.working)] + steps(s.steps, current: 1) + [.notice(.captureHeld(.cannotMask))], task: s.task, at: now)
