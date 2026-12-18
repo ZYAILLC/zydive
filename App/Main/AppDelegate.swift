@@ -170,6 +170,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         watchModelName()
         model.launcher = launcher
+        if let drawing {
+            // Background clicks show the indicator pointer; Esc clears drawings.
+            launcher.showClicks(on: drawing)
+            launcher.onEscape = { [weak drawing] in drawing?.clearByUser() }
+        }
         model.onPrepare = { [weak launcher] in launcher?.prepare() }
         model.onRelax = { [weak launcher, weak drawing = self.drawing] in
             drawing?.clear()

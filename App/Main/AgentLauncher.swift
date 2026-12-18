@@ -52,6 +52,21 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     var tools: AgentTools?
     /// The routine a request starts by name ("Save as routine" in History).
     var routine: (String) -> Routine? = { _ in nil }
+    /// The runner's input: shows where background actions land.
+    private let shownInput: ClickShownInput
+    /// Esc on the keyboard while a task runs (the input watch saw it).
+    private let escapeHook = EscapeHook()
+    var onEscape: @MainActor () -> Void {
+        get { escapeHook.action }
+        set { escapeHook.action = newValue }
+    }
+
+    /// Where background clicks are shown (the drawing overlay).
+    func showClicks(on drawing: DrawRelay) {
+        shownInput.setShow { [weak drawing] p in
+            Task { @MainActor in drawing?.showClick(at: p) }
+        }
+    }
 
     init(
         model: AppModel, effects: SettingsEffectRouter, settings: SettingsStore, personal: PersonalData,
@@ -103,8 +118,11 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
 
         let gate = SafetyGate(settings: effects.engine.safety, judge: nil, clock: clock)
         let stopSwitch = StopSwitch.shared
+        // The indicator pointer shows where background actions land.
+        let shownInput = ClickShownInput(backend)
+        self.shownInput = shownInput
         let runner = CommandRunner(
-            gate: gate, input: backend, userGate: model.gate, clock: clock, frames: frames, probe: probe,
+            gate: gate, input: shownInput, userGate: model.gate, clock: clock, frames: frames, probe: probe,
             stopSwitch: stopSwitch)
         let readAloud = effects.readAloud
         self.readAloud = readAloud
@@ -137,7 +155,10 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
             clock: clock, input: stopSignal, relay: relay,
             handlers: UserInputTap.Handlers(
                 onTakeover: { _ in Task { await session.userTookOver() } },
-                onEscape: { readAloud?.stop(.escape) }))
+                onEscape: { [escapeHook] in
+                    readAloud?.stop(.escape)
+                    escapeHook.fire()
+                }))
 
         // Models from the vendor table, the keychain and the ChatGPT sign-in.
         let consents = ConsentStore(settings: settings)
@@ -264,6 +285,7 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     /// Esc on the island.
     func escapePressed() {
         supervisor.escapePressed()
+        onEscape()
     }
 
     var userIdleSeconds: Double { tapRunning ? tap.idleSeconds : .infinity }
@@ -529,5 +551,16 @@ final class CatalogResolver: OpenNameResolver {
 
     func resolve(_ name: String, folderOnly: Bool, tolerance: NameTolerance) -> String? {
         catalog.withLock { $0?.resolve(name, folderOnly: folderOnly, tolerance: tolerance) }
+    }
+}
+
+/// Esc as the input watch saw it (on its own thread), handed to the main
+/// thread for what the app does with it (clearing drawings).
+@MainActor
+private final class EscapeHook {
+    var action: @MainActor () -> Void = {}
+
+    nonisolated func fire() {
+        Task { @MainActor in self.action() }
     }
 }
