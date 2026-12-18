@@ -46,6 +46,10 @@ public enum VoiceOutcome: Sendable, Equatable {
 /// `Limits.maxDuration`. Silence gives `.nothingHeard` without waiting for
 /// the recognizer. Audio is kept in memory only and dropped when the
 /// recording ends.
+///
+/// The `observer` (reading aloud) hears `talkStarted` before the microphone
+/// opens, so speech stops the moment the user starts talking and is never
+/// recorded, and `talkEnded` once the recording is over.
 public actor PushToTalk {
     public struct Limits: Sendable, Equatable {
         /// Listening stops by itself after this many seconds.
@@ -96,14 +100,17 @@ public actor PushToTalk {
     private let microphone: any MicrophoneSource
     private let recognizer: any SpeechRecognizing
     private let clock: any SessionClock
+    private let observer: (any TalkObserver)?
     public nonisolated let limits: Limits
     private var take: Take?
     private var lastID = 0
 
     public init(
         microphone: any MicrophoneSource, recognizer: any SpeechRecognizing,
-        clock: any SessionClock = SystemSessionClock(), limits: Limits = .standard
+        clock: any SessionClock = SystemSessionClock(), limits: Limits = .standard,
+        observer: (any TalkObserver)? = nil
     ) {
+        self.observer = observer
         self.microphone = microphone
         self.recognizer = recognizer
         self.clock = clock
@@ -126,16 +133,20 @@ public actor PushToTalk {
     @discardableResult
     public func keyDown(locale: Locale, context: @escaping @Sendable () async -> [String] = { [] }) -> Bool {
         guard take == nil else { return false }
+        // The user wants to talk: stop reading aloud before anything else.
+        observer?.talkStarted()
         switch microphone.authorization {
         case .authorized:
             break
         case .notDetermined:
             sink.yield(.finished(.failed(.microphonePermissionNeeded)))
+            observer?.talkEnded()
             let microphone = self.microphone
             Task { _ = await microphone.requestAccess() }
             return false
         case .denied:
             sink.yield(.finished(.failed(.microphoneDenied)))
+            observer?.talkEnded()
             return false
         }
         let sink = self.sink
@@ -146,13 +157,15 @@ public actor PushToTalk {
             try microphone.start { router.receive($0) }
         } catch {
             sink.yield(.finished(.failed(.microphoneUnavailable)))
+            observer?.talkEnded()
             return false
         }
         sink.yield(.listening)
 
         lastID += 1
         let id = lastID
-        let transcript = TranscriptBox(sink: sink)
+        let observer = self.observer
+        let transcript = TranscriptBox(sink: sink, onEnd: { observer?.talkEnded() })
         let recognizer = self.recognizer
         let prepare = Task<Result<Running, VoiceFailure>, Never> {
             do {
@@ -286,9 +299,12 @@ final class TranscriptBox: Sendable {
 
     private let state = Mutex(State())
     private let sink: AsyncStream<VoiceEvent>.Continuation
+    private let onEnd: @Sendable () -> Void
 
-    init(sink: AsyncStream<VoiceEvent>.Continuation) {
+    /// `onEnd` runs once, right after `.finished` is sent.
+    init(sink: AsyncStream<VoiceEvent>.Continuation, onEnd: @escaping @Sendable () -> Void = {}) {
         self.sink = sink
+        self.onEnd = onEnd
     }
 
     func apply(_ update: TranscriptUpdate) {
@@ -303,15 +319,17 @@ final class TranscriptBox: Sendable {
     }
 
     func finish(_ decide: (String) -> VoiceOutcome) -> VoiceOutcome {
-        state.withLock { s in
-            if let outcome = s.outcome { return outcome }
+        let (outcome, first) = state.withLock { s -> (VoiceOutcome, Bool) in
+            if let outcome = s.outcome { return (outcome, false) }
             let outcome = decide(s.text.text)
             s.outcome = outcome
             s.text = TranscriptAccumulator()
             s.lastSent = ""
             sink.yield(.finished(outcome))
-            return outcome
+            return (outcome, true)
         }
+        if first { onEnd() }
+        return outcome
     }
 }
 
