@@ -37,24 +37,42 @@ public struct WindowPlacement: Hashable, Sendable {
 }
 
 public enum WindowStack {
-    /// Every on-screen window, front to back, all layers.
+    /// Every on-screen window, front to back, all layers, except the window
+    /// server's own windows at the cursor level (`isPointerOverlay`).
     public static func onScreen() -> [WindowInfo] {
         guard
             let rows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
                 as? [[String: Any]]
         else { return [] }
+        let me = getuid()
         return rows.compactMap { w in
             guard let id = (w[kCGWindowNumber as String] as? NSNumber)?.uint32Value,
                 let pid = (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
                 let b = w[kCGWindowBounds as String] as? [String: Any]
             else { return nil }
             func num(_ k: String) -> Double { (b[k] as? NSNumber)?.doubleValue ?? 0 }
+            let layer = (w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0
+            if isPointerOverlay(layer: layer, ownerUID: { ProcessLookup.userID(pid: pid) }, me: me) { return nil }
             return WindowInfo(
-                id: id, ownerPID: pid, ownerName: w[kCGWindowOwnerName as String] as? String,
-                layer: (w[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0,
+                id: id, ownerPID: pid, ownerName: w[kCGWindowOwnerName as String] as? String, layer: layer,
                 alpha: (w[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1,
                 bounds: CGRect(x: num("X"), y: num("Y"), width: num("Width"), height: num("Height")))
         }
+    }
+
+    /// The window level of the pointer.
+    static let cursorLevel = Int(CGWindowLevelForKey(.cursorWindow))
+
+    /// A window the window server draws at the cursor level: the pointer
+    /// itself while the screen is being recorded, and the recording
+    /// indicator. They sit over everything, the pointer right where a press
+    /// without a point goes down, yet never take a click. Only windows of a
+    /// process that runs as another user than this one (the window server
+    /// runs as its own user) are left out, so no app of the user can hide a
+    /// window from the checks this way.
+    static func isPointerOverlay(layer: Int, ownerUID: () -> uid_t?, me: uid_t) -> Bool {
+        guard layer == cursorLevel, let uid = ownerUID() else { return false }
+        return uid != me && uid != 0
     }
 
     /// The windows an event at a point would be meant for, front to back,
