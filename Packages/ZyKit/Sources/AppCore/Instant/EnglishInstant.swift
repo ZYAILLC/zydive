@@ -169,7 +169,7 @@ enum EnglishInstant {
             }
             // A resolver may know the app by another name or spelling; an
             // unknown name goes on unchanged and the Mac side refuses it.
-            return .open(ctx.resolver?.resolve(name, folderOnly: saidFolder) ?? name)
+            return .open(ctx.resolver?.resolve(name, folderOnly: saidFolder, tolerance: ctx.nameTolerance) ?? name)
         }
 
         if let m = scroll.full(low), let dir = m.group(1) {

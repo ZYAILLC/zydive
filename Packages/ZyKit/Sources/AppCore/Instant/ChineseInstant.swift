@@ -175,7 +175,7 @@ enum ChineseInstant {
         if !withoutAppWord.isEmpty { name = withoutAppWord }
         name = name.pyStripped
         guard !name.isEmpty, !name.contains(where: { "/:\\".contains($0) }),
-            let resolved = ctx.resolver?.resolve(name, folderOnly: saidFolder)
+            let resolved = ctx.resolver?.resolve(name, folderOnly: saidFolder, tolerance: ctx.nameTolerance)
         else { return nil }
         return .open(resolved)
     }
