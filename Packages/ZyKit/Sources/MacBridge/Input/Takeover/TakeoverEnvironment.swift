@@ -24,6 +24,9 @@ public struct TakeoverEnvironment: Sendable {
     public var frontWait: Double
     /// How often to look while waiting, in seconds.
     public var frontPoll: Double
+    /// How long a press without a point waits for the real pointer to reach
+    /// the point the last move sent it to, in seconds.
+    public var pointerWait: Double
     /// Longest a key or mouse button stays held before it is let go, in seconds.
     public var holdLimit: Double
     /// How often the hold watchdog looks, in seconds.
@@ -34,7 +37,8 @@ public struct TakeoverEnvironment: Sendable {
         activate: @escaping @Sendable (pid_t) -> Void = TakeoverEnvironment.bringForward,
         pointer: @escaping @Sendable () -> CGPoint = { CGEvent(source: nil)?.location ?? .zero },
         keysStayInApp: @escaping @Sendable () -> Bool = { true },
-        frontWait: Double = 0.5, frontPoll: Double = 0.02, holdLimit: Double = 10, watchInterval: Double = 0.25
+        frontWait: Double = 0.5, frontPoll: Double = 0.02, pointerWait: Double = 0.5, holdLimit: Double = 10,
+        watchInterval: Double = 0.25
     ) {
         self.frontmostPID = frontmostPID
         self.activate = activate
@@ -42,6 +46,7 @@ public struct TakeoverEnvironment: Sendable {
         self.keysStayInApp = keysStayInApp
         self.frontWait = frontWait
         self.frontPoll = frontPoll
+        self.pointerWait = pointerWait
         self.holdLimit = holdLimit
         self.watchInterval = watchInterval
     }
