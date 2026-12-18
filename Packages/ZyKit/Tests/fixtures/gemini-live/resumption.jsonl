@@ -1,0 +1,3 @@
+{"sessionResumptionUpdate":{"newHandle":"resume-handle-A","resumable":true}}
+{"sessionResumptionUpdate":{"newHandle":"","resumable":false}}
+{"goAway":{"timeLeft":"50s"}}

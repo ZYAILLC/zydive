@@ -118,3 +118,78 @@ final class WireRelay: NSObject, URLSessionDataDelegate, Sendable {
         completionHandler(nil)
     }
 }
+
+extension URLSessionWire: SocketWire {
+    /// Opens a WebSocket for a cleared request: the same session (no
+    /// cookies, no cache, no redirects), the address's `https`/`http`
+    /// turned into `wss`/`ws`, and the headers the transport set.
+    public func openSocket(_ request: ClearedRequest) async throws -> any WireSocket {
+        var upgrade = request.urlRequest
+        guard let url = upgrade.url, var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw URLError(.badURL)
+        }
+        switch parts.scheme?.lowercased() {
+        case "https": parts.scheme = "wss"
+        case "http": parts.scheme = "ws"
+        default: throw URLError(.unsupportedURL)
+        }
+        upgrade.url = parts.url
+        upgrade.httpMethod = "GET"
+        upgrade.httpBody = nil
+        let task = session.webSocketTask(with: upgrade)
+        task.maximumMessageSize = 16 * 1024 * 1024
+        task.resume()
+        return URLSessionSocket(task: task)
+    }
+}
+
+/// A `URLSessionWebSocketTask` as a `WireSocket`. Its errors become
+/// `WireSocketClosed` with the close code (or the HTTP status of a refused
+/// upgrade) when the task has one; other failures stay URL errors.
+final class URLSessionSocket: WireSocket {
+    private let task: URLSessionWebSocketTask
+
+    init(task: URLSessionWebSocketTask) {
+        self.task = task
+    }
+
+    func send(_ message: WireSocketMessage) async throws {
+        do {
+            switch message {
+            case .text(let text): try await task.send(.string(text))
+            case .data(let data): try await task.send(.data(data))
+            }
+        } catch {
+            throw ended(error)
+        }
+    }
+
+    func receive() async throws -> WireSocketMessage {
+        let message: URLSessionWebSocketTask.Message
+        do {
+            message = try await task.receive()
+        } catch {
+            throw ended(error)
+        }
+        switch message {
+        case .string(let text): return .text(text)
+        case .data(let data): return .data(data)
+        @unknown default: throw WireSocketClosed(code: 1003, reason: "unknown message kind")
+        }
+    }
+
+    func close(code: Int) async {
+        task.cancel(with: URLSessionWebSocketTask.CloseCode(rawValue: code) ?? .normalClosure, reason: nil)
+    }
+
+    private func ended(_ error: any Error) -> any Error {
+        if task.closeCode != .invalid {
+            let reason = task.closeReason.map { String(decoding: $0, as: UTF8.self) }
+            return WireSocketClosed(code: task.closeCode.rawValue, reason: reason)
+        }
+        if let status = (task.response as? HTTPURLResponse)?.statusCode, status != 101 {
+            return WireSocketClosed(code: 1006, status: status)
+        }
+        return error
+    }
+}

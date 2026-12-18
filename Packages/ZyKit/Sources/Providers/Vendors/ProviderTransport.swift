@@ -132,7 +132,7 @@ public struct ProviderTransport: Sendable {
     public let credentials: any CredentialSource
     public let wire: any NetworkWire
     public let log: AppLog?
-    private let clock: @Sendable () -> Double
+    let clock: @Sendable () -> Double
 
     public init(
         consents: any ConsentChecking, credentials: any CredentialSource, wire: any NetworkWire, log: AppLog? = nil,
@@ -168,7 +168,7 @@ public struct ProviderTransport: Sendable {
         }
     }
 
-    private func clear(_ request: ProviderRequest, for vendor: VendorDescriptor) async throws -> ClearedRequest {
+    func clear(_ request: ProviderRequest, for vendor: VendorDescriptor) async throws -> ClearedRequest {
         guard let base = vendor.baseURL else { throw TransportRefusal.noAddress }
         guard RequestPath.isAllowed(request.path), let url = URL(string: base.normalized + request.path),
             base.contains(url)
@@ -223,7 +223,7 @@ public struct ProviderTransport: Sendable {
         text.utf8.allSatisfy { ($0 >= 0x20 && $0 < 0x7F) || $0 == 0x09 }
     }
 
-    private func record(_ vendor: VendorDescriptor, outcome: String, status: Int? = nil, reason: String? = nil, start: Double) async {
+    func record(_ vendor: VendorDescriptor, outcome: String, status: Int? = nil, reason: String? = nil, start: Double) async {
         guard let log else { return }
         var fields: [String: LogValue] = [
             "vendor": .code(vendor.id), "outcome": .code(outcome), "ms": .ms(clock() - start),
