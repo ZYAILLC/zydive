@@ -104,6 +104,8 @@ public actor AgentSession {
     private var memory = InstantMemory()
     private var capturing = false
     private var lastScope: ShareScope = .display(id: nil)
+    private var captureGeneration: UInt64 = 0
+    private var screenOps: Task<String?, Never>?
     private var coolTask: Task<Void, Never>?
     /// Seconds a frame may take to arrive for an instant command.
     public static let instantFrameWait = 1.5
@@ -132,38 +134,64 @@ public actor AgentSession {
     public func warmUp(_ scope: ShareScope) async {
         coolTask?.cancel()
         coolTask = nil
+        captureGeneration &+= 1
         lastScope = scope
         guard !capturing else { return }
         capturing = true
-        do {
-            try await wiring.screen.start(scope)
-        } catch {
-            // The frame store reports no frames; the task ends with `no_frames`.
-            await wiring.log?.event("capture_start_failed", ["error": String(describing: type(of: error))])
+        let screen = wiring.screen
+        let failed = await onScreen {
+            do {
+                try await screen.start(scope)
+                return nil
+            } catch {
+                return String(describing: type(of: error))
+            }
         }
+        // The frame store then reports no frames; the task ends with `no_frames`.
+        if let failed { await wiring.log?.event("capture_start_failed", ["error": failed]) }
     }
 
-    /// Stops capturing after `seconds` unless a request comes first; at once
-    /// for 0. Nothing is stopped while a task runs.
+    /// Runs starts and stops of the screen one after the other, in the
+    /// order this actor asked for them (the screen's own calls may hop
+    /// executors and overtake each other).
+    private func onScreen(_ op: @escaping @Sendable () async -> String?) async -> String? {
+        let previous = screenOps
+        let next = Task { () -> String? in
+            _ = await previous?.value
+            return await op()
+        }
+        screenOps = next
+        return await next.value
+    }
+
+    /// Stops capturing after `seconds` unless a request comes first (at
+    /// once for 0). Nothing is stopped while a task runs.
     public func coolDown(after seconds: Double = 0) {
         coolTask?.cancel()
         guard capturing, runningMode == nil else { return }
-        if seconds <= 0 {
-            coolTask = nil
-            capturing = false
-            let screen = wiring.screen
-            let frames = wiring.frames
-            Task {
-                await screen.stop()
-                await frames.reset()
-            }
-            return
-        }
+        let generation = captureGeneration
         let clock = wiring.clock
         coolTask = Task { [weak self] in
-            do { try await clock.sleep(seconds: seconds) } catch { return }
-            await self?.coolDown(after: 0)
+            if seconds > 0 {
+                do { try await clock.sleep(seconds: seconds) } catch { return }
+            }
+            await self?.stopCapture(generation)
         }
+    }
+
+    /// Stops capturing unless a request came since `generation`. Calls to
+    /// the screen are made in order from this actor, so a stop never lands
+    /// after the start of a newer request.
+    private func stopCapture(_ generation: UInt64) async {
+        guard generation == captureGeneration, capturing, runningMode == nil else { return }
+        capturing = false
+        // Queued before any newer start, so it never stops a newer request's capture.
+        let screen = wiring.screen
+        _ = await onScreen {
+            await screen.stop()
+            return nil
+        }
+        if generation == captureGeneration, !capturing { await wiring.frames.reset() }
     }
 
     // MARK: requests

@@ -176,6 +176,43 @@ import Testing
         #expect(rig.recording.performedLines == ["open \"Notes\""])
     }
 
+    /// From the request to the action, on the real clock, with the frame
+    /// already captured (the text box or the talk key started capture): the
+    /// whole app path of an instant command stays far inside 0.3 s.
+    @Test func anInstantCommandActsWellWithinTheBudget() async throws {
+        let clock = SystemSessionClock()
+        let screen = FakeScreen(clock: clock)
+        let frames = FrameStore(clock: clock)
+        let recording = RecordingInput(clock: clock)
+        let gate = SafetyGate(judge: nil, clock: clock)
+        let probe = FakeProbe(front: Self.notes)
+        let runner = CommandRunner(gate: gate, input: recording, userGate: ScriptedUsers(), clock: clock, frames: frames, probe: probe)
+        let session = AgentSession(
+            AgentWiring(
+                clock: clock, screen: screen, frames: frames, elements: ElementFeed(clock: clock), probe: probe,
+                gate: gate, runner: runner, userGate: ScriptedUsers()),
+            pointer: { ($0.width / 2, $0.height / 2) })
+        await frames.attach(screen)
+        await Harness.warmUp()
+        var ms: [Double] = []
+        for i in 0..<20 {
+            await session.warmUp(.display(id: nil))
+            let frame = screen.sendFrame(changed: nil, frontApp: Self.notes)!
+            for _ in 0..<10_000 where await frames.latest?.seq != frame.seq { await Task.yield() }
+            let started = clock.now()
+            let text = i.isMultiple(of: 2) ? "scroll down" : "向上滚动一点"
+            guard case .started(let stream, _) = await session.start(AgentRequest(text, mode: .background, models: .failure(.noModel)))
+            else { Issue.record("not started"); return }
+            for await e in stream { if case .finished = e { break } }
+            guard let at = recording.calls.last?.at else { Issue.record("no action"); return }
+            ms.append((at - started) * 1000)
+        }
+        #expect(recording.performed.count == 20)
+        let sorted = ms.sorted()
+        print(String(format: "INSTANT-PATH median %.2f ms, slowest %.2f ms (%d runs)", sorted[sorted.count / 2], sorted.last!, sorted.count))
+        #expect(sorted[sorted.count / 2] < 300)
+    }
+
     // MARK: Stop
 
     @Test func stopWordsStopTheRunningTaskWithoutAModel() async throws {
