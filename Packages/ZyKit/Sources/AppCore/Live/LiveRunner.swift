@@ -117,17 +117,38 @@ public actor LiveRunner {
     /// Connects, then opens the microphone and starts sending. Throws what
     /// the backend's connect throws (the conversation then ended with
     /// `.refused`), or the port's error (ended with `.microphone`).
+    ///
+    /// The process-wide stop reaches the conversation from before it
+    /// connects: tripped while connecting (or already tripped), the
+    /// conversation ends with `.stopped`, the backend is closed and the
+    /// microphone never opens.
     public func start() async throws {
         guard state == .idle else { return }
         state = .starting
+        let stopSwitch = conversation.toolbox.wiring.stopSwitch
+        let trips = stopSwitch?.tripCount
+        func stopped() -> Bool {
+            guard let stopSwitch else { return false }
+            return stopSwitch.isStopped || stopSwitch.tripCount != trips
+        }
+        await conversation.attachStopSwitch()
+        guard !stopped() else {
+            await finish(.stopped)
+            return
+        }
         do {
             try await conversation.start()
         } catch {
+            if stopped() {
+                await finish(.stopped)
+                return
+            }
             await finish(.refused)
             throw error
         }
-        await conversation.attachStopSwitch()
         // Ended (End, the stop switch) while connecting: the microphone never opens.
+        let closed = await conversation.isClosed
+        if stopped() || closed { await finish(.stopped) }
         guard state == .starting else { return }
         let backend = conversation.backend
         let limits = backend.limits
@@ -251,10 +272,14 @@ public actor LiveRunner {
 
     private func sendFrames(_ store: FrameStore, to backend: any LiveBackend) async {
         var version = await store.version
-        var lastSeq = await store.latest?.seq
-        if let first = await store.latest {
-            try? await backend.send(frame: first, note: nil)
-            metrics.framesSent += 1
+        var lastSeq: UInt32?
+        // The frame already there goes first, unless capture is held now
+        // (the same check as every later frame).
+        if await !store.isHeld, let first = await store.latest {
+            lastSeq = first.seq
+            if (try? await backend.send(frame: first, note: nil)) != nil { metrics.framesSent += 1 }
+        } else {
+            lastSeq = await store.latest?.seq
         }
         while !Task.isCancelled {
             version = await store.waitForUpdate(after: version, timeout: nil)
