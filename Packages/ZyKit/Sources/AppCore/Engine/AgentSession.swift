@@ -54,11 +54,15 @@ public struct AgentRequest: Sendable {
     public var models: Result<PlanningModels, ModelSetupProblem>
     /// Custom instructions, memory and app notes: context for the model only.
     public var personal: PersonalContext
+    /// Who wrote the request: the user, or a routine the user saved and
+    /// started by name.
+    public var origin: RequestOrigin
 
     public init(
         _ text: String, mode: RunMode, language: String = "en", spoken: Bool = false,
         safety: SafetySettings = SafetySettings(), scope: ShareScope = .display(id: nil),
-        models: Result<PlanningModels, ModelSetupProblem>, personal: PersonalContext = .none
+        models: Result<PlanningModels, ModelSetupProblem>, personal: PersonalContext = .none,
+        origin: RequestOrigin = .user
     ) {
         self.text = text
         self.mode = mode
@@ -68,6 +72,7 @@ public struct AgentRequest: Sendable {
         self.scope = scope
         self.models = models
         self.personal = personal
+        self.origin = origin
     }
 }
 
@@ -306,7 +311,7 @@ public actor AgentSession {
             let stream = begin(mode: request.mode)
             let ok = await engine.start(
                 TaskRequest(
-                    request.text, mode: request.mode, origin: .user, language: request.language,
+                    request.text, mode: request.mode, origin: request.origin, language: request.language,
                     preferences: request.personal.preferences, appNotes: request.personal.notes))
             if !ok { finish(TaskOutcome(state: .failed, summary: nil, failure: nil)) }
             return .started(stream, route)

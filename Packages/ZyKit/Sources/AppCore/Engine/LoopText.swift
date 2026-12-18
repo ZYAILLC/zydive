@@ -106,9 +106,9 @@ enum LoopText {
 }
 
 /// What the user's own words mean while a task runs.
-enum UserWords {
+public enum UserWords {
     /// "Stop", "stop it", "cancel".
-    static func isStop(_ text: String) -> Bool {
+    public static func isStop(_ text: String) -> Bool {
         stopWords.contains(normalize(text))
     }
 

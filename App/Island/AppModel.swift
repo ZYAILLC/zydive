@@ -46,6 +46,12 @@ final class AppModel {
     var increaseContrast = false
     /// Nothing can run yet: no model is set up.
     private(set) var setupMissing = false
+    /// Who started what the island shows: the user, a routine, another AI
+    /// tool (History records it).
+    private(set) var origin: RequestOrigin = .user
+    /// The other AI tool whose actions the island shows now, by the name
+    /// the user gave its token.
+    private(set) var externalTool: String?
 
     @ObservationIgnored let l10n: L10n
     @ObservationIgnored let clock: any SessionClock
@@ -135,8 +141,10 @@ final class AppModel {
         start(text, mode: draftMode)
     }
 
-    func start(_ text: String, mode requested: RunMode) {
+    func start(_ text: String, mode requested: RunMode, origin: RequestOrigin = .user) {
         let mode = adjustMode(requested.offeredOrDryRun)
+        externalTool = nil
+        self.origin = origin
         update { p, now in p.beginTask(text, mode: mode, at: now) }
         guard let launcher else {
             setupMissing = true
@@ -188,7 +196,41 @@ final class AppModel {
     func stop() {
         gate.cancelAll()
         launcher?.stop()
-        if launcher == nil { apply(.finished(TaskOutcome(state: .stopped, summary: nil, failure: nil))) }
+        if launcher == nil || externalTool != nil {
+            externalTool = nil
+            apply(.finished(TaskOutcome(state: .stopped, summary: nil, failure: nil)))
+        }
+    }
+
+    // MARK: - Other AI tools
+
+    /// Shows what another AI tool does. The first event while the island
+    /// is free starts a display under the tool's name; the tool's `done`
+    /// (or its leaving) ends it.
+    func showExternal(_ event: EngineEvent, tool: String) {
+        if externalTool == nil {
+            guard !taskRunning else {
+                // The user's own task has the island; a tool's questions
+                // still reach the user there.
+                switch event {
+                case .confirm, .question: apply(event)
+                default: break
+                }
+                return
+            }
+            externalTool = tool
+            origin = .externalTool(name: tool)
+            update { p, now in p.beginTask(l10n("island.external.title", tool), mode: draftMode, at: now) }
+        }
+        if case .finished = event { externalTool = nil }
+        apply(event)
+    }
+
+    /// The tool left: its display ends.
+    func endExternal(_ tool: String) {
+        guard externalTool == tool else { return }
+        externalTool = nil
+        apply(.finished(TaskOutcome(state: .stopped, summary: nil, failure: nil)))
     }
 
     /// Continue; after a takeover only once the user kept still long
@@ -206,8 +248,8 @@ final class AppModel {
     /// "Try again" after a failure, "Run it" after a dry run.
     func runAgain(as mode: RunMode? = nil) {
         let text = island.taskTitle
-        guard !text.isEmpty else { return }
-        start(text, mode: mode ?? island.mode)
+        guard !text.isEmpty, !origin.isExternal else { return }
+        start(text, mode: mode ?? island.mode, origin: origin)
     }
 
     func askAgain() {
@@ -271,4 +313,7 @@ final class AppModel {
     }
 
     func markSetupMissing() { setupMissing = true }
+
+    /// The request started a saved routine by its name.
+    func markRoutine() { origin = .routine }
 }

@@ -37,13 +37,19 @@ final class HistoryFeature {
         }
     }
 
-    /// Every engine event of the island's tasks (they are the user's own).
+    /// Every engine event the island shows, with who started the task.
     func handle(_ event: EngineEvent) {
         recorder.handle(event) { [weak model] in
             guard let model else { return nil }
             return HistoryTaskInfo(
-                request: model.island.taskTitle, mode: model.island.mode, origin: .user, model: model.modelName)
+                request: model.island.taskTitle, mode: model.island.mode, origin: model.origin, model: model.modelName)
         }
+    }
+
+    /// Reads the stores again (after "Delete all local data").
+    func reload() {
+        store.load()
+        routines.load()
     }
 
     func show() {

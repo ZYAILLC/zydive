@@ -22,7 +22,7 @@ struct PersonalGeneralSections: View {
                 TextEditor(
                     text: Binding(
                         get: { instructions },
-                        set: { new in s.update { $0.customInstructions = CustomInstructions.clamp(new) } })
+                        set: { new in s.setCustomInstructions(new) })
                 )
                 .font(ZyFont.body)
                 .foregroundStyle(SurfaceColors.ink)
@@ -57,7 +57,7 @@ struct PersonalGeneralSections: View {
         SettingsSection(title: l10n("settings.general.memory")) {
             SettingsRow(title: l10n("settings.general.memory.row"), detail: l10n("settings.general.memory.detail")) {
                 SettingsSwitch(title: l10n("settings.general.memory.row"), isOn: s.settings.memoryEnabled) { on in
-                    s.update { $0.memoryEnabled = on }
+                    s.setMemoryEnabled(on)
                 }
             }
             if let problem = p.problem(in: .memory) {
@@ -86,6 +86,28 @@ struct PersonalGeneralSections: View {
             Button(l10n("settings.common.cancel"), role: .cancel) {}
         } message: {
             Text(l10n("settings.general.memory.clear.message"))
+        }
+        SettingsSection(title: l10n("settings.general.history")) {
+            SettingsRow(
+                title: l10n("settings.general.history.keep"), detail: l10n("settings.general.history.keep.detail"),
+                showsDivider: false
+            ) {
+                PopUpChoice(
+                    label: l10n("settings.general.history.keep"),
+                    options: HistoryRetention.allCases.map { .init(value: $0, title: l10n(Self.retentionKey($0))) },
+                    selection: s.settings.historyRetention, choose: { s.setHistoryRetention($0) })
+            }
+        }
+    }
+}
+
+extension PersonalGeneralSections {
+    static func retentionKey(_ r: HistoryRetention) -> String {
+        switch r {
+        case .days7: "settings.general.history.days7"
+        case .days30: "settings.general.history.days30"
+        case .forever: "settings.general.history.forever"
+        case .off: "settings.general.history.off"
         }
     }
 }

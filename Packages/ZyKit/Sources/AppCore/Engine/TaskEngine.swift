@@ -133,7 +133,7 @@ public actor TaskEngine {
     @discardableResult
     public func start(_ request: TaskRequest) async -> Bool {
         if let job, !job.ended { return false }
-        if request.origin == .user { deps.stopSwitch?.rearm() }
+        if !request.origin.isExternal { deps.stopSwitch?.rearm() }
         if request.mode.performsInput { allowInput() }
         nextJobID += 1
         let id = nextJobID
@@ -187,7 +187,7 @@ public actor TaskEngine {
         guard machine.state == .failed, let end = lastEnd, end.reason.canContinue, var j = job else { return }
         // The user chose to go on, as when starting a task: a stop since
         // the limit (Esc twice to end the reading, say) does not end it.
-        if j.request.origin == .user { deps.stopSwitch?.rearm() }
+        if !j.request.origin.isExternal { deps.stopSwitch?.rearm() }
         if j.request.mode.performsInput { allowInput() }
         j.ended = false
         j.rounds = 0

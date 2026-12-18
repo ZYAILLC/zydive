@@ -1,6 +1,8 @@
+import AgentHost
 import AppCore
 import AppKit
 import MacBridge
+import Providers
 
 /// Starts the app as an accessory: no Dock icon, the menu bar entry and the
 /// floating island. Windows such as Settings and History switch the policy
@@ -29,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var voice: VoiceInput?
     /// Finished tasks, their window and "Run again".
     private var history: HistoryFeature?
+    /// Other AI tools (the MCP service) and Antigravity.
+    private(set) var tools: AgentTools?
+    private var modelNameWatch: Task<Void, Never>?
 
     /// Remembers that moving the talk shortcut was announced once.
     static let talkMovedKey = "shortcuts.talkMoved"
@@ -118,8 +123,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let settings = SettingsModel(store: store, reactor: SettingsReactor(sink: effects), system: MacSettingsSystem())
         self.settings = settings
-        settingsWindow = SettingsWindowController { [store, personal] in
-            SettingsServices.live(l10n: l10n, settings: settings, store: store, personal: personal)
+        settingsWindow = SettingsWindowController { [store, personal, weak self] in
+            SettingsServices.live(
+                l10n: l10n, settings: settings, store: store, personal: personal, tools: self?.tools,
+                eraseAll: { self?.eraseAllLocalData() ?? false })
         }
     }
 
@@ -134,6 +141,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.showSettings()
         }
         launcher.islandFrame = { [weak self] in self?.island?.panel.frame }
+        let routines = history?.routines
+        launcher.routine = { routines?.match($0) }
+        if let settings {
+            let effects = effects
+            let tools = AgentTools(
+                session: launcher.session, wiring: launcher.wiring, model: model, store: store, settings: settings, l10n: .shared,
+                scope: { await MainActor.run { AgentLauncher.scope(effects.engine.capture.shareScope) } })
+            tools.onAgyProblem = { [weak self] in
+                self?.settings?.page = .models
+                self?.showSettings()
+            }
+            launcher.tools = tools
+            self.tools = tools
+            effects.onOtherAITools = { on in Task { await tools.otherTools.apply(enabled: on) } }
+            Task { await tools.otherTools.apply(enabled: store.current.otherAIToolsEnabled) }
+        }
+        watchModelName()
         model.launcher = launcher
         model.onPrepare = { [weak launcher] in launcher?.prepare() }
         model.onRelax = { [weak launcher] in launcher?.relax() }
@@ -146,6 +170,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
         model.onTalk = { [weak voice] in voice?.toggle() }
         self.voice = voice
+    }
+
+    /// The model the text box row names, as the settings change.
+    private func watchModelName() {
+        let catalog = try? VendorCatalog.bundled()
+        let changes = store.changes()
+        let l10n = L10n.shared
+        modelNameWatch = Task { [weak self] in
+            for await s in changes {
+                self?.model.modelName = s.taskModel.map { choice in
+                    if AgyPlan.isChosen(choice) { return l10n("island.agy.name") }
+                    if choice.vendor == ChatGPTEndpoints.apiVendorID { return choice.model }
+                    let vendor = catalog?[choice.vendor]?.names.name(for: l10n.language) ?? choice.vendor
+                    return l10n("settings.models.option", vendor, choice.model)
+                }
+            }
+        }
+    }
+
+    /// "Delete all local data" in About: the data folder, the logs and the
+    /// settings go; what is loaded now is emptied too. Keys and sign-ins
+    /// stay in the keychain until removed on the Models page.
+    func eraseAllLocalData() -> Bool {
+        launcher?.stop()
+        let erased = (try? LocalDataEraser.eraseAll(
+            data: .standard(), logs: Brand.logDirectory(), settings: store)) != nil
+        history?.reload()
+        personal.reload()
+        settings?.refresh()
+        return erased
     }
 
     private func shortcut(_ event: ShortcutBinder.Event) {

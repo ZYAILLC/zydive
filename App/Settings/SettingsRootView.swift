@@ -153,10 +153,13 @@ struct GeneralPage: View {
     }
 }
 
-/// About: the mark, the version, what the app sends where, and credits.
+/// About: the mark, the version, what the app sends where, credits, and
+/// deleting everything the app keeps on this Mac.
 struct AboutPage: View {
     let services: SettingsServices
     @Environment(L10n.self) private var l10n
+    @State private var confirmingErase = false
+    @State private var eraseResult: Bool?
 
     var body: some View {
         SettingsPageScaffold(title: l10n("settings.nav.about")) {
@@ -197,6 +200,25 @@ struct AboutPage: View {
                     EmptyView()
                 }
             }
+            SettingsSection(title: l10n("settings.about.data")) {
+                SettingsRow(
+                    title: l10n("settings.about.erase"), detail: l10n("settings.about.erase.detail"), showsDivider: false
+                ) {
+                    Button(l10n("settings.about.erase.button")) { confirmingErase = true }
+                        .buttonStyle(.zyPlain)
+                }
+                if let eraseResult {
+                    RowNote(
+                        text: l10n(eraseResult ? "settings.about.erase.done" : "settings.about.erase.failed"),
+                        kind: eraseResult ? .info : .problem)
+                }
+            }
+        }
+        .confirmationDialog(l10n("settings.about.erase.title"), isPresented: $confirmingErase, titleVisibility: .visible) {
+            Button(l10n("settings.about.erase.confirm"), role: .destructive) { eraseResult = services.eraseAll() }
+            Button(l10n("settings.common.cancel"), role: .cancel) {}
+        } message: {
+            Text(l10n("settings.about.erase.message", Brand.appName))
         }
     }
 }

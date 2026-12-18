@@ -1,3 +1,4 @@
+import AgentHost
 import AppCore
 import AppKit
 import MacBridge
@@ -36,13 +37,23 @@ final class SettingsServices {
     let version: String
     /// Memory, app notes and common words.
     let personal: PersonalDataModel
+    /// "Other AI tools" (the MCP service); nil where it does not run (shots).
+    let otherTools: OtherToolsModel?
+    /// Antigravity on the Models page; nil where it does not run.
+    let agyPlan: AgyPlanModel?
+    /// "Delete all local data"; true when everything went.
+    let eraseAll: () -> Bool
+    /// Opens Terminal (for `agy login`).
+    let openTerminal: () -> Void
 
     init(
         l10n: L10n, settings: SettingsModel, models: ModelsModel?, speechModels: SpeechModelStore?,
         voices: @escaping () -> [SpeechVoice], runningApps: @escaping () -> [AppChoice],
         appName: @escaping (String) -> String, defaultNeverLook: @escaping () -> [String],
         chooseApp: @escaping () -> String?, openURL: @escaping (URL) -> Void,
-        openBrowser: @escaping @Sendable (URL) async throws -> Void, version: String, personal: PersonalDataModel
+        openBrowser: @escaping @Sendable (URL) async throws -> Void, version: String, personal: PersonalDataModel,
+        otherTools: OtherToolsModel? = nil, agyPlan: AgyPlanModel? = nil, eraseAll: @escaping () -> Bool = { false },
+        openTerminal: @escaping () -> Void = {}
     ) {
         self.l10n = l10n
         self.settings = settings
@@ -57,10 +68,17 @@ final class SettingsServices {
         self.openBrowser = openBrowser
         self.version = version
         self.personal = personal
+        self.otherTools = otherTools
+        self.agyPlan = agyPlan
+        self.eraseAll = eraseAll
+        self.openTerminal = openTerminal
     }
 
     /// The real services.
-    static func live(l10n: L10n, settings: SettingsModel, store: SettingsStore, personal: PersonalData) -> SettingsServices {
+    static func live(
+        l10n: L10n, settings: SettingsModel, store: SettingsStore, personal: PersonalData, tools: AgentTools?,
+        eraseAll: @escaping () -> Bool
+    ) -> SettingsServices {
         let consents = ConsentStore(settings: store)
         let wire = URLSessionWire()
         var models: ModelsModel?
@@ -89,7 +107,13 @@ final class SettingsServices {
             openBrowser: { url in
                 _ = await MainActor.run { NSWorkspace.shared.open(url) }
             },
-            version: Self.bundleVersion, personal: PersonalDataModel(data: personal))
+            version: Self.bundleVersion, personal: PersonalDataModel(data: personal), otherTools: tools?.otherTools,
+            agyPlan: tools?.agyPlan, eraseAll: eraseAll,
+            openTerminal: {
+                if let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") {
+                    NSWorkspace.shared.openApplication(at: terminal, configuration: NSWorkspace.OpenConfiguration())
+                }
+            })
     }
 
     static var bundleVersion: String {

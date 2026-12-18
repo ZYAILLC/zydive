@@ -171,6 +171,7 @@ struct SafetyPage: View {
                         .padding(.bottom, 8)
                 }
             }
+            OtherToolsSection(services: services)
         }
         .sheet(isPresented: Binding(get: { askOffNotice != nil }, set: { if !$0 { askOffNotice = nil } })) {
             AskMeFirstOffSheet(lines: askOffNotice ?? []) { confirmed in

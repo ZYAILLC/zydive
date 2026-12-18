@@ -1,3 +1,4 @@
+import AgentHost
 import AppCore
 import AppKit
 import ApplicationServices
@@ -16,6 +17,8 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     private let effects: SettingsEffectRouter
     private let l10n: L10n
     let session: AgentSession
+    /// The session's engine parts (capture, frames, the one command runner).
+    let wiring: AgentWiring
     private let taskModels: TaskModels?
     private let clock: SystemSessionClock
     private let stopSignal: InputStopSignal
@@ -45,6 +48,10 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     var islandFrame: () -> CGRect? = { nil }
     /// Called when the chosen model cannot be used (no model, consent, sign-in).
     var onSetupProblem: (ModelSetupProblem) -> Void = { _ in }
+    /// Other AI tools and Antigravity; set once the app built them.
+    var tools: AgentTools?
+    /// The routine a request starts by name ("Save as routine" in History).
+    var routine: (String) -> Routine? = { _ in nil }
 
     init(
         model: AppModel, effects: SettingsEffectRouter, settings: SettingsStore, personal: PersonalData,
@@ -104,10 +111,12 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         // Esc twice, the Stop button and the stop shortcut stop reading
         // aloud too, also after the task ended (its summary is read then).
         readAloud?.attach(to: stopSwitch)
+        let wiring = AgentWiring(
+            clock: clock, screen: screen, frames: frames, elements: feed, probe: probe, gate: gate, runner: runner,
+            userGate: model.gate, stopSwitch: stopSwitch)
+        self.wiring = wiring
         let session = AgentSession(
-            AgentWiring(
-                clock: clock, screen: screen, frames: frames, elements: feed, probe: probe, gate: gate, runner: runner,
-                userGate: model.gate, stopSwitch: stopSwitch),
+            wiring,
             resolver: names,
             pointer: { frame in
                 let p = CGEvent(source: nil)?.location ?? .zero
@@ -163,10 +172,16 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         if mode == .takeover, !engine.takeover.allowed || !startTap() { mode = .background }
         let models = planningModels(engine.models)
         let settings = settingsStore.current
+        // A saved routine said by name runs its request, as the user's own.
+        let routine = self.routine(text)
+        let said = routine?.request ?? text
         let request = AgentRequest(
-            text, mode: mode, language: SpokenLanguage.detect(text) ?? l10n.language.rawValue,
+            said, mode: mode, language: SpokenLanguage.detect(said) ?? l10n.language.rawValue,
             spoken: nextRequestSpoken, safety: engine.safety, scope: Self.scope(engine.capture.shareScope),
-            models: models, personal: personal.context(settings: settings))
+            models: models, personal: personal.context(settings: settings), origin: routine == nil ? .user : .routine)
+        if routine != nil { model?.markRoutine() }
+        let agyChosen = AgyPlan.isChosen(engine.models.task)
+        let tools = self.tools
         let personalData = personal
         nextRequestSpoken = false
         let (stream, sink) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
@@ -180,17 +195,31 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         }
         let ticket = supervisor.begin(mode: mode)
         Task { @MainActor [weak self] in
+            if let tools, tools.agyRunning {
+                // More words for the running Antigravity task.
+                supervisor.abandon(ticket)
+                self?.say(said)
+                sink.finish()
+                return
+            }
             switch await session.start(request) {
             case .started(let events, let route):
                 // Only requests the model plans are remembered, after the
                 // context above was taken; the policy leaves out dry runs,
-                // onboarding and memory turned off.
+                // onboarding, routines and memory turned off.
                 if case .model = route {
-                    personalData.remember(text, origin: .user, mode: mode, settings: settings)
+                    personalData.remember(said, origin: request.origin, mode: mode, settings: settings)
                 }
+                tools?.userTask(true)
                 await supervisor.follow(ticket, events) { sink.yield($0) }
+                tools?.userTask(false)
             case .toRunningTask:
                 supervisor.abandon(ticket)
+            case .setupProblem where agyChosen && tools != nil:
+                // Antigravity runs the whole task. Not remembered: memory
+                // keeps only requests this app's own model planned.
+                guard let tools else { break }
+                await supervisor.follow(ticket, tools.startAgy(said, mode: mode)) { sink.yield($0) }
             case .setupProblem(let problem):
                 sink.yield(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil)))
                 supervisor.abandon(ticket)
@@ -250,6 +279,15 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     /// Words for the running task (stop, continue, or more to do); an
     /// instant command hears stop words.
     func say(_ text: String) {
+        if tools?.agyRunning == true {
+            // Stop words stop agy; anything else is more to do.
+            if UserWords.isStop(text.trimmingCharacters(in: .whitespacesAndNewlines)) {
+                stop()
+            } else {
+                _ = tools?.say(text)
+            }
+            return
+        }
         let session = session
         Task { await session.say(text) }
     }
@@ -275,6 +313,7 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     }
 
     func shutdown() {
+        tools?.shutdown()
         stopSignal.stop()
         tap.stop()
         secureWatch?.cancel()

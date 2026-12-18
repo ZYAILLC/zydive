@@ -93,6 +93,16 @@ public final class SettingsModel {
         loginItemFailed = now != on
     }
 
+    /// How long finished tasks stay in History. "Off" also empties it.
+    public func setHistoryRetention(_ retention: HistoryRetention) { update { $0.historyRetention = retention } }
+
+    public func setMemoryEnabled(_ on: Bool) { update { $0.memoryEnabled = on } }
+
+    /// Saved cut to `AppSettings.customInstructionsLimit` characters.
+    public func setCustomInstructions(_ text: String) {
+        update { $0.customInstructions = CustomInstructions.clamp(text) }
+    }
+
     // MARK: - Safety and privacy
 
     /// Take over can be the default only while it is allowed. Returns
@@ -132,6 +142,20 @@ public final class SettingsModel {
     }
 
     public func confirmAskMeFirstOff() { update { $0.askMeFirst = false } }
+
+    /// Turning other AI tools off applies at once (connected tools are cut
+    /// off); turning them on first shows what they can do and where what
+    /// they see goes.
+    public func setOtherAIToolsEnabled(_ on: Bool) -> AskMeFirstAnswer {
+        if !on || settings.otherAIToolsEnabled {
+            update { $0.otherAIToolsEnabled = on }
+            return .applied
+        }
+        return .needsConfirmation(OtherAITools.onNotice)
+    }
+
+    /// The user's own "Turn on" after `OtherAITools.onNotice`.
+    public func confirmOtherAIToolsOn() { update { $0.otherAIToolsEnabled = true } }
 
     public func setConfirmWait(_ seconds: Int) {
         guard AppSettings.confirmWaitChoices.contains(seconds) else { return }

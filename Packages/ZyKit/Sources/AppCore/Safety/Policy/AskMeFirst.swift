@@ -43,3 +43,17 @@ public enum AskMeFirst {
         LocalizedText("settings.safety.askMeFirst.offNotice.otherTools"),
     ]
 }
+
+/// Letting other AI tools use the app (the MCP service).
+public enum OtherAITools {
+    /// Interface text shown before the user turns it on: what the tools can
+    /// do, what still asks, and where what they see goes. Keys of the
+    /// Settings string table.
+    public static let onNotice: [LocalizedText] = [
+        LocalizedText("settings.safety.otherTools.onNotice.title"),
+        LocalizedText("settings.safety.otherTools.onNotice.sees"),
+        LocalizedText("settings.safety.otherTools.onNotice.asks"),
+        LocalizedText("settings.safety.otherTools.onNotice.sentTo"),
+        LocalizedText("settings.safety.otherTools.onNotice.off"),
+    ]
+}

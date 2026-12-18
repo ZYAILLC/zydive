@@ -42,6 +42,7 @@ final class StaticSystem: SettingsSystem {
             var mode: [RunMode] = []
             var language: [AppLanguage] = []
             var savedTalk: [Shortcut?] = []
+            var otherTools: [Bool] = []
         }
 
         init(running: [NeverLookGuard.RunningApp] = []) {
@@ -60,6 +61,7 @@ final class StaticSystem: SettingsSystem {
             router.onDefaultMode = { log.mode.append($0) }
             router.onLanguage = { log.language.append($0) }
             router.onTalkMoved = { log.savedTalk.append($0) }
+            router.onOtherAITools = { log.otherTools.append($0) }
             let system = self.system
             router.systemShortcuts = { system.state }
             model = SettingsModel(store: store, reactor: SettingsReactor(sink: router), system: system)
@@ -168,5 +170,15 @@ final class StaticSystem: SettingsSystem {
         #expect(rig.window.island == [.pointer, .main])
         #expect(rig.window.mode == [.background, .takeover])
         #expect(rig.window.language == [.english, .simplifiedChinese])
+    }
+
+    @Test func otherAIToolsReachTheServiceOnlyAfterTheNotice() {
+        let rig = Rig()
+        #expect(rig.window.otherTools == [false], "off at start")
+        _ = rig.model.setOtherAIToolsEnabled(true)
+        #expect(rig.window.otherTools == [false], "the notice comes first")
+        rig.model.confirmOtherAIToolsOn()
+        _ = rig.model.setOtherAIToolsEnabled(false)
+        #expect(rig.window.otherTools == [false, true, false])
     }
 }

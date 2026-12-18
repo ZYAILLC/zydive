@@ -216,6 +216,9 @@ public final class ComputerBridge: Sendable {
         var out: [LineOutcome] = []
         var recentLines = recent
         var failed = false
+        // Step rows keep counting across batches, so a new batch adds rows
+        // to the island's list instead of replacing the last batch's.
+        let firstStep = await lane.reserveSteps(lines.count)
         for (i, text) in lines.enumerated() {
             if failed {
                 out.append(
@@ -223,8 +226,8 @@ public final class ComputerBridge: Sendable {
                 continue
             }
             let outcome = await actOne(
-                text, index: i, frame: frame, table: table, mode: mode, target: target, client: client,
-                recent: recentLines)
+                text, index: i, step: firstStep + i + 1, frame: frame, table: table, mode: mode, target: target,
+                client: client, recent: recentLines)
             out.append(outcome)
             if outcome.status == .failed { failed = true }
             if outcome.status == .done { recentLines.append(outcome.text) }
@@ -233,7 +236,7 @@ public final class ComputerBridge: Sendable {
     }
 
     private func actOne(
-        _ text: String, index: Int, frame: Frame, table: ElementTable?, mode: RunMode, target: TargetProcess?,
+        _ text: String, index: Int, step: Int, frame: Frame, table: ElementTable?, mode: RunMode, target: TargetProcess?,
         client: MCPClient, recent: [String]
     ) async -> LineOutcome {
         func fail(_ shown: String, _ code: FailureCode?, _ detail: String) -> LineOutcome {
@@ -276,7 +279,7 @@ public final class ComputerBridge: Sendable {
                 let request = ExternalConfirm.request(
                     line: line, verdict: v, client: client, appName: frame.frontApp?.name, now: wiring.clock.now(),
                     timeout: timeout)
-                emit(.engine(client, .step(StepUpdate(id: index + 1, text: shown, status: .confirming))))
+                emit(.engine(client, .step(StepUpdate(id: step, text: shown, status: .confirming))))
                 emit(.engine(client, .state(.confirming)))
                 emit(.engine(client, .confirm(request)))
                 let users = wiring.userGate
@@ -291,12 +294,12 @@ public final class ComputerBridge: Sendable {
                 case .allow?:
                     break
                 case .refuse?:
-                    emit(.engine(client, .step(StepUpdate(id: index + 1, text: shown, status: .failed))))
+                    emit(.engine(client, .step(StepUpdate(id: step, text: shown, status: .failed))))
                     return LineOutcome(
                         text: shown, status: .failed, code: .refused, detail: "the user declined", asked: true,
                         answer: .refuse)
                 case .timeout?:
-                    emit(.engine(client, .step(StepUpdate(id: index + 1, text: shown, status: .failed))))
+                    emit(.engine(client, .step(StepUpdate(id: step, text: shown, status: .failed))))
                     return LineOutcome(
                         text: shown, status: .failed, code: .confirmTimeout, detail: "no answer in time", asked: true,
                         answer: .timeout)
@@ -310,7 +313,7 @@ public final class ComputerBridge: Sendable {
                 }
             }
         }
-        emit(.engine(client, .step(StepUpdate(id: index + 1, text: shown, status: .active))))
+        emit(.engine(client, .step(StepUpdate(id: step, text: shown, status: .active))))
         let emit = self.emit
         let report = await runner.run(line, context: context, verdict: verdict) { note in
             switch note {
@@ -339,7 +342,7 @@ public final class ComputerBridge: Sendable {
             case .wouldRun: .pending
             default: .done
             }
-        emit(.engine(client, .step(StepUpdate(id: index + 1, text: shown, status: stepStatus))))
+        emit(.engine(client, .step(StepUpdate(id: step, text: shown, status: stepStatus))))
         var detail = report.result.ok ? nil : report.result.detail
         if status == .wouldRun, report.wouldAsk { detail = "would ask the user first" }
         return LineOutcome(
@@ -488,6 +491,7 @@ public final class ComputerBridge: Sendable {
 /// leaves the queue.
 actor ActLane {
     private var busy = false
+    private var steps = 0
     private var waiting: [(id: UInt64, continuation: CheckedContinuation<Bool, Never>)] = []
     private var next: UInt64 = 0
 
@@ -510,6 +514,12 @@ actor ActLane {
         } onCancel: {
             Task { await self.drop(id) }
         }
+    }
+
+    /// Numbers for `count` step rows, after the ones handed out before.
+    func reserveSteps(_ count: Int) -> Int {
+        defer { steps += count }
+        return steps
     }
 
     func leave() {

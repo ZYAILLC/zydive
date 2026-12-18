@@ -1,3 +1,4 @@
+import AgentHost
 import AppCore
 import Providers
 import SwiftUI
@@ -30,7 +31,10 @@ struct ModelsPage: View {
                 RowNote(text: l10n("settings.models.unavailable"), kind: .problem)
             }
         }
-        .task { await services.models?.loadModels() }
+        .task {
+            await services.models?.loadModels()
+            await services.agyPlan?.refresh()
+        }
         .sheet(item: $adding) { card in
             if let models = services.models {
                 AddKeySheet(models: models, card: card, openURL: services.openURL) { adding = nil }
@@ -83,6 +87,16 @@ struct ModelsPage: View {
         let options = models.options
         var items: [PopUpChoice<UseValue>.Option] = []
         if sameOption { items.append(.init(value: .same, title: l10n("settings.models.inUse.same"))) }
+        // Antigravity runs whole tasks; it is never a quick-check model.
+        let agy = role == .task ? services.agyPlan : nil
+        let agyOffered = agy.map { $0.availability.path != nil || $0.inUse } ?? false
+        if agyOffered, let agy {
+            let ready: Bool = if case .ready = agy.availability { true } else { false }
+            items.append(
+                .init(
+                    value: .model(Self.agyOptionID), title: l10n("settings.models.agy.option"), disabled: !ready && !agy.inUse,
+                    note: ready ? nil : l10n("settings.models.agy.notReady")))
+        }
         for o in options {
             items.append(
                 .init(
@@ -90,9 +104,12 @@ struct ModelsPage: View {
                     note: o.seesImages ? nil : l10n("settings.models.cannotSeeScreen")))
         }
         let selected: UseValue =
-            choice.flatMap { c in options.first { $0.vendor == c.vendor && $0.model == c.model }.map { .model($0.id) } }
-            ?? (sameOption ? .same : .none)
+            AgyPlan.isChosen(choice) && role == .task
+            ? .model(Self.agyOptionID)
+            : choice.flatMap { c in options.first { $0.vendor == c.vendor && $0.model == c.model }.map { .model($0.id) } }
+                ?? (sameOption ? .same : .none)
         let current = models.option(for: choice)
+        let agyUnverified = role == .task && AgyPlan.isChosen(choice) && !AgySupport.verified
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink)
@@ -102,8 +119,11 @@ struct ModelsPage: View {
                 PopUpChoice(
                     label: title, options: items, selection: selected,
                     choose: { value in pick(value, role: role, models: models) },
-                    placeholder: options.isEmpty ? l10n("settings.models.inUse.connectFirst") : l10n("settings.models.inUse.choose"))
+                    placeholder: options.isEmpty && !agyOffered
+                        ? l10n("settings.models.inUse.connectFirst") : l10n("settings.models.inUse.choose"))
                 if let current, !current.verified {
+                    Chip(text: l10n("settings.models.unverified"), kind: .warn)
+                } else if agyUnverified {
                     Chip(text: l10n("settings.models.unverified"), kind: .warn)
                 }
             }
@@ -123,6 +143,8 @@ struct ModelsPage: View {
         switch value {
         case .same, .none:
             if role == .judge { models.useTaskModelForChecks() }
+        case .model(Self.agyOptionID):
+            useAgy()
         case .model(let id):
             guard let option = models.options.first(where: { $0.id == id }) else { return }
             if case .needsConsent(let scope) = models.use(option, as: role) {
@@ -130,6 +152,17 @@ struct ModelsPage: View {
                 consent = ConsentAsk(recipient: name, host: scope.address.host) {
                     models.agreeAndUse(option, as: role, scope: scope)
                 }
+            }
+        }
+    }
+
+    static let agyOptionID = AgyPlan.vendorID + "/" + AgyPlan.defaultModel
+
+    private func useAgy() {
+        guard let agy = services.agyPlan else { return }
+        if case .needsConsent(let scope) = agy.use() {
+            consent = ConsentAsk(recipient: l10n("settings.models.agy.recipient"), host: scope.address.host) {
+                agy.agreeAndUse()
             }
         }
     }
@@ -162,6 +195,72 @@ struct ModelsPage: View {
             if models.chatGPTRevocationUnconfirmed {
                 RowNote(text: l10n("settings.models.chatgpt.revokeUnconfirmed"))
             }
+            if let agy = services.agyPlan {
+                Rectangle().fill(SurfaceColors.line).frame(height: 1)
+                agyRow(agy)
+            }
+        }
+    }
+
+    /// Antigravity: installed and signed in, or what to do first. The app
+    /// never installs agy or signs in for the user.
+    private func agyRow(_ agy: AgyPlanModel) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 14) {
+                VendorMark(letter: "A")
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 8) {
+                        Text(l10n("settings.models.agy.name")).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink)
+                        if !AgySupport.verified {
+                            Chip(text: l10n("settings.models.unverified"), kind: .warn)
+                        }
+                    }
+                    Text(l10n(Self.agyDetailKey(agy.availability)))
+                        .font(ZyFont.caption)
+                        .foregroundStyle(SurfaceColors.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                agyControls(agy)
+            }
+            .padding(.vertical, ZyMetrics.rowVerticalPadding)
+            RowNote(text: l10n("settings.models.agy.note", Brand.appName))
+        }
+    }
+
+    @ViewBuilder private func agyControls(_ agy: AgyPlanModel) -> some View {
+        switch agy.availability {
+        case .unknown, .checking:
+            ProgressView().controlSize(.small)
+        case .notInstalled:
+            Button(l10n("settings.models.agy.howToInstall")) { services.openURL(AgyPlan.installURL) }
+                .buttonStyle(.zyPlain)
+            Button(l10n("settings.models.agy.checkAgain")) { Task { await agy.refresh() } }
+                .buttonStyle(.zyPlain)
+        case .signedOut, .noAnswer:
+            Button(l10n("settings.models.agy.openTerminal")) { services.openTerminal() }
+                .buttonStyle(.zyPlain)
+            Button(l10n("settings.models.agy.checkAgain")) { Task { await agy.refresh() } }
+                .buttonStyle(.zyPlain)
+        case .ready:
+            if agy.inUse {
+                Chip(text: l10n("settings.models.agy.inUse"), kind: .ok)
+                Button(l10n("settings.models.agy.stopUsing")) { agy.stopUsing() }
+                    .buttonStyle(.zyPlain)
+            } else {
+                Button(l10n("settings.models.agy.use")) { useAgy() }
+                    .buttonStyle(.zyPrimary)
+            }
+        }
+    }
+
+    static func agyDetailKey(_ a: AgyAvailability) -> String {
+        switch a {
+        case .unknown, .checking: "settings.models.agy.checking"
+        case .notInstalled: "settings.models.agy.notInstalled"
+        case .signedOut: "settings.models.agy.signedOut"
+        case .noAnswer: "settings.models.agy.noAnswer"
+        case .ready: "settings.models.agy.ready"
         }
     }
 
@@ -347,6 +446,9 @@ struct AddKeySheet: View {
 
     private var vendor: VendorDescriptor? { card.vendors.first { $0.id == region } }
 
+    /// A local server that may need no key: the field is optional.
+    private var keyOptional: Bool { vendor.map(ModelsModel.keyOptional) ?? false }
+
     var body: some View {
         let name = card.name(l10n.language)
         SettingsSheet(title: l10n("settings.models.addKey.title", name)) {
@@ -361,11 +463,18 @@ struct AddKeySheet: View {
                 }
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(l10n("settings.models.addKey.key")).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink)
-                SecureField(l10n("settings.models.addKey.key"), text: $typed)
+                let field = keyOptional ? l10n("settings.models.addKey.token") : l10n("settings.models.addKey.key")
+                Text(field).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink)
+                SecureField(field, text: $typed)
                     .textFieldStyle(.roundedBorder)
                     .disabled(running)
                     .onSubmit(check)
+                if keyOptional {
+                    Text(l10n("settings.models.addKey.token.detail"))
+                        .font(ZyFont.caption)
+                        .foregroundStyle(SurfaceColors.secondaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let docs = vendor?.docsURL {
                     Button(l10n("settings.models.addKey.whereToGet")) { openURL(docs) }
                         .buttonStyle(.link)
@@ -393,9 +502,9 @@ struct AddKeySheet: View {
             Button(l10n("settings.common.cancel"), action: close)
                 .buttonStyle(.zyPlain)
                 .keyboardShortcut(.cancelAction)
-            Button(l10n("settings.models.addKey.save"), action: check)
+            Button(l10n(keyOptional ? "settings.models.addKey.connect" : "settings.models.addKey.save"), action: check)
                 .buttonStyle(.zyPrimary)
-                .disabled(running || typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(running || (!keyOptional && typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
         }
     }
 
@@ -436,7 +545,7 @@ struct VendorSheet: View {
         SettingsSheet(title: name) {
             if let vendor {
                 SettingsRow(title: l10n("settings.models.vendor.key"), detail: card.needsRegion ? l10n(AddKeySheet.regionKey(vendor.region)) : nil) {
-                    Text(models.keys[vendor.id]?.masked ?? "")
+                    Text(models.keys[vendor.id]?.masked ?? l10n("settings.models.vendor.noKey"))
                         .font(.system(size: 13, design: .monospaced))
                         .foregroundStyle(SurfaceColors.secondaryInk)
                 }

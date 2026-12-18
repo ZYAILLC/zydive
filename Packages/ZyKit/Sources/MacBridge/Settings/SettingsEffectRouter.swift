@@ -35,6 +35,8 @@ public final class SettingsEffectRouter: SettingsEffectSink {
     public var onVoiceInput: (VoiceSettings) -> Void = { _ in }
     /// The talk shortcut moved (macOS or another app holds ⌃Space): save it.
     public var onTalkMoved: (Shortcut?) -> Void = { _ in }
+    /// Other AI tools allowed or not: the MCP service listens or stops.
+    public var onOtherAITools: (Bool) -> Void = { _ in }
 
     /// The never-look list when the user never edited it.
     public var defaultNeverLook: () -> NeverLookList = { NeverLookList.defaults() }
@@ -70,6 +72,7 @@ public final class SettingsEffectRouter: SettingsEffectSink {
         case .shortcuts(let s):
             return register(s)
         case .models(let m): engine.models = m
+        case .otherAITools(let on): onOtherAITools(on)
         }
         return []
     }

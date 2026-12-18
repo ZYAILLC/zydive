@@ -19,6 +19,132 @@
         }
       }
     },
+    "island.agy.couldNotStart" : {
+      "comment" : "Island message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy could not start."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 无法启动。"
+          }
+        }
+      }
+    },
+    "island.agy.name" : {
+      "comment" : "Name of the Antigravity tool in the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity"
+          }
+        }
+      }
+    },
+    "island.agy.notInstalled" : {
+      "comment" : "Island message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy is not installed. Set it up in Settings, Models."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装 agy。请在设置的“模型”里设置。"
+          }
+        }
+      }
+    },
+    "island.agy.quiet" : {
+      "comment" : "Island message. The argument is a number of seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing from agy for %lld seconds. You can stop it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 已经 %lld 秒没有动静，可以停止。"
+          }
+        }
+      }
+    },
+    "island.agy.refusedTool" : {
+      "comment" : "Island message. The argument is the tool's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy tried a tool that is not allowed (%@); it was refused."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 尝试使用不允许的工具（%@），已被拒绝。"
+          }
+        }
+      }
+    },
+    "island.agy.signedOut" : {
+      "comment" : "Island message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy is not signed in. Run “agy login” in Terminal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 未登录。请在终端运行“agy login”。"
+          }
+        }
+      }
+    },
+    "island.agy.slow" : {
+      "comment" : "Island message. The argument is a number of seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy is slow: one step took %lld seconds."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 较慢：一步用了 %lld 秒。"
+          }
+        }
+      }
+    },
     "island.announce.done" : {
       "comment" : "Spoken by VoiceOver when a task finishes.",
       "extractionState" : "manual",
@@ -1581,6 +1707,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已用时 %1$lld 分 %2$lld 秒"
+          }
+        }
+      }
+    },
+    "island.external.title" : {
+      "comment" : "Island title while another AI tool acts. The argument is the tool's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is using your computer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 正在操作你的电脑"
           }
         }
       }

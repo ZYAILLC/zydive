@@ -134,6 +134,29 @@ public final class RoutineStore {
         try commit(routines.filter { $0.id != id })
     }
 
+    /// The routine a request starts by name: the name alone, or after
+    /// "run" / "运行" / "执行", ignoring case, spaces and a final full stop.
+    /// Nil for anything else, so a request that only mentions a routine's
+    /// name is planned as it was said.
+    public func match(_ request: String) -> Routine? {
+        let said = Self.spokenName(request)
+        guard !said.isEmpty else { return nil }
+        return routines.first { $0.name.compare(said, options: HistorySearch.options) == .orderedSame }
+    }
+
+    static let starters = ["run ", "运行", "执行"]
+    static let endings: Set<Character> = [".", "!", "?", "。", "！", "？"]
+
+    static func spokenName(_ request: String) -> String {
+        var t = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        while let last = t.last, endings.contains(last) { t.removeLast() }
+        for s in starters where t.lowercased().hasPrefix(s) {
+            t = String(t.dropFirst(s.count)).trimmingCharacters(in: .whitespaces)
+            break
+        }
+        return t
+    }
+
     private func taken(_ name: String, except id: Routine.ID?) -> Bool {
         routines.contains { $0.id != id && $0.name.compare(name, options: HistorySearch.options) == .orderedSame }
     }

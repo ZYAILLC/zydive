@@ -57,6 +57,8 @@ public enum SettingsEffect: Hashable, Sendable {
     case voice(VoiceSettings)
     case shortcuts(ShortcutSettings)
     case models(ModelSelection)
+    /// Whether other AI tools may connect (the MCP service listens).
+    case otherAITools(enabled: Bool)
 
     /// A name for the kind of effect, to tell which ones changed.
     public var group: Group {
@@ -72,12 +74,13 @@ public enum SettingsEffect: Hashable, Sendable {
         case .voice: .voice
         case .shortcuts: .shortcuts
         case .models: .models
+        case .otherAITools: .otherAITools
         }
     }
 
     public enum Group: String, Hashable, Sendable, CaseIterable {
         case language, appearance, menuBarIcon, islandScreen, defaultMode, safety, takeover, capture, voice, shortcuts,
-            models
+            models, otherAITools
     }
 }
 
@@ -118,6 +121,7 @@ extension AppSettings {
             .voice(voice),
             .shortcuts(shortcuts),
             .models(ModelSelection(task: taskModel, judge: judgeModel)),
+            .otherAITools(enabled: otherAIToolsEnabled),
         ]
     }
 }

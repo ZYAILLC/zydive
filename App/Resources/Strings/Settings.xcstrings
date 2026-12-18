@@ -55,6 +55,168 @@
         }
       }
     },
+    "settings.about.data" : {
+      "comment" : "Section heading in About.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data on this Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机数据"
+          }
+        }
+      }
+    },
+    "settings.about.erase" : {
+      "comment" : "Row title in About.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all local data"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除全部本地数据"
+          }
+        }
+      }
+    },
+    "settings.about.erase.button" : {
+      "comment" : "Button that asks before deleting all local data.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除…"
+          }
+        }
+      }
+    },
+    "settings.about.erase.confirm" : {
+      "comment" : "Destructive confirmation button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "settings.about.erase.detail" : {
+      "comment" : "Row detail in About.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History, memory, app notes, common words, logs and settings. Keys and sign-ins stay in the keychain until you remove them on the Models page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史、记忆、应用备注、常用词、日志和设置。key 和登录信息留在钥匙串里，可在“模型”页删除。"
+          }
+        }
+      }
+    },
+    "settings.about.erase.done" : {
+      "comment" : "After deleting all local data.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除。"
+          }
+        }
+      }
+    },
+    "settings.about.erase.failed" : {
+      "comment" : "After deleting all local data failed in part.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some data could not be deleted."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有些数据没能删除。"
+          }
+        }
+      }
+    },
+    "settings.about.erase.message" : {
+      "comment" : "Confirmation message. The argument is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This cannot be undone. %@ starts over as if newly installed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法撤销。%@ 会像刚安装时一样重新开始。"
+          }
+        }
+      }
+    },
+    "settings.about.erase.title" : {
+      "comment" : "Confirmation title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all local data?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除全部本地数据？"
+          }
+        }
+      }
+    },
     "settings.about.privacy" : {
       "comment" : "Section heading.",
       "extractionState" : "manual",
@@ -865,6 +1027,132 @@
         }
       }
     },
+    "settings.general.history" : {
+      "comment" : "Section heading in General.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史"
+          }
+        }
+      }
+    },
+    "settings.general.history.days30" : {
+      "comment" : "History retention choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 days"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 天"
+          }
+        }
+      }
+    },
+    "settings.general.history.days7" : {
+      "comment" : "History retention choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 days"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天"
+          }
+        }
+      }
+    },
+    "settings.general.history.forever" : {
+      "comment" : "History retention choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forever"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久"
+          }
+        }
+      }
+    },
+    "settings.general.history.keep" : {
+      "comment" : "Row title: how long finished tasks stay in History.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep history"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留历史"
+          }
+        }
+      }
+    },
+    "settings.general.history.keep.detail" : {
+      "comment" : "Row detail under Keep history.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests, steps and results of finished tasks. Never screenshots, recordings or passwords."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成任务的请求、步骤和结果。从不保存截图、录音或密码。"
+          }
+        }
+      }
+    },
+    "settings.general.history.off" : {
+      "comment" : "History retention choice: nothing is saved and History is emptied.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't save"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不保存"
+          }
+        }
+      }
+    },
     "settings.general.instructions" : {
       "comment" : "Section heading and the text editor's label.",
       "extractionState" : "manual",
@@ -1387,6 +1675,24 @@
         }
       }
     },
+    "settings.models.addKey.connect" : {
+      "comment" : "Button that checks a local server and connects it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接"
+          }
+        }
+      }
+    },
     "settings.models.addKey.key" : {
       "comment" : "Label and placeholder of the key field.",
       "extractionState" : "manual",
@@ -1495,6 +1801,42 @@
         }
       }
     },
+    "settings.models.addKey.token" : {
+      "comment" : "Label of the token field for a local server that may need none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token (optional)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "令牌（可选）"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.token.detail" : {
+      "comment" : "Under the optional token field of a local server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave it empty if the server on this Mac needs no token."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果这台 Mac 上的服务器不需要令牌，留空即可。"
+          }
+        }
+      }
+    },
     "settings.models.addKey.whereToGet" : {
       "comment" : "Link to the vendor's documentation.",
       "extractionState" : "manual",
@@ -1509,6 +1851,294 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "去哪里获取 key"
+          }
+        }
+      }
+    },
+    "settings.models.agy.checkAgain" : {
+      "comment" : "Looks for agy and its sign-in again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检查"
+          }
+        }
+      }
+    },
+    "settings.models.agy.checking" : {
+      "comment" : "Status while looking for the agy command.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for agy…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查找 agy…"
+          }
+        }
+      }
+    },
+    "settings.models.agy.howToInstall" : {
+      "comment" : "Opens agy's install instructions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to install"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装说明"
+          }
+        }
+      }
+    },
+    "settings.models.agy.inUse" : {
+      "comment" : "Chip when Antigravity runs tasks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在使用"
+          }
+        }
+      }
+    },
+    "settings.models.agy.name" : {
+      "comment" : "Name of Google's Antigravity plan as a choice for tasks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity"
+          }
+        }
+      }
+    },
+    "settings.models.agy.noAnswer" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy did not answer. Check that it runs in Terminal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 没有响应。请确认它能在终端里运行。"
+          }
+        }
+      }
+    },
+    "settings.models.agy.notInstalled" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy is not installed. It runs tasks with your Antigravity plan."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装 agy。它用你的 Antigravity 套餐执行任务。"
+          }
+        }
+      }
+    },
+    "settings.models.agy.notReady" : {
+      "comment" : "Note on the disabled pop-up choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install agy and sign in first"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先安装 agy 并登录"
+          }
+        }
+      }
+    },
+    "settings.models.agy.note" : {
+      "comment" : "Note under the Antigravity row. The argument is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy plans every step itself; %@ only lets it look and act, and asks you before each action."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 自己决定每一步，%@ 只让它看屏幕和操作，每次操作前都会问你。"
+          }
+        }
+      }
+    },
+    "settings.models.agy.openTerminal" : {
+      "comment" : "Opens Terminal to run agy login.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Terminal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开终端"
+          }
+        }
+      }
+    },
+    "settings.models.agy.option" : {
+      "comment" : "Pop-up choice for running tasks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity (runs the whole task)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity（由它完成整个任务）"
+          }
+        }
+      }
+    },
+    "settings.models.agy.ready" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed and signed in."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装并登录。"
+          }
+        }
+      }
+    },
+    "settings.models.agy.recipient" : {
+      "comment" : "Recipient named in What gets sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity (Google)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity（Google）"
+          }
+        }
+      }
+    },
+    "settings.models.agy.signedOut" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy is installed but not signed in. Run “agy login” in Terminal, then check again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agy 已安装但未登录。请在终端运行“agy login”，然后重新检查。"
+          }
+        }
+      }
+    },
+    "settings.models.agy.stopUsing" : {
+      "comment" : "Stops running tasks with Antigravity.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop using"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止使用"
+          }
+        }
+      }
+    },
+    "settings.models.agy.use" : {
+      "comment" : "Runs tasks with Antigravity.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use for tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于执行任务"
           }
         }
       }
@@ -2611,6 +3241,24 @@
         }
       }
     },
+    "settings.models.vendor.noKey" : {
+      "comment" : "Shown instead of a key's last characters for a local server connected without one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无 key"
+          }
+        }
+      }
+    },
     "settings.models.vendor.ok" : {
       "comment" : "Result of checking a saved key again.",
       "extractionState" : "manual",
@@ -3417,6 +4065,510 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除%@"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools" : {
+      "comment" : "Section heading in Safety and privacy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other AI tools"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他 AI 工具"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.connected" : {
+      "comment" : "Chip next to a token whose tool is connected now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.copy" : {
+      "comment" : "Copies the configuration.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.detail" : {
+      "comment" : "Switch detail. The argument is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can see your screen and act through %@. Sending, deleting and paying still ask you first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们能通过 %@ 看屏幕并操作。发送、删除、付款仍会先问你。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.made.detail" : {
+      "comment" : "Detail after a token was made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy it now: it is shown only once. This Mac keeps only a fingerprint of it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在就复制，它只显示这一次。本机只保存它的指纹。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.made.title" : {
+      "comment" : "Title after a token was made. The argument is the tool's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token for %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的令牌"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.make" : {
+      "comment" : "Button that makes the token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make token"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.name" : {
+      "comment" : "Field for the name of the tool a token is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool name"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具名称"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.name.detail" : {
+      "comment" : "Under the token name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The island shows this name while the tool acts."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具操作时，悬浮岛上显示这个名称。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.newToken" : {
+      "comment" : "Button that makes an access token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New token…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生成令牌…"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.asks" : {
+      "comment" : "Notice line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every action a tool takes asks you first in the island, even with Ask me first off. A tool can never answer for you."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具的每一步操作都会先在悬浮岛上问你，即使关闭了“先问我”。工具不能代替你回答。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.keepOff" : {
+      "comment" : "Notice button that leaves other AI tools off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep off"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持关闭"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.off" : {
+      "comment" : "Notice line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can turn this off at any time: connected tools are cut off at once."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随时可以关闭，已连接的工具会立即断开。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.sees" : {
+      "comment" : "Notice line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tool you connect can see your screen, with passwords blacked out, and click and type through this app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接入的工具能看到你的屏幕（密码已涂黑），并通过本应用点击和输入。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.sentTo" : {
+      "comment" : "Notice line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What a tool sees goes to the company behind it, such as its model provider."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工具看到的内容会发给它背后的公司，例如它使用的模型厂商。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.title" : {
+      "comment" : "Title of the notice before turning other AI tools on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let other AI tools use your screen?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许其他 AI 工具使用你的屏幕？"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.onNotice.turnOn" : {
+      "comment" : "Notice button that turns other AI tools on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.problem.keychain" : {
+      "comment" : "Problem note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The keychain could not be read or written."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读写钥匙串。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.problem.listen" : {
+      "comment" : "Problem note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The local connection could not be set up, so other tools cannot connect."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法建立本机连接，其他工具暂时连不上。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.problem.name" : {
+      "comment" : "Problem note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the tool a name of up to 40 characters."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给工具起个名字，最多 40 个字。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.revoke" : {
+      "comment" : "Button that withdraws a token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "吊销"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.revoke.detail" : {
+      "comment" : "Confirmation detail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tool using it is cut off at once and cannot connect with it again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用它的工具会立即断开，之后不能再用它连接。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.revoke.title" : {
+      "comment" : "Confirmation title. The argument is the tool's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke “%@”?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "吊销“%@”？"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.revokeNamed" : {
+      "comment" : "Accessibility label. The argument is the tool's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "吊销 %@"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.row" : {
+      "comment" : "Switch title. The argument is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let other AI tools use %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许其他 AI 工具使用 %@"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.setup" : {
+      "comment" : "Above the configuration to copy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add this server to the other tool's MCP settings, then replace the placeholder with a token made below."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把下面的服务器加入对方工具的 MCP 设置，再把占位符换成下面生成的令牌。"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.tokens" : {
+      "comment" : "Heading of the token list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access tokens"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问令牌"
+          }
+        }
+      }
+    },
+    "settings.safety.otherTools.tokens.empty" : {
+      "comment" : "Empty token list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tokens yet. Make one for each tool."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有令牌。每个工具生成一个。"
           }
         }
       }
