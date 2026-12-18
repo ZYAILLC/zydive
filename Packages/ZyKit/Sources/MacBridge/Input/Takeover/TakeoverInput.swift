@@ -121,7 +121,9 @@ final class TakeoverInput: TakeoverPath {
         // A press without a point goes down where the real pointer is; with
         // the point written in, a stop lets go exactly there.
         if planned.contains(where: { $0.kind == .mouseDown && $0.x == nil }) {
-            let here = takeover.pointer()
+            guard let here = settledPointer() else {
+                return fail(.staleTarget, "the pointer is not where the last move put it; nothing was pressed")
+            }
             planned = planned.map { e in
                 guard e.kind == .mouseDown, e.x == nil else { return e }
                 var pinned = e
@@ -131,6 +133,25 @@ final class TakeoverInput: TakeoverPath {
             }
         }
         return post(planned, target: target)
+    }
+
+    /// Where the real pointer is, for a press without a point.
+    ///
+    /// A move sent to the event stream reaches the real pointer a little
+    /// later (often 100 ms or more), so right after this path moved it the
+    /// pointer can still read where it was before, and a press there would
+    /// land on whatever is at the old place. So after a move of ours this
+    /// waits up to `pointerWait` for the pointer to arrive at that point. If
+    /// it never does (something else moved it), nil: nothing is pressed.
+    private func settledPointer() -> CGPoint? {
+        guard let sent = session.lastPoint[.system] else { return takeover.pointer() }
+        let deadline = env.clock.now() + takeover.pointerWait
+        while true {
+            let p = takeover.pointer()
+            if abs(p.x - sent.x) <= 1, abs(p.y - sent.y) <= 1 { return p }
+            if env.stop.isStopped || env.clock.now() >= deadline { return nil }
+            env.blockingSleep(takeover.frontPoll)
+        }
     }
 
     /// Why `planned` would be refused on its way out given what is held, or nil.

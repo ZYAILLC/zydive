@@ -241,4 +241,19 @@ import Testing
         #expect(WindowStack.placement(of: target, at: CGPoint(x: 150, y: 150), in: list)?.id == 1)
         #expect(WindowStack.placement(of: target, at: CGPoint(x: 600, y: 150), in: list) == nil)
     }
+
+    /// The pointer the window server draws as a window while the screen is
+    /// recorded never counts as covering a point; a window of the user's own
+    /// apps, or of root, at that level still does, and so does any other
+    /// level.
+    @Test func onlyTheWindowServersPointerLevelWindowsAreLeftOut() {
+        let level = WindowStack.cursorLevel
+        let me: uid_t = 501
+        #expect(WindowStack.isPointerOverlay(layer: level, ownerUID: { 88 }, me: me))
+        #expect(!WindowStack.isPointerOverlay(layer: level, ownerUID: { me }, me: me))
+        #expect(!WindowStack.isPointerOverlay(layer: level, ownerUID: { 0 }, me: me))
+        #expect(!WindowStack.isPointerOverlay(layer: level, ownerUID: { nil }, me: me))
+        #expect(!WindowStack.isPointerOverlay(layer: 24, ownerUID: { 88 }, me: me), "the menu bar still covers")
+        #expect(!WindowStack.isPointerOverlay(layer: level - 1, ownerUID: { 88 }, me: me))
+    }
 }

@@ -107,6 +107,22 @@ enum StepText {
         }
     }
 
+    /// The line as models see it later (the planner's "Commands run", the
+    /// judges' recent actions): as written, except that a line typing into
+    /// a password field, or into anything else the user was asked about as
+    /// a credential, leaves out what it typed, like the step list does.
+    static func remembered(_ report: RunReport) -> String {
+        let line = report.line
+        guard report.kind == .credential else { return line.canonical }
+        switch line.command {
+        case .type, .typeElement: return of(line)
+        case .press(let keys) where showsTypedKeys(keys): return of(line)
+        case .hold(let key) where showsTypedKeys([key]): return of(line)
+        case .release(let key) where showsTypedKeys([key]): return of(line)
+        default: return line.canonical
+        }
+    }
+
     /// Whether listing these keys would show characters they type: any
     /// character key, unless the keys are a shortcut (Command or Control
     /// with exactly one other key, like `cmd+c` or `cmd+v`, which type no

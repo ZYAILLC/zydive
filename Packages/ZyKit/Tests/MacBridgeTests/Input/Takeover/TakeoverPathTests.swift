@@ -241,6 +241,30 @@ import Testing
         #expect(tail.last?.target == .process(pid))
     }
 
+    /// A move reaches the real pointer a moment after it is sent: `hold
+    /// mouse` right after it waits for the pointer, then presses there, not
+    /// where the pointer was before the move.
+    @Test func holdMouseRightAfterAMovePressesWhereTheMoveWent() async {
+        let rig = TakeoverRig(pointer: CGPoint(x: 250, y: 260), pointerLag: 0.15)
+        #expect(await rig.run(.move(x: 100, y: 100)).ok)
+        #expect(rig.pointer.location == CGPoint(x: 250, y: 260), "the pointer has not caught up yet")
+        #expect(await rig.run(.holdMouse(.left)).ok)
+        let down = rig.events.last
+        #expect(down?.kind == .mouseDown && down?.x == 100.5 && down?.y == 100.5)
+    }
+
+    /// If the pointer never gets to where the last move sent it, nothing is
+    /// pressed.
+    @Test func holdMouseIsNotPressedWhenThePointerNeverArrives() async {
+        let rig = TakeoverRig(pointer: CGPoint(x: 250, y: 260))
+        #expect(await rig.run(.move(x: 100, y: 100)).ok)
+        rig.pointer.set(CGPoint(x: 600, y: 600))
+        let before = rig.poster.count
+        let r = await rig.run(.holdMouse(.left))
+        #expect(r.code == .staleTarget)
+        #expect(rig.poster.count == before, "nothing was sent")
+    }
+
     @Test func keysHeldForAnotherTargetAreLetGoFirst() async {
         let rig = TakeoverRig()
         #expect(await rig.run(.hold(key: "shift")).ok)

@@ -51,18 +51,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         for fixture in windows {
             if env["ZY_FIXTURE_FLOATING"] == "1" { fixture.window.level = .floating }
-            fixture.window.orderFront(nil)
+            // In front of other apps' windows, so nothing covers them, but
+            // without activating the app.
+            fixture.window.orderFrontRegardless()
         }
         if env["ZY_FIXTURE_ACTIVATE"] == "1" {
             NSApp.activate()
             main.window.makeKeyAndOrderFront(nil)
         }
+        quitWithTheTestRun()
         logAction(
             "app.ready",
             ["windows": Dictionary(uniqueKeysWithValues: windows.map { ($0.name, $0.topLeft) }), "log": ActionLog.shared.url.path])
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// Started by a test run (it set ZY_FIXTURE_LOG): quits as soon as the
+    /// process that started it is gone, so a run that crashed or was killed
+    /// leaves no FixtureApp behind. Opened by hand, it stays.
+    private func quitWithTheTestRun() {
+        guard ProcessInfo.processInfo.environment["ZY_FIXTURE_LOG"] != nil else { return }
+        let parent = getppid()
+        guard parent > 1 else { return }
+        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+            if getppid() != parent { exit(0) }
+        }
+    }
 
     func applicationWillTerminate(_ notification: Notification) { logAction("app.terminating") }
 
@@ -182,5 +197,13 @@ if CommandLine.arguments.contains("--describe") {
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
-app.setActivationPolicy(.regular)
+// An accessory app (LSUIElement, so from the very start): no Dock icon, and
+// not activated at launch. A regular
+// app launched by a process of the app in front (a terminal, an editor
+// running the tests) is activated by macOS at launch, which would take the
+// front from the user's app; and the tests start and quit FixtureApp dozens
+// of times a run, which would pile up Dock icons that the Dock removes only
+// after a while. It can still be brought to the front, and its Edit menu's
+// shortcuts still work.
+app.setActivationPolicy(.accessory)
 app.run()

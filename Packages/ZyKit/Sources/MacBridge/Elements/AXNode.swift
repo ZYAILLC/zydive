@@ -73,6 +73,11 @@ public struct AXNode: @unchecked Sendable {
 
     public var focused: AXNode? { node(kAXFocusedUIElementAttribute) }
 
+    public var focusedWindow: AXNode? { node(kAXFocusedWindowAttribute) }
+
+    /// AXFocused of this element itself.
+    public var hasFocus: Bool { (attr(kAXFocusedAttribute) as? Bool) ?? false }
+
     public var windows: [AXNode] { Self.nodes(attr(kAXWindowsAttribute)) }
 
     public func node(_ name: String) -> AXNode? { Self.node(attr(name)) }

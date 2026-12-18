@@ -357,7 +357,7 @@ public final class SimFixture: Sendable {
             add("icon-status", "AXStaticText", 260, 218, 200, 20, value: status)
         case "about":
             add("about-title", "AXStaticText", 20, 70, 500, 28, value: t["about.title"])
-            add("about-text", "AXStaticText", 20, 110, 760, 120, value: (1...4).map { t["about.point.\($0)"] }.joined(separator: " "))
+            for i in 1...4 { add("about-point-\(i)", "AXStaticText", 20, 110 + (i - 1) * 30, 760, 22, value: t["about.point.\(i)"]) }
         default:
             break
         }

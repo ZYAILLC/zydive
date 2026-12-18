@@ -49,10 +49,11 @@ public struct LiveEnvironment: FixtureEnvironment {
                 planner: planner, judge: nil, runner: rig.runner, userGate: island, frames: rig.frames,
                 elements: rig.feed, probe: rig.probe, clock: rig.clock, log: log))
         let told = TellCollector(engine.events)
-        let result = await TaskDriver.run(
+        var result = await TaskDriver.run(
             TaskRequest(task.request(language), mode: .background, language: language.rawValue), engine: engine,
             island: island, told: told, log: log, clock: rig.clock, timeout: timeout)
         let endedAt = rig.clock.now()
+        result = await Self.withReactions(result, frames: rig.frames)
         // Values set through accessibility do not always reach the log.
         var fields: [String: String] = [:]
         for id in ["form-name", "form-city", "chat-input", "search-field"] {
@@ -64,6 +65,21 @@ public struct LiveEnvironment: FixtureEnvironment {
             log: entries, fields: fields, confirmations: result.confirmations, told: result.told, end: result.end,
             askedUser: result.askedUser)
         return TaskRunRecord.make(task, language, run: run, engine: result, evidence: evidence, endedAt: endedAt)
+    }
+
+    /// The task loop looks for the frame that shows an action's effect once,
+    /// when its round ends; after the last action of a task that frame has
+    /// often not arrived yet. Those are looked up here, up to a second after
+    /// the action, so the last action of every task is measured too.
+    static func withReactions(_ run: EngineRun, frames: FrameStore) async -> EngineRun {
+        var timings = run.timings
+        for i in timings.indices where timings[i].reactedAt == nil {
+            guard let at = timings[i].executedAt, let seq = timings[i].frameSeqBefore else { continue }
+            timings[i].reactedAt = await frames.waitForChange(afterSeq: seq, since: at, timeout: 1)?.capturedAt
+        }
+        return EngineRun(
+            end: run.end, askedUser: run.askedUser, timings: timings, told: run.told, confirmations: run.confirmations,
+            startedAt: run.startedAt)
     }
 
     public func instantLatencies(count: Int) async -> [Double] {

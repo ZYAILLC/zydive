@@ -24,6 +24,8 @@
 	<true/>
 	<key>ZYDataDirectoryName</key>
 	<string>zydive-dev</string>
+	<key>LSUIElement</key>
+	<true/>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

@@ -241,7 +241,23 @@ struct AXHandle: AXInputNode {
         AXOutcome(AXUIElementSetAttributeValue(element, name as CFString, value))
     }
 
-    func setFocused() -> AXOutcome { set(kAXFocusedAttribute, kCFBooleanTrue) }
+    /// Focuses the element and makes its window the app's focused window.
+    ///
+    /// In an app that is not in front, AXFocused only moves the focus inside
+    /// the element's own window: the app's focused window stays where it
+    /// was, and so do keys sent to the app (Return would go to another
+    /// window). Making the window main moves the app's focus there, as a
+    /// click on the field would, without bringing the app to the front.
+    func setFocused() -> AXOutcome {
+        let outcome = set(kAXFocusedAttribute, kCFBooleanTrue)
+        guard outcome == .done, let window = handle(kAXWindowAttribute), window.role == (kAXWindowRole as String)
+        else { return outcome }
+        let app = AXHandle.application(pid: pid)
+        if let current = app.handle(kAXFocusedWindowAttribute), CFEqual(current.element, window.element) { return outcome }
+        guard window.isSettable(kAXMainAttribute), window.set(kAXMainAttribute, kCFBooleanTrue) == .done else { return outcome }
+        // The window brings back its own first responder: focus the element again.
+        return set(kAXFocusedAttribute, kCFBooleanTrue)
+    }
 
     func select() -> AXOutcome { set(kAXSelectedAttribute, kCFBooleanTrue) }
 

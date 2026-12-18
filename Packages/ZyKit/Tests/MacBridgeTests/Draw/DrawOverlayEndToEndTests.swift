@@ -33,7 +33,8 @@ import Testing
         let fixture = try await FixtureAppSession(app: app)
         defer { fixture.terminate() }
         let ax = FixtureAX(pid: fixture.pid)
-        let windowElement = try #require(ax.windows.first)
+        // The main window, which holds the button the box is drawn on.
+        let windowElement = try await ax.waitForElement("window-main")
         let window = AXNode(windowElement)
         let start = try #require(window.frame)
         let button = AXNode(try await ax.waitForElement("search-button"))
@@ -62,12 +63,16 @@ import Testing
                 mapping: Mapping(shotW: Int(display.widthPt), shotH: Int(display.heightPt), display: display), window: windowTarget))
         #expect(overlay.items.count == 2)
 
-        // On screen, click-through, and known to the capture filter (hidden from models).
-        let onScreen = Set(
-            ((CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]]) ?? [])
-                .compactMap { $0[kCGWindowNumber as String] as? UInt32 })
+        // On screen (the window server lists a panel a moment after it is
+        // ordered in), click-through, and known to the capture filter
+        // (hidden from models).
+        func onScreen() -> Set<UInt32> {
+            Set(
+                ((CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]]) ?? [])
+                    .compactMap { $0[kCGWindowNumber as String] as? UInt32 })
+        }
         #expect(!overlay.windowIDs.isEmpty)
-        #expect(overlay.windowIDs.allSatisfy { onScreen.contains($0) })
+        #expect(await Self.within(seconds: 2) { overlay.windowIDs.allSatisfy { onScreen().contains($0) } })
         #expect(overlay.surfaces.allSatisfy { ($0 as? DrawPanel)?.ignoresMouseEvents == true })
         #expect(OwnWindows.drawLayer().ids == overlay.windowIDs)
         #expect(OwnWindows.drawLayer().visible == false)
@@ -86,14 +91,15 @@ import Testing
         }
 
         // Move the fixture's window through accessibility (no input events).
+        // The overlay follows on its own (8 times a second) and when asked.
+        let circleBefore = try #require(overlay.items.first { $0.name == "spot" }).place.rect
+        let boxBefore = try #require(overlay.items.first { $0.name == "button" }).place.rect
         var moved = CGPoint(x: start.minX + 60, y: start.minY + 40)
         let value = try #require(AXValueCreate(.cgPoint, &moved))
         #expect(AXUIElementSetAttributeValue(windowElement, kAXPositionAttribute as CFString, value) == .success)
         try await Task.sleep(for: .milliseconds(300))
         let dx = (window.frame?.minX ?? 0) - start.minX, dy = (window.frame?.minY ?? 0) - start.minY
         #expect(abs(dx - 60) < 2 && abs(dy - 40) < 2)
-        let circleBefore = try #require(overlay.items.first { $0.name == "spot" }).place.rect
-        let boxBefore = try #require(overlay.items.first { $0.name == "button" }).place.rect
         await overlay.track()
         let circleAfter = try #require(overlay.items.first { $0.name == "spot" }).place.rect
         let boxAfter = try #require(overlay.items.first { $0.name == "button" }).place.rect
@@ -104,7 +110,17 @@ import Testing
         fixture.terminate()
         try await Task.sleep(for: .milliseconds(500))
         await overlay.track()
-        #expect(overlay.items.isEmpty)
+        #expect(await Self.within(seconds: 2) { overlay.items.isEmpty })
+    }
+
+    /// Polls `condition` on the main actor every 20 ms for at most `seconds`.
+    static func within(seconds: Double, _ condition: () -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return condition()
     }
 
     /// Captures only the test's own panel.

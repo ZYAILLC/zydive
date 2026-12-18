@@ -63,28 +63,54 @@ final class FakeFront: Sendable {
     var activations: [pid_t] { state.withLock { $0.activations } }
 }
 
-/// The real pointer, for takeover tests.
+/// The real pointer, for takeover tests. With a clock, a point can arrive
+/// later, as a move sent to the event stream does.
 final class FakePointer: Sendable {
-    private let point: Mutex<CGPoint>
-    init(_ p: CGPoint) { point = Mutex(p) }
-    var location: CGPoint { point.withLock { $0 } }
-    func set(_ p: CGPoint) { point.withLock { $0 = p } }
+    private let point: Mutex<(now: CGPoint, later: (point: CGPoint, at: Double)?)>
+    private let clock: (any SessionClock)?
+    init(_ p: CGPoint, clock: (any SessionClock)? = nil) {
+        point = Mutex((p, nil))
+        self.clock = clock
+    }
+
+    var location: CGPoint {
+        point.withLock { s in
+            if let later = s.later, let clock, clock.now() >= later.at {
+                s.now = later.point
+                s.later = nil
+            }
+            return s.now
+        }
+    }
+
+    func set(_ p: CGPoint) { point.withLock { $0 = (p, nil) } }
+
+    /// The pointer reads `p` from `at` (clock seconds) on.
+    func set(_ p: CGPoint, at: Double) { point.withLock { $0.later = (p, at) } }
 }
 
 /// Records events like `RecordingPoster` and moves the fake pointer the way
-/// real HID pointer events move the real one.
+/// real HID pointer events move the real one: after `lag` seconds when given
+/// (a clock is needed then), else at once.
 final class PointerMovingPoster: EventPosting {
     let inner: RecordingPoster
     let pointer: FakePointer
+    let lag: (seconds: Double, clock: any SessionClock)?
 
-    init(inner: RecordingPoster, pointer: FakePointer) {
+    init(inner: RecordingPoster, pointer: FakePointer, lag: (seconds: Double, clock: any SessionClock)? = nil) {
         self.inner = inner
         self.pointer = pointer
+        self.lag = lag
     }
 
     func post(_ e: OSEvent, to target: PostTarget) throws(PostError) {
         try inner.post(e, to: target)
-        if target == .system, !e.isKey, let x = e.x, let y = e.y { pointer.set(CGPoint(x: x, y: y)) }
+        guard target == .system, !e.isKey, let x = e.x, let y = e.y else { return }
+        if let lag {
+            pointer.set(CGPoint(x: x, y: y), at: lag.clock.now() + lag.seconds)
+        } else {
+            pointer.set(CGPoint(x: x, y: y))
+        }
     }
 }
 
@@ -109,7 +135,7 @@ struct TakeoverRig {
 
     init(
         windows: [WindowInfo] = [TakeoverRig.window], front frontPID: pid_t? = TakeoverRig.pid, comesForwardAfter: Double? = 0.1,
-        keysStayInApp: Bool = true, app: FakeApp? = nil, pointer: CGPoint = CGPoint(x: 500, y: 500),
+        keysStayInApp: Bool = true, app: FakeApp? = nil, pointer: CGPoint = CGPoint(x: 500, y: 500), pointerLag: Double? = nil,
         neverLook: NeverLookGuard = InputTesting.noNeverLook(),
         after: (@Sendable (Int, FakeFront, InputStopSignal) -> Void)? = nil
     ) {
@@ -119,9 +145,10 @@ struct TakeoverRig {
         var hook: (@Sendable (Int) -> Void)?
         if let after { hook = { n in after(n, front, stop) } }
         let poster = RecordingPoster(stop: stop, after: hook)
-        let fakePointer = FakePointer(pointer)
+        let fakePointer = FakePointer(pointer, clock: clock)
+        let moving = PointerMovingPoster(inner: poster, pointer: fakePointer, lag: pointerLag.map { ($0, clock) })
         var env = InputEnvironment(
-            clock: clock, stop: stop, poster: PointerMovingPoster(inner: poster, pointer: fakePointer), layout: KeyboardLayout(table: [:]), injected: InjectedInput(),
+            clock: clock, stop: stop, poster: moving, layout: KeyboardLayout(table: [:]), injected: InjectedInput(),
             windows: { windows }, isAlive: { _ in true }, canPost: { true }, opener: NoOpener(), neverLook: neverLook,
             useAccessibility: app != nil, textSettle: 0, blockingSleep: { clock.advance(by: $0) })
         if let app { env.accessibility = { (_: pid_t) in app } }

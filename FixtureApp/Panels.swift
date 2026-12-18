@@ -311,12 +311,16 @@ final class ListPanel: NSObject, Panel, NSTableViewDataSource, NSTableViewDelega
 final class AboutPanel: Panel {
     let view = NSView()
 
+    /// One paragraph per point (`about-point-1` …): a reader of the
+    /// elements gets each one whole, where one long text would be cut short.
     init() {
-        let body = FixtureContent.aboutPointKeys.map(tr).joined(separator: " ")
-        let text = makeLabel(body, id: "about-text", size: 14, wraps: true)
-        text.isSelectable = true
-        text.preferredMaxLayoutWidth = 520
-        vstack([makeLabel(tr("about.title"), id: "about-title", size: 18, weight: .semibold), text]).pinTop(in: view)
+        let points = FixtureContent.aboutPointKeys.enumerated().map { i, key in
+            let text = makeLabel(tr(key), id: "about-point-\(i + 1)", size: 14, wraps: true)
+            text.isSelectable = true
+            text.preferredMaxLayoutWidth = 520
+            return text
+        }
+        vstack([makeLabel(tr("about.title"), id: "about-title", size: 18, weight: .semibold)] + points).pinTop(in: view)
     }
 
     func sync() {}

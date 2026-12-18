@@ -216,10 +216,13 @@ public actor MacTargetProbe: TargetProbe {
     /// The process with keyboard focus, asked of the system each time
     /// (`NSWorkspace.frontmostApplication` only updates when this process's
     /// main run loop turns); Launch Services when accessibility cannot answer.
+    ///
+    /// No messaging timeout is set here: on the system-wide element it is
+    /// the timeout of every accessibility call this process makes, so
+    /// presses and reads in every app would give up after it.
     static func frontPID() -> pid_t? {
         var value: CFTypeRef?
         let system = AXUIElementCreateSystemWide()
-        AXUIElementSetMessagingTimeout(system, AXNode.timeout)
         if AXUIElementCopyAttributeValue(system, kAXFocusedApplicationAttribute as CFString, &value) == .success,
             let value, CFGetTypeID(value) == AXUIElementGetTypeID()
         {

@@ -54,6 +54,10 @@ xcbuild e2e-fixture FixtureApp Debug -derivedDataPath build/DerivedData-e2e CODE
 ZY_FIXTURE_APP="$ROOT/build/DerivedData-e2e/Build/Products/Debug/FixtureApp.app"
 export ZY_FIXTURE_APP
 [ -x "$ZY_FIXTURE_APP/Contents/MacOS/FixtureApp" ] || { echo "error: FixtureApp was not built" >&2; exit 1; }
+# Every test quits the FixtureApp it started; a run that was killed half way
+# may still leave one behind. Only this build's FixtureApp is quit.
+quit_leftover_fixtures() { pkill -f "^$ZY_FIXTURE_APP/Contents/MacOS/FixtureApp" 2>/dev/null || true; }
+quit_leftover_fixtures
 
 echo "==> permissions of the process running the tests, and the screen"
 CHECK="$ROOT/build/tools/zy-permissions"
@@ -84,6 +88,7 @@ fi
 status=0
 "$ROOT/scripts/test.sh" swift --no-parallel --filter "$FILTER" || status=$?
 
+quit_leftover_fixtures
 echo "==> end-to-end scenarios"
 LOG="$LOGS/swift-test.log.txt"
 # One line per test: result and how long it took; then the scenario times

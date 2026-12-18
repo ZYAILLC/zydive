@@ -29,11 +29,15 @@ import Testing
         MCPClient(connection: UUID(), tokenID: "live-\(name)", label: name, origin: .externalTool(name: name))
     }
 
-    /// A look whose element table lists `identifier`.
-    static func look(_ bridge: ComputerBridge, listing identifier: String) async -> (ComputerBridge.Look, Int)? {
+    /// A look whose element table lists `identifier`, from a picture taken
+    /// after `after` (clock seconds) when given.
+    static func look(_ bridge: ComputerBridge, listing identifier: String, after: Double? = nil) async -> (
+        ComputerBridge.Look, Int
+    )? {
         for _ in 0..<20 {
             let look = await bridge.look()
-            if let n = look.table?.items.values.first(where: { $0.identifier == identifier })?.id { return (look, n) }
+            let fresh = after.map { t in (look.frame?.capturedAt ?? 0) > t } ?? true
+            if fresh, let n = look.table?.items.values.first(where: { $0.identifier == identifier })?.id { return (look, n) }
             try? await Task.sleep(for: .milliseconds(250))
         }
         return nil
@@ -51,8 +55,11 @@ import Testing
             let tool = Self.tool("Live Tool")
             let (look, contact) = try #require(await Self.look(bridge, listing: "contact-2"))
             _ = try await bridge.act(["press #\(contact)"], on: look, client: tool)
+            // Choosing a contact rebuilds the chat window: its old text field
+            // is gone, so the tool looks again at a picture taken after that.
+            let pressed = rig.clock.now()
             _ = try await rig.fixture.waitFor("chat.contactChosen")
-            let (chat, field) = try #require(await Self.look(bridge, listing: "chat-input"))
+            let (chat, field) = try #require(await Self.look(bridge, listing: "chat-input", after: pressed))
             let out = try await bridge.act(["type #\(field) \"See you then\"", "press return"], on: chat, client: tool)
             #expect(island.asked.count == 3, "every line of the tool asked: \(island.asked.map(\.kind))")
             #expect(island.asked.last?.kind == .send, "Return in the chat asks as sending")
