@@ -129,6 +129,15 @@ struct IslandContent: View {
     private var l10n: L10n { model.l10n }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            phaseContent
+            // A live conversation stays visible under its confirmations,
+            // questions and pauses.
+            if p.phase != .live, p.liveActive { LiveStrip(model: model) }
+        }
+    }
+
+    @ViewBuilder private var phaseContent: some View {
         switch p.phase {
         case .idle: IdleIsland(model: model, layout: l)
         case .input: InputIsland(model: model, stage: stage)

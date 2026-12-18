@@ -29,6 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The agent: instant commands, the task loop, the Mac side.
     private(set) var launcher: AgentLauncher?
     private var voice: VoiceInput?
+    /// Live conversations.
+    private var live: LiveController?
     /// Finished tasks, their window and "Run again".
     private var history: HistoryFeature?
     /// The drawing overlay for what tasks and other AI tools point out.
@@ -182,6 +184,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
         model.onTalk = { [weak voice] in voice?.toggle() }
         self.voice = voice
+        let live = LiveController(model: model, launcher: launcher, store: store, l10n: .shared)
+        live.onSetupProblem = { [weak self] in
+            self?.settings?.page = .models
+            self?.showSettings()
+        }
+        live.voiceBusy = { [weak voice] in voice?.active ?? false }
+        model.live = live
+        self.live = live
     }
 
     /// The model the text box row names, as the settings change.
@@ -217,11 +227,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func shortcut(_ event: ShortcutBinder.Event) {
         switch event {
         case .talk(.start):
+            // The live conversation has the microphone; speech recognition
+            // never runs beside it.
+            guard !model.liveActive else { return }
             if let voice { voice.keyDown() } else { island?.takeKeyboard() }
         case .talk(.finish):
             voice?.keyUp()
         case .live:
-            break
+            model.toggleLive()
         case .openBox:
             island?.takeKeyboard()
         case .stop:
@@ -241,6 +254,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        live?.shutdown()
         launcher?.shutdown()
         island?.stop()
         effects.shortcuts?.unregisterAll()

@@ -38,9 +38,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if model.taskRunning {
             menu.addItem(entry(l10n("common.menu.stop"), #selector(stopTask)))
         }
-        // Live conversations come with their own window; until then the
-        // entry shows, disabled.
-        menu.addItem(entry(l10n("common.menu.live"), nil))
+        if model.liveActive || model.island.live?.stage.isOffer == true {
+            menu.addItem(entry(l10n("common.menu.endLive"), #selector(toggleLive)))
+        } else {
+            menu.addItem(entry(l10n("common.menu.live"), model.taskRunning ? nil : #selector(toggleLive)))
+        }
         menu.addItem(.separator())
         menu.addItem(entry(l10n("common.menu.history"), #selector(showHistory)))
         menu.addItem(entry(l10n("common.menu.settings"), #selector(showSettings), key: ","))
@@ -63,6 +65,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func talkOrType() { openTextBox() }
 
     @objc private func stopTask() { model.stop() }
+
+    @objc private func toggleLive() { model.toggleLive() }
 
     @objc private func showHistory() { openHistory() }
 

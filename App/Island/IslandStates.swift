@@ -580,46 +580,6 @@ struct GuideIsland: View {
     }
 }
 
-struct LiveIsland: View {
-    let model: AppModel
-    let layout: IslandLayout
-    static let bars: [CGFloat] = [8, 15, 20, 11, 17]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            StateHeader(layout: layout, phase: .live, title: IslandTitle(text: model.l10n("island.live.title"), tone: .done)) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) {
-                        ElapsedTime(model: model)
-                        Waveform(bars: Self.bars, width: 3, color: IslandColors.doneTitle).accessibilityHidden(true)
-                        IslandStop(model: model, titleKey: "island.live.end", action: model.endLive)
-                    }
-                    IslandStop(model: model, titleKey: "island.live.end", action: model.endLive)
-                }
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                if let said = model.island.lastSaid ?? nonEmpty(model.island.transcript) {
-                    Text(said)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Color.white)
-                        .lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let live = model.island.live {
-                    Text(model.l10n("island.live.recipient", live.recipient))
-                        .font(.system(size: 13))
-                        .foregroundStyle(IslandColors.secondaryText)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 6)
-            .padding(.bottom, 16)
-        }
-    }
-
-    private func nonEmpty(_ s: String) -> String? { s.isEmpty ? nil : s }
-}
-
 /// Elapsed time and Stop; beside a notch the time gives way when both do
 /// not fit, Stop never does.
 struct TimeAndStop: View {

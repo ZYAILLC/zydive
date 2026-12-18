@@ -10,8 +10,11 @@ struct ShortcutsPage: View {
     @Environment(L10n.self) private var l10n
     @State private var recording: ShortcutAction?
 
-    /// The rows shown now. Live conversations come with their own shortcut.
-    static let actions: [ShortcutAction] = [.talk, .openBox, .stop]
+    /// The rows shown now.
+    static let actions: [ShortcutAction] = [.talk, .openBox, .stop, .live]
+
+    /// Shortcuts without a default can be taken off again.
+    static func clearable(_ action: ShortcutAction) -> Bool { action == .stop || action == .live }
 
     var body: some View {
         let s = services.settings
@@ -29,9 +32,9 @@ struct ShortcutsPage: View {
                             ) { recorded in
                                 s.record(recorded, for: action)
                             }
-                            if action == .stop, s.settings.shortcuts.stop != nil {
+                            if Self.clearable(action), s.settings.shortcuts[action] != nil {
                                 Button {
-                                    s.clearShortcut(.stop)
+                                    s.clearShortcut(action)
                                 } label: {
                                     Image(systemName: "xmark.circle.fill")
                                         .foregroundStyle(SurfaceColors.secondaryInk)
