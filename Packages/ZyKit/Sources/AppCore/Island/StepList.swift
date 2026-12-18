@@ -69,7 +69,10 @@ public enum StepPhrase {
         case "drag": return text(.drag)
         case "move": return text(.move)
         case "copy": return text(.copy)
-        case "press": return text(.press, keys: rest.split(separator: "+").map(String.init))
+        case "press":
+            // Character keys are typing; their keys are never shown.
+            let keys = rest.split(separator: "+").map { $0.trimmingCharacters(in: .whitespaces) }
+            return StepText.showsTypedKeys(keys) ? text(.type) : text(.press, keys: keys)
         case "hold", "release": return text(.other)
         case "open":
             guard case .command(let parsed)? = CommandParser.parse(trimmed, width: nil, height: nil),

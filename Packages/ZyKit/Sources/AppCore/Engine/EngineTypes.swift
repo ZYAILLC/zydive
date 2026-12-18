@@ -86,13 +86,32 @@ public struct PlannedStep: Hashable, Sendable {
 }
 
 /// Text for the island's step list: the line as written, without the text a
-/// line would type (it may be a secret).
+/// line would type (it may be a secret). Keys that type characters are text
+/// too: `press h+u+n+t+e+r` into a password field is a password, so a press,
+/// hold or release of character keys shows without its keys, whatever field
+/// has the focus. Shortcuts (`press cmd+c`) and keys that type nothing
+/// (`press return`) show as written.
 enum StepText {
     static func of(_ line: ParsedLine) -> String {
         switch line.command {
         case .type: return "type"
         case .typeElement(let e, _): return "type #\(e.number)"
+        case .press(let keys) where showsTypedKeys(keys): return "type"
+        case .hold(let key) where showsTypedKeys([key]): return "hold"
+        case .release(let key) where showsTypedKeys([key]): return "release"
         default: return line.asWritten
         }
+    }
+
+    /// Whether listing these keys would show characters they type: any
+    /// character key, unless the keys are a shortcut (Command or Control
+    /// with exactly one other key, like `cmd+c` or `cmd+v`, which type no
+    /// character of their own).
+    static func showsTypedKeys(_ keys: [String]) -> Bool {
+        let lower = keys.map { $0.lowercased() }
+        let rest = lower.filter { !Keys.isModifier($0) }
+        guard rest.contains(where: SafetyGate.producesCharacter) else { return false }
+        let shortcut = lower.contains(where: SafetyGate.chordModifiers.contains) && rest.count == 1
+        return !shortcut
     }
 }
