@@ -51,8 +51,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         for fixture in windows {
             if env["ZY_FIXTURE_FLOATING"] == "1" { fixture.window.level = .floating }
-            fixture.window.orderFront(nil)
+            // In front of other apps' windows, so nothing covers them, but
+            // without activating the app.
+            fixture.window.orderFrontRegardless()
         }
+        // A regular app from here on (Dock icon, menu bar when in front),
+        // but only now: see the launch below.
+        NSApp.setActivationPolicy(.regular)
         if env["ZY_FIXTURE_ACTIVATE"] == "1" {
             NSApp.activate()
             main.window.makeKeyAndOrderFront(nil)
@@ -182,5 +187,9 @@ if CommandLine.arguments.contains("--describe") {
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
-app.setActivationPolicy(.regular)
+// Starts as an accessory app and becomes a regular one once its windows
+// are up. A regular app launched by a process of the app in front (a
+// terminal, an editor running the tests) is activated by macOS at launch,
+// which would take the front from the user's app; an accessory app is not.
+app.setActivationPolicy(.accessory)
 app.run()
