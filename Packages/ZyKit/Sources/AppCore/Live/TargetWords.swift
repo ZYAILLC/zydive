@@ -419,6 +419,7 @@ enum UIWords {
         (["folder"], ["文件夹"]), (["document"], ["文稿", "文档"]), (["trash"], ["废纸篓"]),
         (["attach", "attachment"], ["附件"]), (["recipient", "to"], ["收件人"]), (["inbox"], ["收件箱"]),
         (["minimize"], ["最小化"]), (["zoom"], ["缩放"]), (["font"], ["字体"]), (["language"], ["语言"]),
+        (["button"], ["按钮"]), (["result"], ["结果"]),
     ]
 
     static let chinese: [String: [String]] = {

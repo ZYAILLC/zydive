@@ -24,7 +24,7 @@ public enum TargetMatcher {
         -> Match?
     {
         let scored = elements.map { (rawScore(query, $0), $0) }.filter { $0.0 > 0 }
-        guard let best = scored.map(\.0).max(), best >= threshold else { return nil }
+        guard let best = scored.map(\.0).max(), best >= threshold else { return buttonList(query, among: elements) }
         guard let ordinal = query.ordinal else {
             // Equal matches: what sits in an open menu, popover, sheet or
             // dialog wins (it is on top; the one behind may be covered),
@@ -58,6 +58,55 @@ public enum TargetMatcher {
         let i = ordinal < 0 ? row.count + ordinal : ordinal - 1
         guard row.indices.contains(i) else { return nil }
         return Match(element: row[i], score: min(best, 1))
+    }
+
+    /// "The second result" where the results are push buttons rather than
+    /// rows or links (a native list of buttons): the column of buttons right
+    /// under a caption that says "results" (结果). Without such a caption
+    /// only a single column of buttons counts; when several could be meant,
+    /// nothing is found rather than a guess.
+    static func buttonList(_ query: TargetQuery, among elements: [UIElementInfo]) -> Match? {
+        guard let ordinal = query.ordinal, query.words.isEmpty, let roles = query.roles,
+            roles.isSubset(of: TargetWords.itemRoles)
+        else { return nil }
+        var columns: [[UIElementInfo]] = []
+        for e in elements.sorted(by: readingOrder) where e.role == "AXButton" && e.rect.width > 0 && e.rect.height > 0 {
+            // The same left edge, right under the column's last button.
+            if let i = columns.firstIndex(where: { c in
+                let last = c[c.count - 1].rect
+                let gap = e.rect.y - (last.y + last.height)
+                return abs(c[0].rect.x - e.rect.x) <= 8 && gap >= -2 && gap <= max(12, last.height)
+            }) {
+                columns[i].append(e)
+            } else {
+                columns.append([e])
+            }
+        }
+        columns = columns.filter { c in c.count >= 2 && Set(c.map { $0.rect.y / 8 }).count == c.count }
+        func captioned(_ c: [UIElementInfo]) -> Bool {
+            let top = c[0].rect
+            return elements.contains { e in
+                let bottom = e.rect.y + e.rect.height
+                guard e.role != "AXButton", bottom <= top.y + 2, top.y - bottom <= 60, e.rect.x < top.x + top.width,
+                    top.x < e.rect.x + e.rect.width
+                else { return false }
+                let text = TargetWords.normalize([e.title, e.label, e.value].compactMap { $0 }.joined(separator: " "))
+                let v = TargetWords.vocabulary(text)
+                return v.words.contains("result") || v.chinese.contains("结果")
+            }
+        }
+        let withCaption = columns.filter(captioned)
+        let column: [UIElementInfo]
+        if withCaption.count == 1 {
+            column = withCaption[0]
+        } else if withCaption.isEmpty, columns.count == 1 {
+            column = columns[0]
+        } else {
+            return nil
+        }
+        let i = ordinal < 0 ? column.count + ordinal : ordinal - 1
+        guard column.indices.contains(i) else { return nil }
+        return Match(element: column[i], score: threshold + 0.1)
     }
 
     /// The elements that form one list: the largest column of elements of
