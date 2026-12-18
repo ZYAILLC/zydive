@@ -23,12 +23,16 @@ final class Locked<T>: @unchecked Sendable {
 
 /// Facts the fakes report about the target app.
 final class FakeProbe: TargetProbe, @unchecked Sendable {
-    // @unchecked: `secure` is behind `lock`.
+    // @unchecked: `secure` and `focused` are behind `lock`.
     private let lock = NSLock()
     private var secure = false
+    private var focused: FocusInfo?
 
     func setSecureInput(_ on: Bool) { lock.withLock { secure = on } }
     func secureInput() async -> Bool { lock.withLock { secure } }
+    /// The element with keyboard focus, as the Mac probe reports it.
+    func setFocus(_ f: FocusInfo?) { lock.withLock { focused = f } }
+    func focus() async -> FocusInfo? { lock.withLock { focused } }
 }
 
 /// Everything the MCP island sees, in order.

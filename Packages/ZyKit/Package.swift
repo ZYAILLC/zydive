@@ -134,7 +134,9 @@ let package = Package(
         ),
         .testTarget(
             name: "MacBridgeTests",
-            dependencies: ["MacBridge", "LegacyCapture", "AppCore", "TestSupport"],
+            // AgentHost: the live safety suite for other AI tools drives
+            // FixtureApp through the MCP side's computer bridge.
+            dependencies: ["MacBridge", "LegacyCapture", "AppCore", "TestSupport", "AgentHost"],
             resources: [.copy("../fixtures")],
             swiftSettings: strict
         ),
