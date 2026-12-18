@@ -274,6 +274,7 @@ extension TaskEngine {
             round?.progress = true
             return
         case .plan(let steps):
+            if let old = job?.steps { job?.guide.replacing(old) }
             job?.steps = steps.map { PlanStep($0) }
             return
         case .task(let op):
@@ -367,7 +368,8 @@ extension TaskEngine {
         if report.result.ok {
             job?.failuresInRow = 0
             if command.isShow {
-                emit(.draw(DrawOp(line: line.canonical)))
+                emit(.draw(DrawOp.shown(line, frame: round?.frame, table: round?.table, pid: round?.target?.pid)))
+                round?.shown += 1
                 return
             }
             if showStep { emit(.step(StepUpdate(id: stepID, text: StepText.of(line), status: .done, durationMs: duration))) }
@@ -560,8 +562,13 @@ extension TaskEngine {
     func listPlanned(_ stepID: Int, _ line: ParsedLine, _ report: RunReport) {
         let refused: Bool
         if case .deny = report.decision { refused = true } else { refused = false }
+        if refused, job?.request.mode == .guide {
+            // Guide mode never acts; the model hears why and shows it instead.
+            job?.feedback.append(LoopText.notInGuide(line.canonical))
+        }
         if line.command.isShow, !refused {
-            emit(.draw(DrawOp(line: line.canonical)))
+            emit(.draw(DrawOp.shown(line, frame: round?.frame, table: round?.table, pid: round?.target?.pid)))
+            round?.shown += 1
         }
         guard !line.command.isShow, job?.request.mode == .dryRun else { return }
         plannedSteps.append(PlannedStep(text: StepText.of(line), asksFirst: report.wouldAsk, refused: refused))

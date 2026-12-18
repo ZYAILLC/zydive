@@ -362,6 +362,11 @@ public actor AgentSession {
         return stream
     }
 
+    /// Guide mode: the user pressed Next on the island.
+    public func nextGuideStep() async {
+        await engine?.nextGuideStep()
+    }
+
     /// The user took over (takeover mode) or worked in the target app.
     public func userTookOver() async {
         if instant != nil {

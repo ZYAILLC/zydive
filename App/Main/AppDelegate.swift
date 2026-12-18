@@ -31,6 +31,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var voice: VoiceInput?
     /// Finished tasks, their window and "Run again".
     private var history: HistoryFeature?
+    /// The drawing overlay for what tasks and other AI tools point out.
+    private var drawing: DrawRelay?
     /// Other AI tools (the MCP service) and Antigravity.
     private(set) var tools: AgentTools?
     private var modelNameWatch: Task<Void, Never>?
@@ -87,9 +89,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let readAloud = ReadAloud(output: SystemSpeechOutput())
         let history = HistoryFeature(settings: store, model: model, l10n: l10n)
         self.history = history
+        let drawing = DrawRelay()
+        self.drawing = drawing
         model.onEvent = { event in
             readAloud.handle(event)
             history.handle(event)
+            drawing.handle(event)
         }
         effects.readAloud = readAloud
         let guardian = NeverLookGuard(list: NeverLookList.defaults())
@@ -160,7 +165,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         watchModelName()
         model.launcher = launcher
         model.onPrepare = { [weak launcher] in launcher?.prepare() }
-        model.onRelax = { [weak launcher] in launcher?.relax() }
+        model.onRelax = { [weak launcher, weak drawing = self.drawing] in
+            drawing?.clear()
+            launcher?.relax()
+        }
         self.launcher = launcher
         let words = personal.commonWords
         let voice = VoiceInput(

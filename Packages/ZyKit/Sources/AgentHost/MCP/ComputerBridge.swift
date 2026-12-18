@@ -81,9 +81,17 @@ public final class ComputerBridge: Sendable {
         public let image: Data?
         public let withheld: Withheld?
         public let zoom: PixelRect?
+        /// The run mode the user chose; nil when not known.
+        public internal(set) var mode: RunMode? = nil
     }
 
     public func look(zoom: PixelRect? = nil) async -> Look {
+        var out = await lookAtFrame(zoom: zoom)
+        out.mode = await mode()
+        return out
+    }
+
+    private func lookAtFrame(zoom: PixelRect?) async -> Look {
         await warmUp()
         let frames = wiring.frames
         let clock = wiring.clock
@@ -130,6 +138,11 @@ public final class ComputerBridge: Sendable {
     }
 
     // MARK: act
+
+    /// What a tool hears when it tries to act while the user chose guide mode.
+    static let guideRefusal =
+        "\(Brand.appName) is in guide mode: it never acts. Show the user where with \(MCPTools.draw) and "
+        + "explain with \(MCPTools.say); the user does each step."
 
     public enum LineStatus: String, Hashable, Sendable {
         /// It ran.
@@ -328,6 +341,13 @@ public final class ComputerBridge: Sendable {
             asked = true
             answer = report.answer
         }
+        if !report.result.ok, report.step == .mode {
+            // Guide mode never acts, by construction: the tool hears what to do instead.
+            emit(.engine(client, .step(StepUpdate(id: step, text: shown, status: .failed))))
+            return LineOutcome(
+                text: shown, status: .failed, code: .modeForbidsInput, detail: Self.guideRefusal, asked: false,
+                answer: nil)
+        }
         let status: LineStatus
         if !report.result.ok {
             status = .failed
@@ -426,7 +446,7 @@ public final class ComputerBridge: Sendable {
             else { throw .refused("not a drawing line: \(Self.redacted(text))") }
             guard line.command.isShow else { throw .refused("not a drawing line: \(Self.redacted(text))") }
             try await check(line, client: client, frame: frame, table: look?.table)
-            emit(.engine(client, .draw(DrawOp(line: line.canonical))))
+            emit(.engine(client, .draw(DrawOp.shown(line, frame: frame, table: look?.table, pid: frame?.frontApp?.pid))))
             shown += 1
         }
         return shown

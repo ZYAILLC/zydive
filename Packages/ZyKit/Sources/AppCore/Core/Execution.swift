@@ -20,13 +20,12 @@ public enum RunMode: String, Hashable, Sendable, Codable, CaseIterable {
         }
     }
 
-    /// Whether guide mode is offered to the user. It points things out on
-    /// the drawing layer, which does not exist yet, so until it does the
-    /// mode is not offered anywhere (settings, the island's mode switch)
-    /// and a stored choice of it starts tasks as a dry run, which acts on
-    /// nothing.
-    /// Turn this on to offer it again; nothing else needs to change.
-    public static let guideOffered = false
+    /// Whether guide mode is offered to the user (settings, the island's
+    /// mode switch, history). It shows one step at a time on the drawing
+    /// layer and moves on when the screen changes; it never acts. Turned
+    /// off, the mode is offered nowhere and a stored choice of it starts
+    /// tasks as a dry run, which acts on nothing.
+    public static let guideOffered = true
 
     /// The modes the island's mode switch steps through, in order.
     public static var islandCycle: [RunMode] {

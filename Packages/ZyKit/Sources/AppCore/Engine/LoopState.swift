@@ -87,6 +87,8 @@ struct RoundState: Sendable {
     /// The user allowed the line in flight.
     var inFlightAllowed = false
     var progress = false
+    /// Drawings and pointing lines of this round that went to the overlay.
+    var shown = 0
     /// The reply and the queue are through: only `afterRound` decides now.
     var settled = false
     var plannedHeld: Set<String> = []
@@ -141,6 +143,8 @@ struct LoopJob: Sendable {
     /// After a pause: plan only on a frame captured after this.
     var freshAfter: Double?
     var repeats = RepeatGuard()
+    /// Guide mode: the steps shown so far and the wait for the user.
+    var guide = GuideProgress()
 
     init(id: UInt64, request: TaskRequest, startedAt: Double) {
         self.id = id

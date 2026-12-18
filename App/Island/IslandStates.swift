@@ -425,6 +425,11 @@ struct DoneIsland: View {
                     .buttonStyle(IslandLargeButtonStyle())
                 Button(action: model.dismiss) { Text(model.l10n("island.done.close")) }
                     .buttonStyle(IslandLargeButtonStyle())
+                if p.mode == .guide, model.doItMode != nil {
+                    // A how-to request was shown, not done: the user may now have it done.
+                    Button(action: model.doItForMe) { Text(model.l10n("island.guide.doIt")) }
+                        .buttonStyle(IslandLargeButtonStyle(primary: true))
+                }
             }
             .padding(.top, 14)
             .padding(.bottom, 16)
@@ -533,44 +538,45 @@ struct DryRunIsland: View {
     }
 }
 
+/// Guide mode: the step the user is on, in the model's words, a step
+/// counter, End, and Next. The marks themselves are on the drawing overlay.
 struct GuideIsland: View {
     let model: AppModel
     let layout: IslandLayout
 
     var body: some View {
+        let steps = model.island.guideSteps
         VStack(alignment: .leading, spacing: 0) {
             StateHeader(layout: layout, phase: .guide, title: IslandTitle(text: model.l10n("island.guide.title"), tone: .accent, working: true)) {
-                ElapsedTime(model: model)
+                HStack(spacing: 10) {
+                    if let p = steps.progress {
+                        Text(model.l10n("island.collapsed.counter", p.current, p.total))
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(IslandColors.tertiaryText)
+                            .accessibilityLabel(Text(model.l10n("island.guide.progress", p.current, p.total)))
+                    }
+                    StopButton(title: model.l10n("island.guide.end"), action: model.stop)
+                }
             }
-            if let current = currentStep {
-                Text(current)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.white)
-                    .padding(.top, 6)
-            }
-            if let said = model.island.lastSaid {
-                Text(said)
-                    .font(.system(size: 13))
-                    .foregroundStyle(IslandColors.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 3)
-            }
-            HStack(spacing: 8) {
-                Button(action: model.stop) { Text(model.l10n("island.guide.end")) }
-                    .buttonStyle(IslandButtonStyle())
+            HStack(alignment: .center, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(steps.current?.text ?? model.l10n("island.guide.looking"))
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(model.island.lastSaid ?? model.l10n("island.guide.hint"))
+                        .font(.system(size: 13))
+                        .foregroundStyle(IslandColors.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Button(action: model.nextGuideStep) { Text(model.l10n("island.guide.next")) }
                     .buttonStyle(IslandButtonStyle(kind: .primary))
+                    .fixedSize()
             }
-            .padding(.top, 16)
+            .padding(.top, 8)
             .padding(.bottom, 16)
         }
-    }
-
-    private var currentStep: String? {
-        let rows = model.island.steps.rows
-        guard let i = StepList.currentIndex(rows) else { return nil }
-        return IslandText.string(rows[i].title, model.l10n)
     }
 }
 

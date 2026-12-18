@@ -66,6 +66,11 @@ public struct EngineLimits: Hashable, Sendable {
     /// Failed model requests in a row (with nothing carried out in between)
     /// before the task stops.
     public var modelErrorStops = 2
+    /// Guide mode: when a change on screen means the user did the step.
+    public var guide = GuideChangeRule()
+    /// Guide mode: seconds a step may wait for the user before the guide
+    /// ends (the steps so far stay listed).
+    public var guideWaitLimit: Double = 900
 
     public init() {}
 }

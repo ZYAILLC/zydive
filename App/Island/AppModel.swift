@@ -13,7 +13,7 @@ protocol TaskLauncher: AnyObject {
     func stop()
     /// Continue after a pause.
     func resume()
-    /// Explain mode: go to the next step.
+    /// Guide mode: the user did the step shown; go to the next one.
     func nextStep()
     /// "Check again" after a result that could not be confirmed.
     func checkAgain()
@@ -52,6 +52,9 @@ final class AppModel {
     /// The other AI tool whose actions the island shows now, by the name
     /// the user gave its token.
     private(set) var externalTool: String?
+    /// A how-to request is being shown in guide mode: the mode "Do it for
+    /// me" runs it in afterwards; nil otherwise.
+    private(set) var doItMode: RunMode?
 
     @ObservationIgnored let l10n: L10n
     @ObservationIgnored let clock: any SessionClock
@@ -138,11 +141,22 @@ final class AppModel {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         draft = ""
-        start(text, mode: draftMode)
+        start(text, mode: draftMode, showHowTo: true)
     }
 
-    func start(_ text: String, mode requested: RunMode, origin: RequestOrigin = .user) {
-        let mode = adjustMode(requested.offeredOrDryRun)
+    /// `showHowTo`: the user's own words in a mode that acts. A request that
+    /// asks how or where to do something ("how do I ...", 怎么……) is then
+    /// shown in guide mode first, and the done island offers "Do it for me"
+    /// in the mode the user had chosen.
+    func start(_ text: String, mode requested: RunMode, origin: RequestOrigin = .user, showHowTo: Bool = false) {
+        var chosen = requested.offeredOrDryRun
+        doItMode = nil
+        if showHowTo, origin == .user, chosen.performsInput, RunMode.guide.isOffered, HowToRequest.matches(text) {
+            doItMode = chosen
+            chosen = .guide
+        }
+        let mode = adjustMode(chosen)
+        if mode != .guide { doItMode = nil }
         externalTool = nil
         self.origin = origin
         update { p, now in p.beginTask(text, mode: mode, at: now) }
@@ -242,6 +256,14 @@ final class AppModel {
     }
 
     func nextGuideStep() { launcher?.nextStep() }
+
+    /// After a how-to request was shown: do it, in the mode the user had chosen.
+    func doItForMe() {
+        guard let mode = doItMode, !taskRunning, !origin.isExternal else { return }
+        let text = island.taskTitle
+        guard !text.isEmpty else { return }
+        start(text, mode: mode, origin: origin)
+    }
 
     func checkAgain() { launcher?.checkAgain() }
 
