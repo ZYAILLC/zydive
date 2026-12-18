@@ -1,5 +1,348 @@
 {
   "sourceLanguage" : "en",
-  "strings" : {},
+  "strings" : {
+    "voice.failure.microphoneDenied" : {
+      "comment" : "Microphone access is turned off for the app in System Settings. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can't use the microphone. Turn it on in System Settings > Privacy & Security > Microphone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 无法使用麦克风。请在“系统设置 > 隐私与安全性 > 麦克风”中打开。"
+          }
+        }
+      }
+    },
+    "voice.failure.microphonePermissionNeeded" : {
+      "comment" : "Shown on the first hold of the talk key, together with the system's microphone prompt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow microphone access, then hold the talk key again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许使用麦克风，然后再按住说话键。"
+          }
+        }
+      }
+    },
+    "voice.failure.microphoneUnavailable" : {
+      "comment" : "The microphone could not be opened (no input device or an unsupported one).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone couldn't start. Check the input device in Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风无法启动，请在设置里检查输入设备。"
+          }
+        }
+      }
+    },
+    "voice.failure.modelNotInstalled" : {
+      "comment" : "The user tried to talk before the speech model for the language was downloaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The speech model for this language isn't downloaded yet. You can type instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这种语言的语音模型还没下载，可以先打字。"
+          }
+        }
+      }
+    },
+    "voice.failure.recognitionFailed" : {
+      "comment" : "On-device speech recognition failed while listening.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition failed. Try again, or type instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音识别出错，请重试，或改用打字。"
+          }
+        }
+      }
+    },
+    "voice.failure.recognizerUnavailable" : {
+      "comment" : "On-device speech recognition did not start in time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition didn't start in time. Try again, or type instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音识别没能及时启动，请重试，或改用打字。"
+          }
+        }
+      }
+    },
+    "voice.failure.unsupportedLanguage" : {
+      "comment" : "On-device speech recognition does not support the chosen speaking language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition doesn't support this language. Choose another speaking language in Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音识别不支持这种语言，请在设置里换一种说话语言。"
+          }
+        }
+      }
+    },
+    "voice.listening" : {
+      "comment" : "Island status while the talk key is held and the microphone is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在听…"
+          }
+        }
+      }
+    },
+    "voice.model.checking" : {
+      "comment" : "Speech model status while it is being looked up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the speech model…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查语音模型…"
+          }
+        }
+      }
+    },
+    "voice.model.download" : {
+      "comment" : "Button that starts downloading the on-device speech model.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
+          }
+        }
+      }
+    },
+    "voice.model.downloading" : {
+      "comment" : "Speech model status while downloading, progress unknown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the speech model…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载语音模型…"
+          }
+        }
+      }
+    },
+    "voice.model.downloadingPercent" : {
+      "comment" : "Speech model status while downloading; %lld is the percentage done (0-100).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the speech model… %lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载语音模型…%lld%%"
+          }
+        }
+      }
+    },
+    "voice.model.failed" : {
+      "comment" : "Speech model status: the download failed; the user can try again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The speech model couldn't be downloaded. Check your connection and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音模型下载失败，请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "voice.model.installed" : {
+      "comment" : "Speech model status: ready to use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech model ready."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音模型已就绪。"
+          }
+        }
+      }
+    },
+    "voice.model.notInstalled" : {
+      "comment" : "Speech model status: it must be downloaded before voice works. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the speech model to talk to %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载语音模型后，就可以对 %@ 说话。"
+          }
+        }
+      }
+    },
+    "voice.model.typeInstead" : {
+      "comment" : "Hint shown while the speech model downloads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can type your request while it downloads."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载期间可以先打字。"
+          }
+        }
+      }
+    },
+    "voice.model.unsupported" : {
+      "comment" : "Speech model status: the speaking language is not supported on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition doesn't support this language."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音识别不支持这种语言。"
+          }
+        }
+      }
+    },
+    "voice.outcome.nothingHeard" : {
+      "comment" : "Shown when the user held the talk key but said nothing recognizable. No request is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Didn't catch that."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没听清。"
+          }
+        }
+      }
+    },
+    "voice.outcome.timeLimit" : {
+      "comment" : "Shown when listening stopped by itself at the time limit; %lld is the limit in seconds. What was heard is still sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped listening after %lld seconds."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已听满 %lld 秒，自动结束。"
+          }
+        }
+      }
+    }
+  },
   "version" : "1.0"
 }
