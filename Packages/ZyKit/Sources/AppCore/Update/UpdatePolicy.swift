@@ -97,6 +97,10 @@ public enum UpdatePhase: Equatable, Sendable {
     /// Downloaded, verified and staged next to the app.
     case ready(StagedUpdate)
     case installing
+    /// The new version replaced the app on disk, but the app could not
+    /// arrange to open it again: it stays open and asks the user to quit
+    /// and reopen it.
+    case installed(UpdateVersion)
     case failed(UpdateFailure)
 
     /// Whether a check or download is running (buttons are disabled).

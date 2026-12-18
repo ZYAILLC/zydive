@@ -202,6 +202,34 @@ import Testing
         #expect(rig.installedVersion == "1.0.0")
     }
 
+    /// The actor is reentrant: a second download while one waits on the
+    /// network would empty the shared work folder under it. It is refused,
+    /// and so are installing and discarding until the first one ends.
+    @Test func aSecondDownloadIsRefusedWhileOneRuns() async throws {
+        let rig = try UpdateRig()
+        defer { rig.cleanUp() }
+        rig.publish()
+        let gate = GatedTransport(rig.transport)
+        let updater = Updater(
+            feed: rig.feed, keys: rig.keys, running: rig.running, workFolder: rig.work, transport: gate,
+            verifier: FakeSigner(), installer: rig.installer)
+        guard case .available(let offer) = await updater.check() else { Issue.record("no offer"); return }
+        async let first = updater.prepare(offer)
+        await gate.downloadStarted()
+        #expect(await updater.prepare(offer) == .failure(.inProgress))
+        let early = StagedUpdate(offer: offer, app: await updater.stagedURL)
+        #expect(await updater.install(early) == .inProgress)
+        await updater.discard()
+        #expect(FileManager.default.fileExists(atPath: rig.work.path(percentEncoded: false)))
+        gate.open()
+        let staged = try await first.get()
+        #expect(BundleFacts.read(staged.app)?.version == UpdateVersion("1.1.0"))
+        #expect(rig.installer.snapshot.extracted == 1)
+        // Once it is done, the next step goes ahead.
+        #expect(await updater.install(staged) == nil)
+        #expect(rig.installedVersion == "1.1.0")
+    }
+
     @Test func checksAreLoggedByCodeOnly() async throws {
         let rig = try UpdateRig()
         defer { rig.cleanUp() }

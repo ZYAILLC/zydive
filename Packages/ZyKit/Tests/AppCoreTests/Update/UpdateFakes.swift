@@ -117,6 +117,65 @@ final class FakeTransport: UpdateTransport {
     }
 }
 
+/// A network whose downloads wait until the test opens the gate.
+final class GatedTransport: UpdateTransport {
+    private struct State {
+        var started = false
+        var opened = false
+        var startWaiter: CheckedContinuation<Void, Never>?
+        var gate: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let inner: FakeTransport
+    private let state = Mutex(State())
+
+    init(_ inner: FakeTransport) {
+        self.inner = inner
+    }
+
+    func fetch(_ url: URL, limit: Int, feed: UpdateFeed) async throws -> Data {
+        try await inner.fetch(url, limit: limit, feed: feed)
+    }
+
+    func download(
+        _ url: URL, to file: URL, limit: Int64, feed: UpdateFeed, progress: @escaping @Sendable (Int64) -> Void
+    ) async throws -> DownloadedFile {
+        await withCheckedContinuation { continuation in
+            let (waiter, go) = state.withLock { s -> (CheckedContinuation<Void, Never>?, Bool) in
+                s.started = true
+                let waiter = s.startWaiter
+                s.startWaiter = nil
+                if !s.opened { s.gate.append(continuation) }
+                return (waiter, s.opened)
+            }
+            waiter?.resume()
+            if go { continuation.resume() }
+        }
+        return try await inner.download(url, to: file, limit: limit, feed: feed, progress: progress)
+    }
+
+    /// Returns once a download is waiting at the gate.
+    func downloadStarted() async {
+        await withCheckedContinuation { continuation in
+            let now = state.withLock { s -> Bool in
+                if s.started { return true }
+                s.startWaiter = continuation
+                return false
+            }
+            if now { continuation.resume() }
+        }
+    }
+
+    func open() {
+        let waiting = state.withLock { s -> [CheckedContinuation<Void, Never>] in
+            s.opened = true
+            defer { s.gate = [] }
+            return s.gate
+        }
+        for continuation in waiting { continuation.resume() }
+    }
+}
+
 /// A scripted disk: the archive "contains" an app with the given
 /// Info.plist; signatures are looked up by role; replace really swaps
 /// folders in a temporary directory.

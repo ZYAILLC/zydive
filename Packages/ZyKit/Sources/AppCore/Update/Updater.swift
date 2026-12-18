@@ -64,6 +64,11 @@ public actor Updater {
     let verifier: any UpdateSignatureVerifying
     let installer: any UpdateInstalling
     let log: AppLog?
+    /// True while `prepare` runs. The actor is reentrant and every
+    /// download shares `workFolder` and the staged path, so a second
+    /// `prepare` (or an `install` or `discard`) meanwhile would delete the
+    /// first one's files: they are refused instead.
+    private var preparing = false
 
     public init(
         feed: UpdateFeed, keys: [Data], running: RunningApp, workFolder: URL, transport: any UpdateTransport,
@@ -116,11 +121,19 @@ public actor Updater {
 
     /// Downloads the offer's archive, checks it against the signed manifest,
     /// unpacks it, checks the app inside, and copies it next to the running
-    /// app. `progress` gets 0...1.
+    /// app. `progress` gets 0...1. Refused with `inProgress` while another
+    /// `prepare` runs.
     public func prepare(_ offer: UpdateOffer, progress: @escaping @Sendable (Double) -> Void = { _ in })
         async -> Result<StagedUpdate, UpdateFailure>
     {
-        let result = await prepareOnce(offer, progress: progress)
+        let result: Result<StagedUpdate, UpdateFailure>
+        if preparing {
+            result = .failure(.inProgress)
+        } else {
+            preparing = true
+            result = await prepareOnce(offer, progress: progress)
+            preparing = false
+        }
         switch result {
         case .success: await logEvent("update_download", ["result": .code("verified")])
         case .failure(let failure): await logEvent("update_download", ["result": .code("failed"), "failure": .code(failure.rawValue)])
@@ -189,8 +202,9 @@ public actor Updater {
 
     /// Checks the staged app once more (it sat on disk) and swaps it into
     /// the running app's place. Nil when done; then the caller restarts.
+    /// Refused with `inProgress` while `prepare` runs.
     public func install(_ staged: StagedUpdate) async -> UpdateFailure? {
-        let failure = installOnce(staged)
+        let failure = preparing ? .inProgress : installOnce(staged)
         await logEvent(
             "update_install",
             failure.map { ["result": .code("failed"), "failure": .code($0.rawValue)] } ?? ["result": .code("installed")])
@@ -215,8 +229,10 @@ public actor Updater {
         return nil
     }
 
-    /// Removes a staged copy and the work folder ("Later", or a new check).
+    /// Removes a staged copy and the work folder ("Later", or a new check);
+    /// nothing while `prepare` runs.
     public func discard() {
+        guard !preparing else { return }
         installer.remove(stagedURL)
         installer.remove(workFolder)
     }
