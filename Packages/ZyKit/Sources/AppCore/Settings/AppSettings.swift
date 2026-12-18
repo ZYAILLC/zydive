@@ -27,7 +27,8 @@ public struct AppSettings: Hashable, Sendable {
     public var judgeModel: ModelChoice?
     /// The realtime conversation model; nil means none.
     public var liveModel: ModelChoice?
-    /// Vendors the user agreed to send the screen to.
+    /// What the user agreed to send to which vendor and address
+    /// (`ConsentRecord`, checked through `ConsentBook`).
     public var consents: [ConsentRecord] = []
 
     // Voice
@@ -120,23 +121,6 @@ public struct ModelChoice: Hashable, Sendable, Codable {
         self.vendor = vendor
         self.model = model
         self.endpoint = endpoint
-    }
-}
-
-/// The user agreed that the screen may go to this vendor at this address,
-/// after reading this version of the notice.
-public struct ConsentRecord: Hashable, Sendable, Codable {
-    public var vendor: String
-    /// The base address requests go to (a custom address counts as a new vendor).
-    public var address: String
-    public var noticeVersion: Int
-    public var agreedAt: Date
-
-    public init(vendor: String, address: String, noticeVersion: Int, agreedAt: Date) {
-        self.vendor = vendor
-        self.address = address
-        self.noticeVersion = noticeVersion
-        self.agreedAt = agreedAt
     }
 }
 

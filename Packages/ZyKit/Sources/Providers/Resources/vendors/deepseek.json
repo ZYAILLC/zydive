@@ -1,0 +1,46 @@
+{
+  "id": "deepseek",
+  "names": {
+    "en": "DeepSeek",
+    "zh-Hans": "DeepSeek"
+  },
+  "region": "global",
+  "protocol": "chatCompletions",
+  "baseURL": "https://api.deepseek.com",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "knownModels",
+    "field": null,
+    "models": [
+      "deepseek-flash"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "byModelPrefix": {},
+    "canDisable": true,
+    "note": null
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": 1024,
+    "tools": true
+  },
+  "docsURL": "https://api-docs.deepseek.com",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

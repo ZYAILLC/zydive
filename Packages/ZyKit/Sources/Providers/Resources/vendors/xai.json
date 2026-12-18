@@ -1,0 +1,46 @@
+{
+  "id": "xai",
+  "names": {
+    "en": "xAI",
+    "zh-Hans": "xAI"
+  },
+  "region": "global",
+  "protocol": "responses",
+  "baseURL": "https://api.x.ai/v1",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/language-models",
+  "visionHint": {
+    "source": "modelField",
+    "field": "input_modalities",
+    "models": [
+      "grok-4.7"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning": {
+        "effort": "low"
+      }
+    },
+    "byModelPrefix": {},
+    "canDisable": false,
+    "note": "Lowest setting is low."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://docs.x.ai/docs",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

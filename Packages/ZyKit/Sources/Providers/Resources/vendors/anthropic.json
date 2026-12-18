@@ -1,0 +1,45 @@
+{
+  "id": "anthropic",
+  "names": {
+    "en": "Claude (Anthropic)",
+    "zh-Hans": "Claude（Anthropic）"
+  },
+  "region": "global",
+  "protocol": "anthropicMessages",
+  "baseURL": "https://api.anthropic.com/v1",
+  "auth": {
+    "scheme": "x-api-key",
+    "required": true
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "knownModels",
+    "field": null,
+    "models": [
+      "claude-fable-5-2",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+    ]
+  },
+  "coordinates": {
+    "space": "pixels",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": null,
+    "byModelPrefix": {},
+    "canDisable": null,
+    "note": "Check the current models' limits on temperature and thinking parameters before building requests."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://docs.claude.com/en/api/messages",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

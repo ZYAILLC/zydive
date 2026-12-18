@@ -1,0 +1,44 @@
+{
+  "id": "openrouter",
+  "names": {
+    "en": "OpenRouter",
+    "zh-Hans": "OpenRouter"
+  },
+  "region": "global",
+  "protocol": "chatCompletions",
+  "baseURL": "https://openrouter.ai/api/v1",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/models?input_modalities=text,image",
+  "visionHint": {
+    "source": "modelList",
+    "field": "architecture.input_modalities",
+    "models": []
+  },
+  "coordinates": {
+    "space": "followsModel",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "byModelPrefix": {},
+    "canDisable": null,
+    "note": "Models with mandatory reasoning refuse effort none."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://openrouter.ai/docs",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

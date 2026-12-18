@@ -1,0 +1,48 @@
+{
+  "id": "doubao",
+  "names": {
+    "en": "Doubao",
+    "zh-Hans": "豆包"
+  },
+  "region": "cn",
+  "protocol": "chatCompletions",
+  "baseURL": "https://ark.cn-beijing.volces.com/api/v3",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": null,
+  "visionHint": {
+    "source": "knownModels",
+    "field": null,
+    "models": [
+      "doubao-seed-2-2-turbo-261215",
+      "doubao-seed-2-1-pro-260915",
+      "doubao-seed-2-1-lite-260915"
+    ]
+  },
+  "coordinates": {
+    "space": "normalized999",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "byModelPrefix": {},
+    "canDisable": true,
+    "note": null
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": false
+  },
+  "docsURL": "https://www.volcengine.com/docs/82379",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

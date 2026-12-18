@@ -1,0 +1,44 @@
+{
+  "id": "mistral",
+  "names": {
+    "en": "Mistral AI",
+    "zh-Hans": "Mistral AI"
+  },
+  "region": "global",
+  "protocol": "chatCompletions",
+  "baseURL": "https://api.mistral.ai/v1",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": "/models",
+  "visionHint": {
+    "source": "modelField",
+    "field": "capabilities.vision",
+    "models": [
+      "mistral-large-4-0"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning_effort": "low"
+    },
+    "byModelPrefix": {},
+    "canDisable": false,
+    "note": "Lowest reasoning_effort is low."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": true,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://docs.mistral.ai",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "zhipu-intl",
+  "names": {
+    "en": "Z.ai GLM (International)",
+    "zh-Hans": "智谱（国际）"
+  },
+  "region": "intl",
+  "protocol": "chatCompletions",
+  "baseURL": "https://api.z.ai/api/paas/v4",
+  "auth": {
+    "scheme": "bearer",
+    "required": true
+  },
+  "modelsEndpoint": null,
+  "visionHint": {
+    "source": "knownModels",
+    "field": null,
+    "models": [
+      "glm-5.4",
+      "glm-5.3-flash"
+    ]
+  },
+  "coordinates": {
+    "space": "measure",
+    "byModelPrefix": {},
+    "measured": false
+  },
+  "thinking": {
+    "minimum": {
+      "reasoning_effort": "low"
+    },
+    "byModelPrefix": {},
+    "canDisable": false,
+    "note": "GLM 5.x cannot turn thinking off; lowest is low."
+  },
+  "limits": {
+    "imageURLs": true,
+    "dataURIPrefix": null,
+    "maxImageTokens": null,
+    "tools": true
+  },
+  "docsURL": "https://docs.z.ai",
+  "verified": false,
+  "checkedOn": "2026-12-17"
+}
