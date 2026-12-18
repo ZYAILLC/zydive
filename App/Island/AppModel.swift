@@ -47,6 +47,9 @@ final class AppModel {
     @ObservationIgnored weak var launcher: (any TaskLauncher)?
     /// Starts listening (the microphone buttons); nil until voice input exists.
     @ObservationIgnored var onTalk: (() -> Void)?
+    /// Picks the mode a task really starts in (the first task after
+    /// onboarding is a dry run, `FirstRunDryRun`).
+    @ObservationIgnored var adjustMode: (RunMode) -> RunMode = { $0 }
     /// Called with what VoiceOver should say after each change.
     @ObservationIgnored var announce: (IslandAnnouncement) -> Void = { _ in }
     /// A fixed time for offscreen rendering.
@@ -118,7 +121,8 @@ final class AppModel {
         start(text, mode: draftMode)
     }
 
-    func start(_ text: String, mode: RunMode) {
+    func start(_ text: String, mode requested: RunMode) {
+        let mode = adjustMode(requested)
         update { p, now in p.beginTask(text, mode: mode, at: now) }
         guard let launcher else {
             setupMissing = true
