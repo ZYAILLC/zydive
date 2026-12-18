@@ -32,7 +32,7 @@
     },
     "byModelPrefix": {},
     "canDisable": true,
-    "note": null
+    "note": "thinking.type enabled (default, effort high) or disabled; reasoning_effort low/high/max when on. Only deepseek-flash (now DeepSeek-V4.1-Flash-1214) sees images, deepseek-v4-pro does not. V4.1-Flash-1214 is trained for computer use, but its coordinate format is not documented, measure. Images are resized to about 1300x1300 pixels, at most 1024 tokens each; detail low downsizes to 512x512."
   },
   "limits": {
     "imageURLs": true,
@@ -40,7 +40,7 @@
     "maxImageTokens": 1024,
     "tools": true
   },
-  "docsURL": "https://api-docs.deepseek.com",
+  "docsURL": "https://api-docs.deepseek.com/guides/vision",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

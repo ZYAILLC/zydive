@@ -17,13 +17,18 @@
     "field": null,
     "models": [
       "doubao-seed-2-2-turbo-261215",
+      "doubao-seed-2-1-lite-260915",
       "doubao-seed-2-1-pro-260915",
-      "doubao-seed-2-1-lite-260915"
+      "doubao-seed-evolving"
     ]
   },
   "coordinates": {
     "space": "normalized999",
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "glm-": "measure",
+      "deepseek-": "measure",
+      "kimi-": "measure"
+    },
     "measured": false
   },
   "thinking": {
@@ -32,17 +37,27 @@
         "type": "disabled"
       }
     },
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "glm-5-4": {
+        "reasoning_effort": "low"
+      },
+      "glm-5-3": {
+        "reasoning_effort": "low"
+      },
+      "kimi-k3": {
+        "reasoning_effort": "low"
+      }
+    },
     "canDisable": true,
-    "note": null
+    "note": "Doubao-Seed models take thinking.type enabled (default) or disabled; reasoning_effort minimal also turns thinking off. GLM-5.4 / GLM-5.3-Flash and Kimi K3.1 Pro hosted on Ark always think, lowest reasoning_effort is low. GUI guide: send no tools; points come as <point>x y</point> in [0, 999] of a 1000x1000 grid (divide by 1000); grounding boxes as <bbox>x1 y1 x2 y2</bbox> in the same space. No model-list API documented. Default image detail high is 1280 tokens per image (Seed 2.x)."
   },
   "limits": {
     "imageURLs": true,
     "dataURIPrefix": true,
-    "maxImageTokens": null,
+    "maxImageTokens": 1280,
     "tools": false
   },
-  "docsURL": "https://www.volcengine.com/docs/82379",
+  "docsURL": "https://ark.volcengine.com/region:cn-beijing/docs/gui-task-processing",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

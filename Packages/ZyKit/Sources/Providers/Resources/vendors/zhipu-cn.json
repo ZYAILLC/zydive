@@ -18,6 +18,7 @@
     "models": [
       "glm-5.4",
       "glm-5.3-flash",
+      "glm-5.3-flashx",
       "glm-5v-turbo"
     ]
   },
@@ -30,9 +31,15 @@
     "minimum": {
       "reasoning_effort": "low"
     },
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "glm-5v": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
     "canDisable": false,
-    "note": "GLM 5.x cannot turn thinking off; lowest is low."
+    "note": "GLM-5.4, GLM-5.3 and GLM-5.3-Flash/FlashX always think (thinking.type disabled is an error); reasoning_effort accepts max (default), high, low, and none/minimal map to low. GLM-5V-Turbo can turn thinking off and does not take reasoning_effort. Recommended temperature is 1. Coordinates not documented for GLM-5.x (GLM-5V-Turbo samples show bbox_2d values up to 1000), measure. Base64 images: the GLM-5.4 page and the vision guide use a data URL, the GLM-5V-Turbo sample sends bare base64, measure. No model-list API documented."
   },
   "limits": {
     "imageURLs": true,
@@ -40,7 +47,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://docs.bigmodel.cn",
+  "docsURL": "https://docs.bigmodel.cn/cn/guide/models/glm-5.4",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

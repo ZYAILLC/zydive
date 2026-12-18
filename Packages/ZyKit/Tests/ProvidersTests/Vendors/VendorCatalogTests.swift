@@ -43,7 +43,7 @@ import Testing
         for v in try VendorCatalog.bundled().vendors.values {
             #expect(v.verified == false, "\(v.id) has not passed the acceptance tasks")
             #expect(!v.names.en.isEmpty && !v.names.zhHans.isEmpty)
-            #expect(v.checkedOn == "2026-12-17")
+            #expect(v.checkedOn.wholeMatch(of: /20\d\d-\d\d-\d\d/) != nil && v.checkedOn >= "2026-12-17", "\(v.id)")
             if !v.isTemplate { #expect(v.docsURL?.scheme == "https", "\(v.id)") }
         }
     }

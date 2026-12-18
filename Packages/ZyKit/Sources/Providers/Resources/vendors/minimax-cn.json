@@ -17,6 +17,7 @@
     "field": null,
     "models": [
       "MiniMax-M4",
+      "MiniMax-M3.1-Flash",
       "MiniMax-M3"
     ]
   },
@@ -29,9 +30,23 @@
     "minimum": {
       "reasoning_effort": "low"
     },
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "MiniMax-M3": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "MiniMax-M3.1": {
+        "reasoning_effort": "low"
+      },
+      "DeepSeek-Flash": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
     "canDisable": null,
-    "note": "MiniMax-M3 can turn thinking off; the others go no lower than low. Field names not verified."
+    "note": "Per model: MiniMax-M4, M4-Highspeed and M3.1-Flash always think (thinking.type adaptive only), reasoning_effort low/medium/high/xhigh/max, default max. MiniMax-M3 takes thinking.type disabled (on by default in Chat Completions) or reasoning_effort none, no effort levels. temperature is fixed at 1 and top_p at 0.95 for the official models. Image detail default is about 1k-3k tokens, at most about 5k; single image up to 10 MB. Coordinates not documented, measure."
   },
   "limits": {
     "imageURLs": true,
@@ -39,7 +54,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://platform.minimaxi.com/document",
+  "docsURL": "https://platform.minimaxi.com/docs/guides/text-models-matrix",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }

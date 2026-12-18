@@ -17,6 +17,7 @@
     "field": "supports_image_in",
     "models": [
       "kimi-k3.1-pro",
+      "kimi-k3.1-pro-highspeed",
       "kimi-k3"
     ]
   },
@@ -29,9 +30,15 @@
     "minimum": {
       "reasoning_effort": "low"
     },
-    "byModelPrefix": {},
+    "byModelPrefix": {
+      "kimi-k2.6": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
     "canDisable": false,
-    "note": "Thinking cannot be turned off; lowest is low. Field name not verified."
+    "note": "K3 series (kimi-k3, kimi-k3.1-pro, -highspeed) always think and take no thinking field; top-level reasoning_effort low, high or max (default). temperature is fixed at 1.0 and top_p at 0.95, other values are an error. kimi-k2.6 can turn thinking off but closes for new users at the end of 2026-12. Images only as base64 data URLs or uploaded file ids, no web addresses. Coordinates not documented, measure. Keys of the China and international platforms do not work on each other."
   },
   "limits": {
     "imageURLs": false,
@@ -39,7 +46,7 @@
     "maxImageTokens": null,
     "tools": true
   },
-  "docsURL": "https://platform.moonshot.cn/docs",
+  "docsURL": "https://platform.kimi.com/docs/guide/use-kimi-vision-model",
   "verified": false,
-  "checkedOn": "2026-12-17"
+  "checkedOn": "2026-12-18"
 }
