@@ -126,7 +126,7 @@ public actor SessionLiveTasks: LiveTasks {
             }
             history.append("delegated: \(LiveLines.quoted(text))")
             return .started(finished: { await watcher.value })
-        case .toRunningTask:
+        case .toRunningTask, .busy:
             return .busy
         case .setupProblem:
             return .refused("no task model is set up")

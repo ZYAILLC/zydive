@@ -127,9 +127,14 @@ public struct PolicyContext: Sendable {
     /// never counts (`userWords`).
     public var taskText: String
 
+    /// Whether `taskText` is the user's own words; nil follows the origin
+    /// (`RequestOrigin.speaksForUser`). The realtime conversation sets it:
+    /// there the task text is only what the user said, never the model.
+    public var taskTextIsUsers: Bool?
+
     /// The words a web site may be named in to count as not new: the task
     /// text when the user wrote it, nothing otherwise.
-    public var userWords: String { origin.speaksForUser ? taskText : "" }
+    public var userWords: String { (taskTextIsUsers ?? origin.speaksForUser) ? taskText : "" }
     /// The latest lines that ran, for the offline word check.
     public var recentActions: [String]
     /// Web sites (registrable names such as `example.com`) the task already
@@ -145,8 +150,10 @@ public struct PolicyContext: Sendable {
         origin: RequestOrigin = .user, mode: RunMode = .background, app: AppRef? = nil, table: ElementTable? = nil,
         frame: Frame? = nil, webArea: [Int: Bool] = [:], pointHit: PointHit? = nil, focus: FocusInfo? = nil,
         secureInput: Bool = false, focusSetThisRound: Int? = nil, plannedHeld: Set<String> = [], taskText: String = "",
-        recentActions: [String] = [], visitedSites: Set<String> = [], round: Int = 0, paintCanvas: Bool = false
+        recentActions: [String] = [], visitedSites: Set<String> = [], round: Int = 0, paintCanvas: Bool = false,
+        taskTextIsUsers: Bool? = nil
     ) {
+        self.taskTextIsUsers = taskTextIsUsers
         self.origin = origin
         self.mode = mode
         self.app = app

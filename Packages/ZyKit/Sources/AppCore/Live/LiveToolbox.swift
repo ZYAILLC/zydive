@@ -225,7 +225,11 @@ public actor LiveToolbox {
                 frame: prepared.frame, table: prepared.table, taskText: heardWords.joined(separator: "\n"),
                 recentActions: Array(recent.suffix(4)),
                 focusSetThisRound: focus?.number(for: parsed.command, table: prepared.table),
-                keysGoTo: mode == .takeover ? prepared.frame.frontApp.map(AppExpectation.init) : nil)
+                keysGoTo: mode == .takeover ? prepared.frame.frontApp.map(AppExpectation.init) : nil,
+                // The user is in the conversation and directs each step by
+                // voice: the same checks as their own tasks, not a question
+                // for every action. The task text is only what they said.
+                confirmEveryAction: false, taskTextIsUsers: true)
             eventSink.yield(.step(StepUpdate(id: step, text: shown, status: .active)))
             let sink = eventSink
             let report = await wiring.runner.run(parsed, context: context) { note in

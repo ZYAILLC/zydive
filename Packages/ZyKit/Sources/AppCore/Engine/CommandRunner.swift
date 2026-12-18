@@ -416,7 +416,7 @@ public actor CommandRunner {
         return PolicyContext(
             origin: c.origin, mode: c.mode, app: c.app, table: c.table, frame: c.frame, webArea: web, pointHit: hit,
             focus: focus, secureInput: secure, focusSetThisRound: c.focusSetThisRound, plannedHeld: c.plannedHeld,
-            taskText: c.taskText, recentActions: c.recentActions, round: c.round)
+            taskText: c.taskText, recentActions: c.recentActions, round: c.round, taskTextIsUsers: c.taskTextIsUsers)
     }
 
     // MARK: lane

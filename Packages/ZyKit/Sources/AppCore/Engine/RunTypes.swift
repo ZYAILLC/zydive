@@ -15,6 +15,9 @@ public struct RunContext: Sendable {
     public var table: ElementTable?
     /// The user's own words for this task (never text a model wrote).
     public var taskText: String
+    /// Whether `taskText` counts as the user's words for the site check;
+    /// nil follows the origin (`RequestOrigin.speaksForUser`).
+    public var taskTextIsUsers: Bool?
     /// The latest lines that ran, for the offline word check.
     public var recentActions: [String]
     public var round: Int
@@ -44,9 +47,10 @@ public struct RunContext: Sendable {
         origin: RequestOrigin = .user, mode: RunMode, target: TargetProcess? = nil, app: AppRef? = nil,
         frame: Frame? = nil, table: ElementTable? = nil, taskText: String = "", recentActions: [String] = [],
         round: Int = 0, plannedHeld: Set<String> = [], focusSetThisRound: Int? = nil, keysGoTo: AppExpectation? = nil,
-        confirmEveryAction: Bool? = nil
+        confirmEveryAction: Bool? = nil, taskTextIsUsers: Bool? = nil
     ) {
         confirmOverride = confirmEveryAction
+        self.taskTextIsUsers = taskTextIsUsers
         self.origin = origin
         self.mode = mode
         self.target = target
