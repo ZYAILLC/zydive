@@ -1,0 +1,15 @@
+: OPENROUTER PROCESSING
+
+data: {"id":"gen-1766016001-Qx7","provider":"DeepSeek","model":"deepseek/deepseek-flash","object":"chat.completion.chunk","created":1766016001,"choices":[{"index":0,"delta":{"role":"assistant","content":null,"reasoning_content":"The user wants to scroll."},"finish_reason":null}]}
+
+: OPENROUTER PROCESSING
+
+data: {"id":"gen-1766016001-Qx7","object":"chat.completion.chunk","created":1766016001,"choices":[{"index":0,"delta":{"content":"scroll down 3\n","reasoning_content":null},"finish_reason":null}]}
+
+data: {"id":"gen-1766016001-Qx7","object":"chat.completion.chunk","created":1766016001,"choices":[{"index":0,"delta":{"content":[{"type":"text","text":"do"},{"type":"text","text":"ne"}]},"finish_reason":null}]}
+
+data: {"id":"gen-1766016001-Qx7","object":"chat.completion.chunk","created":1766016001,"choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}],
+data:  "usage":{"prompt_tokens":900,"completion_tokens":12,"total_tokens":912,"prompt_cache_hit_tokens":512,"prompt_cache_miss_tokens":388}}
+
+data: [DONE]
+
