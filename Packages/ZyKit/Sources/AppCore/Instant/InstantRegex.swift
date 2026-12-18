@@ -37,13 +37,6 @@ struct InstantRegex: @unchecked Sendable {
         guard let m = search(s) else { return s }
         return (s as NSString).replacingCharacters(in: m.result.range, with: "")
     }
-
-    /// `s` with every match removed.
-    func removingAll(in s: String) -> String {
-        let ns = s as NSString
-        return re.stringByReplacingMatches(
-            in: s, range: NSRange(location: 0, length: ns.length), withTemplate: "")
-    }
 }
 
 struct InstantMatch {

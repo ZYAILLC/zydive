@@ -63,12 +63,6 @@ public struct ListenAccess: Equatable, Sendable {
 public enum SecureInput {
     /// Whether secure input is on anywhere in this session.
     public static var isEnabled: Bool { IsSecureEventInputEnabled() }
-
-    /// The process that turned it on, when the session says so.
-    public static var holderPID: pid_t? {
-        guard let d = CGSessionCopyCurrentDictionary() as? [String: Any] else { return nil }
-        return (d["kCGSSessionSecureInputPID"] as? NSNumber)?.int32Value
-    }
 }
 
 /// Polls secure input on the session clock and reports changes. The app
