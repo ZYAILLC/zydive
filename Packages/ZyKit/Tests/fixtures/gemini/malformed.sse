@@ -1,0 +1,2 @@
+data: {"candidates":[{"content":{"parts":[],"role":"model"},"index":0,"finishReason":"MALFORMED_RESPONSE"}],"usageMetadata":{"promptTokenCount":600,"candidatesTokenCount":0,"totalTokenCount":600},"modelVersion":"gemini-3.8-flash","responseId":"Zm9vYmFyLXJlc3BvbnNlLTAx"}
+
