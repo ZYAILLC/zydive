@@ -50,6 +50,8 @@ final class AppModel {
     /// Picks the mode a task really starts in (the first task after
     /// onboarding is a dry run, `FirstRunDryRun`).
     @ObservationIgnored var adjustMode: (RunMode) -> RunMode = { $0 }
+    /// Hears every engine event after the island (reading aloud).
+    @ObservationIgnored var onEvent: (EngineEvent) -> Void = { _ in }
     /// Called with what VoiceOver should say after each change.
     @ObservationIgnored var announce: (IslandAnnouncement) -> Void = { _ in }
     /// A fixed time for offscreen rendering.
@@ -89,6 +91,7 @@ final class AppModel {
         if case .finished = event { gate.cancelAll() }
         if case .paused = event { gate.cancelAll() }
         flush()
+        onEvent(event)
     }
 
     private func flush() {

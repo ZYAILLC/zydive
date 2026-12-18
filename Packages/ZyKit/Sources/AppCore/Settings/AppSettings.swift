@@ -15,6 +15,8 @@ public struct AppSettings: Hashable, Sendable {
     public var language: AppLanguage = .default
     public var appearance: Appearance = .system
     public var showMenuBarIcon = true
+    /// Which display shows the island.
+    public var islandScreen: IslandScreen = .pointer
     /// Extra instructions added to every task, at most `customInstructionsLimit` characters.
     public var customInstructions = ""
     public var memoryEnabled = true
@@ -96,6 +98,15 @@ public enum HistoryRetention: String, Hashable, Sendable, Codable, CaseIterable 
     }
 }
 
+/// Which display shows the island while no task runs (a running task
+/// keeps its display).
+public enum IslandScreen: String, Hashable, Sendable, Codable, CaseIterable {
+    /// The display with the pointer.
+    case pointer
+    /// Always the main display.
+    case main
+}
+
 public enum TakeoverSensitivity: String, Hashable, Sendable, Codable, CaseIterable {
     case low, normal, high
 }
@@ -166,7 +177,7 @@ public struct VoiceSettings: Hashable, Sendable, Codable {
 extension AppSettings {
     /// The keys this build reads and writes.
     public static let knownKeys: Set<String> = [
-        "language", "appearance", "showMenuBarIcon", "customInstructions", "memoryEnabled", "historyRetention",
+        "language", "appearance", "showMenuBarIcon", "islandScreen", "customInstructions", "memoryEnabled", "historyRetention",
         "taskModel", "judgeModel", "liveModel", "consents", "voice", "defaultMode", "allowTakeover",
         "takeoverSensitivity", "askMeFirst", "confirmWaitSeconds", "shareScope", "neverLookApps",
         "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone",
@@ -180,6 +191,7 @@ extension AppSettings {
         language = r.read("language", language)
         appearance = r.read("appearance", appearance)
         showMenuBarIcon = r.read("showMenuBarIcon", showMenuBarIcon)
+        islandScreen = r.read("islandScreen", islandScreen)
         customInstructions = r.read("customInstructions", customInstructions) {
             $0.count <= Self.customInstructionsLimit
         }
@@ -213,6 +225,7 @@ extension AppSettings {
         w.write("language", language)
         w.write("appearance", appearance)
         w.write("showMenuBarIcon", showMenuBarIcon)
+        w.write("islandScreen", islandScreen)
         w.write("customInstructions", customInstructions)
         w.write("memoryEnabled", memoryEnabled)
         w.write("historyRetention", historyRetention)
