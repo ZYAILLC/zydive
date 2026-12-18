@@ -7,7 +7,10 @@ import Foundation
 /// The first line must be the helper's `zydive/hello` notification with the
 /// access token. Without a live token every request is refused, and so it is
 /// as soon as the token is revoked or other AI tools are turned off (each
-/// request checks again). Nothing on the connection can answer a
+/// request checks again). A process this app started itself (agy) presents
+/// a one-time admission instead (`HostedAccess`): it is accepted only from a
+/// descendant of that process, and only until the run ends; turning other
+/// AI tools off does not end it. Nothing on the connection can answer a
 /// confirmation or a question: those wait for the user in the island.
 ///
 /// Tool calls run side by side (at most `maxInFlight`); a call the client
@@ -22,6 +25,8 @@ public actor MCPSession {
     private let isEnabled: @Sendable () -> Bool
     private let send: @Sendable (Data) -> Void
     private let log: (any EngineLog)?
+    private let peer: PeerCredentials?
+    private let hosted: HostedAccess?
 
     private var helloSeen = false
     public private(set) var client: MCPClient?
@@ -38,15 +43,20 @@ public actor MCPSession {
     private var closed = false
 
     /// - Parameters:
+    ///   - peer: the connecting process, as the kernel reported it.
+    ///   - hosted: one-time admissions for processes this app started.
     ///   - send: writes one encoded line (with its line feed) to the peer.
     public init(
         tokens: AccessTokens, computer: ComputerBridge, isEnabled: @escaping @Sendable () -> Bool,
-        log: (any EngineLog)? = nil, send: @escaping @Sendable (Data) -> Void
+        log: (any EngineLog)? = nil, peer: PeerCredentials? = nil, hosted: HostedAccess? = nil,
+        send: @escaping @Sendable (Data) -> Void
     ) {
         self.tokens = tokens
         self.computer = computer
         self.isEnabled = isEnabled
         self.log = log
+        self.peer = peer
+        self.hosted = hosted
         self.send = send
     }
 
@@ -102,6 +112,15 @@ public actor MCPSession {
 
     private func hello(_ params: JSONValue?) async {
         let presented = params?["token"]?.stringValue
+        if let hosted, let admission = hosted.admit(presented, peer: peer?.pid) {
+            let c = MCPClient(
+                connection: id, tokenID: admission.id, label: admission.label, origin: .agy,
+                imagesShown: admission.imagesShown)
+            client = c
+            await log?.event("mcp_connected", ["hosted": admission.id])
+            computer.emit(.connected(c))
+            return
+        }
         guard let info = await tokens.verify(presented) else {
             await log?.event("mcp_auth_refused", ["reason": presented == nil ? "no_token" : "invalid_token"])
             return
@@ -132,10 +151,11 @@ public actor MCPSession {
         if arrayParams {
             return fail(id, .invalidParams, "params must be an object")
         }
-        guard isEnabled() else {
+        // A hosted run does not depend on the "Other AI tools" setting.
+        guard client?.isHosted == true || isEnabled() else {
             return fail(id, MCPProtocol.ErrorCode.disabled.rawValue, Self.disabledMessage)
         }
-        guard let client, await tokens.isLive(id: client.tokenID) else {
+        guard let client, await isLive(client) else {
             return fail(id, MCPProtocol.ErrorCode.notAuthorized.rawValue, Self.unauthorizedMessage)
         }
         if method == "initialize" { return initialize(id, params) }
@@ -222,6 +242,11 @@ public actor MCPSession {
             ], era: .legacy(version))
     }
 
+    private func isLive(_ client: MCPClient) async -> Bool {
+        if client.isHosted { return hosted?.isOpen(client.tokenID) ?? false }
+        return await tokens.isLive(id: client.tokenID)
+    }
+
     private func noteReportedName(_ name: String) {
         let clean = ExternalConfirm.clean(name, 60)
         guard !clean.isEmpty else { return }
@@ -279,7 +304,7 @@ public actor MCPSession {
                 try MCPTools.checkKnown(args, ["zoom"])
                 let look = await computer.look(zoom: try MCPTools.zoom(args))
                 if look.frame != nil { lastLook = look }
-                return Self.lookOutcome(look)
+                return Self.lookOutcome(look, image: client.imagesShown)
             case MCPTools.act:
                 try MCPTools.checkKnown(args, ["lines"])
                 let lines = try MCPTools.strings(args, "lines", max: MCPTools.maxActLines, min: 1)
@@ -345,7 +370,7 @@ public actor MCPSession {
         let after = await computer.look()
         if after.frame != nil { lastLook = after }
         text += "\n\nAfter the actions:"
-        var out = Self.lookOutcome(after)
+        var out = Self.lookOutcome(after, image: client.imagesShown)
         out.content.insert(ToolOutcome.textBlock(text), at: 0)
         out.isError = failed
         return out
@@ -368,9 +393,11 @@ public actor MCPSession {
         }
     }
 
-    static func lookOutcome(_ look: ComputerBridge.Look) -> ToolOutcome {
+    /// - Parameter image: false in text-only mode: the image is left out,
+    ///   the text is the same.
+    static func lookOutcome(_ look: ComputerBridge.Look, image shown: Bool = true) -> ToolOutcome {
         var blocks: [JSONValue] = []
-        if let image = look.image {
+        if shown, let image = look.image {
             blocks.append(["type": "image", "data": .string(image.base64EncodedString()), "mimeType": "image/jpeg"])
         }
         var lines: [String] = []
@@ -382,7 +409,7 @@ public actor MCPSession {
             lines.append(
                 "Screenshot: \(frame.width)x\(frame.height) pixels. \(MCPTools.act) coordinates are pixels of this "
                     + "screenshot, origin top left.")
-            if let z = look.zoom, look.image != nil {
+            if let z = look.zoom, shown, look.image != nil {
                 lines.append("This image shows only x \(z.x), y \(z.y), \(z.width)x\(z.height) of it, enlarged.")
             }
             if let table = look.table, !table.items.isEmpty {

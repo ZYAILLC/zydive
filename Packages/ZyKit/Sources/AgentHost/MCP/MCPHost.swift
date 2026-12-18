@@ -13,6 +13,9 @@ import Foundation
 /// - Each connection presents an access token (`AccessTokens`) in its first
 ///   line; revoking the token refuses it at once and ends its connections.
 /// - The stop switch (Esc twice, the Stop button) ends every call in flight.
+/// - Antigravity hosted by this app connects through the same socket with a
+///   one-time admission (`openHosted`), whatever the setting: the socket
+///   listens while the setting is on or an admission is open.
 public actor MCPHost {
     /// `<data folder>/run/agent.sock`.
     public static func defaultSocketURL(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
@@ -21,6 +24,8 @@ public actor MCPHost {
 
     public nonisolated let socketURL: URL
     public nonisolated let tokens: AccessTokens
+    /// One-time admissions for processes this app starts (agy).
+    public nonisolated let hosted: HostedAccess
     private let computer: ComputerBridge
     private let policy: PeerPolicy
     private let credentials: @Sendable (Int32) -> PeerCredentials?
@@ -36,10 +41,11 @@ public actor MCPHost {
     public init(
         socketURL: URL = MCPHost.defaultSocketURL(), tokens: AccessTokens, computer: ComputerBridge,
         policy: PeerPolicy = PeerPolicy(), credentials: @escaping @Sendable (Int32) -> PeerCredentials? = PeerCredentials.of,
-        log: (any EngineLog)? = nil
+        hosted: HostedAccess = HostedAccess(), log: (any EngineLog)? = nil
     ) {
         self.socketURL = socketURL
         self.tokens = tokens
+        self.hosted = hosted
         self.computer = computer
         self.policy = policy
         self.credentials = credentials
@@ -58,33 +64,73 @@ public actor MCPHost {
     }
 
     /// Turns the service on (listens) or off (stops listening, ends every
-    /// connection and call). Throws when the socket cannot be set up; the
-    /// service then stays off.
+    /// connection and call of other AI tools; a hosted run keeps its own).
+    /// Throws when the socket cannot be set up; the service then stays off.
     public func setEnabled(_ on: Bool) async throws {
         if on {
-            guard listener == nil else {
-                flag.set(true)
-                return
-            }
-            try SecureFiles.prepareDirectory(socketURL.deletingLastPathComponent())
-            let l = SocketListener(path: socketURL.path(percentEncoded: false)) { [weak self] fd in
-                guard let self else {
-                    close(fd)
-                    return
-                }
-                Task { await self.accepted(fd) }
-            }
-            try l.start()
-            listener = l
+            try await listen()
             flag.set(true)
-            await log?.event("mcp_listening", [:])
         } else {
             flag.set(false)
-            listener?.stop()
-            listener = nil
-            await endAll(MCPSession.disabledMessage)
-            await log?.event("mcp_stopped", [:])
+            await endExternal(MCPSession.disabledMessage)
+            await stopListeningIfIdle()
         }
+    }
+
+    /// Opens a one-time admission for a process this app is about to start
+    /// (`HostedAccess.open`) and makes sure the socket listens while it is
+    /// open. Bind it to the process with `hosted.bind` once it runs, and
+    /// close it with `closeHosted` when the run ends.
+    public func openHosted(label: String, imagesShown: Bool) async throws -> HostedAccess.Ticket {
+        let ticket = try hosted.open(label: label, imagesShown: imagesShown)
+        do {
+            try await listen()
+        } catch {
+            hosted.close(ticket.id)
+            throw error
+        }
+        return ticket
+    }
+
+    /// Ends an admission: it is refused from now on, its connections end
+    /// (their calls in flight with an error), and the socket stops
+    /// listening when nothing else needs it.
+    public func closeHosted(_ id: String) async {
+        hosted.close(id)
+        var ended = false
+        for (key, c) in connections {
+            guard let client = await c.session.client, client.isHosted, client.tokenID == id else { continue }
+            await c.session.cancelCalls(Self.hostedEndedMessage)
+            c.connection.close()
+            connections[key] = nil
+            ended = true
+        }
+        if ended, connections.isEmpty { await computer.coolDown() }
+        await stopListeningIfIdle()
+    }
+
+    static let hostedEndedMessage = "The run ended."
+
+    private func listen() async throws {
+        guard listener == nil else { return }
+        try SecureFiles.prepareDirectory(socketURL.deletingLastPathComponent())
+        let l = SocketListener(path: socketURL.path(percentEncoded: false)) { [weak self] fd in
+            guard let self else {
+                close(fd)
+                return
+            }
+            Task { await self.accepted(fd) }
+        }
+        try l.start()
+        listener = l
+        await log?.event("mcp_listening", [:])
+    }
+
+    private func stopListeningIfIdle() async {
+        guard listener != nil, !flag.value, !hosted.hasOpen else { return }
+        listener?.stop()
+        listener = nil
+        await log?.event("mcp_stopped", [:])
     }
 
     /// Revokes a token: it is refused from now on, and its connections end
@@ -115,29 +161,33 @@ public actor MCPHost {
         for c in connections.values { await c.session.cancelCalls(why) }
     }
 
-    private func endAll(_ why: String) async {
-        let all = connections
-        connections = [:]
-        for c in all.values {
+    /// Ends every connection but those of hosted runs.
+    private func endExternal(_ why: String) async {
+        var ended = false
+        for (key, c) in connections {
+            if await c.session.client?.isHosted == true { continue }
             await c.session.cancelCalls(why)
             c.connection.close()
+            connections[key] = nil
+            ended = true
         }
-        if !all.isEmpty { await computer.coolDown() }
+        if ended, connections.isEmpty { await computer.coolDown() }
     }
 
     // MARK: connections
 
     private func accepted(_ fd: Int32) async {
         let peer = credentials(fd)
-        guard flag.value, policy.allows(peer) else {
+        let open = flag.value || hosted.hasOpen
+        guard open, policy.allows(peer) else {
             close(fd)
-            await log?.event("mcp_peer_refused", ["reason": flag.value ? "other_user" : "disabled"])
+            await log?.event("mcp_peer_refused", ["reason": open ? "other_user" : "disabled"])
             return
         }
         let connection = SocketConnection(fd: fd)
         let enabled = flag
         let session = MCPSession(
-            tokens: tokens, computer: computer, isEnabled: { enabled.value }, log: log,
+            tokens: tokens, computer: computer, isEnabled: { enabled.value }, log: log, peer: peer, hosted: hosted,
             send: { connection.send($0) })
         connections[session.id] = (connection, session)
         Task { [weak self] in
