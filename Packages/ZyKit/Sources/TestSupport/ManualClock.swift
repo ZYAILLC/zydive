@@ -77,19 +77,14 @@ public final class ManualClock: SessionClock {
     /// `sleep(seconds:)`, so a test can advance time exactly after the code
     /// under test started waiting. Yields first (`maxYields` times, no real
     /// sleeps); on a busy machine the code under test may need real time to
-    /// get there, so it then polls every millisecond for up to
-    /// `timeout` seconds of real time before giving up.
+    /// get there, so it then polls every millisecond, up to `timeout` × 1000
+    /// polls (see `realTimeUntil`), before giving up.
     public func waitForSleepers(_ count: Int, maxYields: Int = 100_000, timeout: Double = 10) async -> Bool {
         for _ in 0..<maxYields {
             if sleeperCount >= count { return true }
             await Task.yield()
         }
-        let end = ContinuousClock.now + .milliseconds(Int(timeout * 1000))
-        while ContinuousClock.now < end {
-            if sleeperCount >= count { return true }
-            try? await Task.sleep(for: .milliseconds(1))
-        }
-        return sleeperCount >= count
+        return await realTimeUntil(seconds: timeout) { sleeperCount >= count }
     }
 
 }

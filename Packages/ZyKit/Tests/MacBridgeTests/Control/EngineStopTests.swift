@@ -62,11 +62,12 @@ import Testing
             for _ in 0..<2_000 where await frames.latest?.seq != frame.seq { try? await Task.sleep(for: .milliseconds(1)) }
         }
 
-        /// Waits (really) until `condition` holds, at most `seconds`; the
-        /// limit is generous because a busy machine can be slow to get there.
+        /// Waits (really) until `condition` holds, polling every 2 ms, at
+        /// most `seconds` worth of polls: the limit counts polls, not wall
+        /// time, so time the test runner spends starving every task does
+        /// not use it up.
         func until(_ seconds: Double = 30, _ condition: () async -> Bool) async -> Bool {
-            let end = Date().addingTimeInterval(seconds)
-            while Date() < end {
+            for _ in 0..<Int(seconds / 0.002) {
                 if await condition() { return true }
                 try? await Task.sleep(for: .milliseconds(2))
             }
