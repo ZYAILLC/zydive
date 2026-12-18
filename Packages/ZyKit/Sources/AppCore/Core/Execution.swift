@@ -19,6 +19,30 @@ public enum RunMode: String, Hashable, Sendable, Codable, CaseIterable {
         case .dryRun, .guide: false
         }
     }
+
+    /// Whether guide mode is offered to the user. It points things out on
+    /// the drawing layer, which does not exist yet, so until it does the
+    /// mode is not offered anywhere (settings, the island's mode switch)
+    /// and a stored choice of it starts tasks in the background mode.
+    /// Turn this on to offer it again; nothing else needs to change.
+    public static let guideOffered = false
+
+    /// The modes the island's mode switch steps through, in order.
+    public static var islandCycle: [RunMode] {
+        [.background, .takeover, .dryRun, .guide].filter(\.isOffered)
+    }
+
+    /// The modes the default-mode setting offers, in order (take over only
+    /// when `allowTakeover`).
+    public static func defaultModeChoices(allowTakeover: Bool) -> [RunMode] {
+        [.dryRun, .background, .takeover, .guide].filter { $0.isOffered && ($0 != .takeover || allowTakeover) }
+    }
+
+    /// The mode can be chosen now.
+    public var isOffered: Bool { self != .guide || Self.guideOffered }
+
+    /// This mode, or the background mode when it is not offered now.
+    public var offeredOrBackground: RunMode { isOffered ? self : .background }
 }
 
 /// The process an action is aimed at. `startedAt` guards against pid reuse:

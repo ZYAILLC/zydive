@@ -100,7 +100,7 @@ public final class SettingsModel {
     /// false when the mode was refused.
     @discardableResult
     public func setDefaultMode(_ mode: RunMode) -> Bool {
-        guard mode != .takeover || settings.allowTakeover else { return false }
+        guard mode.isOffered, mode != .takeover || settings.allowTakeover else { return false }
         update { $0.defaultMode = mode }
         return true
     }

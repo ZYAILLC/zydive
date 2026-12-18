@@ -117,7 +117,7 @@ final class AppModel {
     }
 
     func cycleMode() {
-        let order: [RunMode] = [.background, .takeover, .dryRun, .guide]
+        let order = RunMode.islandCycle
         let i = order.firstIndex(of: draftMode) ?? 0
         draftMode = order[(i + 1) % order.count]
     }
@@ -131,7 +131,7 @@ final class AppModel {
     }
 
     func start(_ text: String, mode requested: RunMode) {
-        let mode = adjustMode(requested)
+        let mode = adjustMode(requested.offeredOrBackground)
         update { p, now in p.beginTask(text, mode: mode, at: now) }
         guard let launcher else {
             setupMissing = true

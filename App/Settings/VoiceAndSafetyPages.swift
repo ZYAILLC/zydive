@@ -107,8 +107,7 @@ struct SafetyPage: View {
             SettingsSection(title: l10n("settings.safety.howItWorks")) {
                 SettingsRow(title: l10n("settings.safety.defaultMode"), detail: l10n(Self.modeDetailKey(s.settings.effectiveDefaultMode))) {
                     SegmentedChoice(
-                        options: [RunMode.dryRun, .background, .takeover, .guide]
-                            .filter { $0 != .takeover || s.settings.allowTakeover }
+                        options: RunMode.defaultModeChoices(allowTakeover: s.settings.allowTakeover)
                             .map { .init(value: $0, title: l10n(Self.modeKey($0))) },
                         selection: Binding(get: { s.settings.effectiveDefaultMode }, set: { s.setDefaultMode($0) }))
                     .accessibilityLabel(Text(l10n("settings.safety.defaultMode")))
