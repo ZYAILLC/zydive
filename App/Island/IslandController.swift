@@ -20,7 +20,9 @@ final class IslandController {
     let stage: IslandStage
     let panel: IslandPanel
     /// Keep the island on the main screen instead of the pointer's.
-    var alwaysMainScreen = false
+    var alwaysMainScreen = false {
+        didSet { if started, alwaysMainScreen != oldValue { place() } }
+    }
 
     private let host: FirstClickHostingView<IslandRootView>
     private var tracker: PointerTracker?

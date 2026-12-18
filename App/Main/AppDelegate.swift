@@ -13,17 +13,104 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// its own channel (Carbon hands each hot key to a single handler).
     private let hotKeys = HotKeyHub(base: CarbonHotKeys())
     let model = AppModel(l10n: .shared)
+    private let store = SettingsStore()
+    /// Where every settings change goes (window effects, shortcuts, reading
+    /// aloud, never-look apps, the settings a task reads).
+    let effects = SettingsEffectRouter()
+    private(set) var settings: SettingsModel?
+    private var settingsWindow: SettingsWindowController?
+    private var neverLook: NeverLookGuard?
+
+    /// Remembers that moving the talk shortcut was announced once.
+    static let talkMovedKey = "shortcuts.talkMoved"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         let island = IslandController(model: model, hotKeys: hotKeys.channel())
         island.start()
         self.island = island
-        statusMenu = StatusMenu(l10n: .shared, model: model, openTextBox: { [weak island] in island?.takeKeyboard() })
+        let statusMenu = StatusMenu(
+            l10n: .shared, model: model, openTextBox: { [weak island] in island?.takeKeyboard() },
+            openSettings: { [weak self] in self?.showSettings() })
+        self.statusMenu = statusMenu
+        startSettings(island: island, statusMenu: statusMenu)
+    }
+
+    /// Applies the saved settings and keeps applying every change.
+    private func startSettings(island: IslandController, statusMenu: StatusMenu) {
+        let l10n = L10n.shared
+        // The interface language is the language preference's; the settings follow it.
+        if store.current.language != l10n.language {
+            store.update { $0.language = l10n.language }
+        }
+        let readAloud = ReadAloud(output: SystemSpeechOutput())
+        model.onEvent = { readAloud.handle($0) }
+        effects.readAloud = readAloud
+        let guardian = NeverLookGuard(list: NeverLookList.defaults())
+        guardian.start()
+        neverLook = guardian
+        effects.neverLook = guardian
+        effects.shortcuts = ShortcutBinder(registrar: hotKeys.channel(), clock: SystemSessionClock(), monitor: nil) {
+            [weak self] event in self?.shortcut(event)
+        }
+        effects.systemShortcuts = { SystemShortcutReader.current() }
+        let defaults = UserDefaults.standard
+        effects.talkMovedBefore = { defaults.bool(forKey: Self.talkMovedKey) }
+        effects.markTalkMoved = { defaults.set(true, forKey: Self.talkMovedKey) }
+        effects.onTalkMoved = { [weak self] moved in
+            // Saved after the current change has been applied.
+            Task { @MainActor in self?.settings?.update { $0.shortcuts.talk = moved } }
+        }
+        effects.onLanguage = { l10n.setLanguage($0) }
+        effects.onAppearance = { appearance in
+            switch appearance {
+            case .system: NSApp.appearance = nil
+            case .light: NSApp.appearance = NSAppearance(named: .aqua)
+            case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+            }
+        }
+        effects.onMenuBarIcon = { [weak statusMenu] in statusMenu?.setVisible($0) }
+        effects.onIslandScreen = { [weak island] in island?.alwaysMainScreen = $0 == .main }
+        effects.onDefaultMode = { [weak self] mode in
+            guard let self, !self.model.taskRunning else { return }
+            self.model.draftMode = mode
+        }
+        let settings = SettingsModel(store: store, reactor: SettingsReactor(sink: effects), system: MacSettingsSystem())
+        self.settings = settings
+        settingsWindow = SettingsWindowController { [store] in
+            SettingsServices.live(l10n: l10n, settings: settings, store: store)
+        }
+    }
+
+    private func shortcut(_ event: ShortcutBinder.Event) {
+        switch event {
+        case .talk(.start):
+            // Until voice input is connected, talking opens the text box.
+            if let talk = model.onTalk { talk() } else { island?.takeKeyboard() }
+        case .talk(.finish), .live:
+            break
+        case .openBox:
+            island?.takeKeyboard()
+        case .stop:
+            model.stop()
+        }
+    }
+
+    func showSettings() {
+        settingsWindow?.show()
+    }
+
+    /// Opening the app again (Finder, Dock, Spotlight) shows Settings: the
+    /// way back when the menu bar entry is hidden.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showSettings()
+        return true
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         island?.stop()
+        effects.shortcuts?.unregisterAll()
+        neverLook?.stop()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

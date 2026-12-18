@@ -1,0 +1,199 @@
+import AppCore
+import SwiftUI
+
+/// The settings window: the sidebar with the pages and the page on show.
+/// Every page follows the system's light or dark appearance (or the one
+/// chosen in General) and the interface language, at once.
+struct SettingsRootView: View {
+    let services: SettingsServices
+    @Environment(L10n.self) private var l10n
+
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar
+            Rectangle().fill(SurfaceColors.line).frame(width: 1)
+            page
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .background(SurfaceColors.background)
+        .frame(minWidth: ZyMetrics.settingsMinimumSize.width, minHeight: ZyMetrics.settingsMinimumSize.height)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(SettingsPage.shown, id: \.self) { page in
+                let selected = services.settings.page == page
+                Button {
+                    services.settings.page = page
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: Self.symbol(page))
+                            .font(.system(size: 14))
+                            .frame(width: 18)
+                            .accessibilityHidden(true)
+                        Text(l10n(Self.titleKey(page)))
+                            .font(selected ? ZyFont.bodyEmphasized : ZyFont.body)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(selected ? SurfaceColors.softInk : SurfaceColors.ink)
+                    .padding(.horizontal, 12)
+                    .frame(height: 36)
+                    .background {
+                        if selected {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(SurfaceColors.soft)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Spacer()
+        }
+        .padding(.top, 54)
+        .padding(.horizontal, 12)
+        .frame(width: ZyMetrics.settingsSidebarWidth - 1)
+        .frame(maxHeight: .infinity)
+        .background(SurfaceColors.sidebar)
+    }
+
+    @ViewBuilder private var page: some View {
+        switch services.settings.page {
+        case .general: GeneralPage(services: services)
+        case .models: ModelsPage(services: services)
+        case .voice: VoicePage(services: services)
+        case .safety: SafetyPage(services: services)
+        case .shortcuts: ShortcutsPage(services: services)
+        case .appNotes, .about: AboutPage(services: services)
+        }
+    }
+
+    static func titleKey(_ page: SettingsPage) -> String {
+        switch page {
+        case .general: "settings.nav.general"
+        case .models: "settings.nav.models"
+        case .voice: "settings.nav.voice"
+        case .safety: "settings.nav.safety"
+        case .shortcuts: "settings.nav.shortcuts"
+        case .appNotes, .about: "settings.nav.about"
+        }
+    }
+
+    static func symbol(_ page: SettingsPage) -> String {
+        switch page {
+        case .general: "gearshape"
+        case .models: "cpu"
+        case .voice: "mic"
+        case .safety: "shield"
+        case .shortcuts: "keyboard"
+        case .appNotes: "book"
+        case .about: "info.circle"
+        }
+    }
+}
+
+/// General: language, appearance, the island's display, login, menu bar.
+struct GeneralPage: View {
+    let services: SettingsServices
+    @Environment(L10n.self) private var l10n
+
+    var body: some View {
+        let s = services.settings
+        SettingsPageScaffold(title: l10n("settings.nav.general")) {
+            SettingsSection(title: l10n("settings.general.interface")) {
+                SettingsRow(title: l10n("settings.general.language"), detail: l10n("settings.general.language.detail")) {
+                    SegmentedChoice(
+                        options: AppLanguage.allCases.map { .init(value: $0, title: l10n(LanguagePicker.nameKey($0))) },
+                        selection: Binding(get: { l10n.language }, set: { s.setLanguage($0) })
+                    )
+                    .accessibilityLabel(Text(l10n("settings.general.language")))
+                }
+                SettingsRow(title: l10n("settings.general.appearance")) {
+                    SegmentedChoice(
+                        options: [
+                            .init(value: Appearance.system, title: l10n("settings.general.appearance.system")),
+                            .init(value: .light, title: l10n("settings.general.appearance.light")),
+                            .init(value: .dark, title: l10n("settings.general.appearance.dark")),
+                        ],
+                        selection: Binding(get: { s.settings.appearance }, set: { s.setAppearance($0) })
+                    )
+                    .accessibilityLabel(Text(l10n("settings.general.appearance")))
+                }
+                SettingsRow(title: l10n("settings.general.islandScreen")) {
+                    PopUpChoice(
+                        label: l10n("settings.general.islandScreen"),
+                        options: [
+                            .init(value: IslandScreen.pointer, title: l10n("settings.general.islandScreen.pointer")),
+                            .init(value: .main, title: l10n("settings.general.islandScreen.main")),
+                        ],
+                        selection: s.settings.islandScreen, choose: { s.setIslandScreen($0) })
+                }
+                SettingsRow(title: l10n("settings.general.openAtLogin")) {
+                    SettingsSwitch(title: l10n("settings.general.openAtLogin"), isOn: s.opensAtLogin) {
+                        s.setOpensAtLogin($0)
+                    }
+                }
+                if s.loginItemFailed {
+                    RowNote(text: l10n("settings.general.openAtLogin.failed"), kind: .problem)
+                }
+                SettingsRow(
+                    title: l10n("settings.general.menuBarIcon"),
+                    detail: l10n("settings.general.menuBarIcon.detail", Brand.appName), showsDivider: false
+                ) {
+                    SettingsSwitch(title: l10n("settings.general.menuBarIcon"), isOn: s.settings.showMenuBarIcon) {
+                        s.setShowMenuBarIcon($0)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// About: the mark, the version, what the app sends where, and credits.
+struct AboutPage: View {
+    let services: SettingsServices
+    @Environment(L10n.self) private var l10n
+
+    var body: some View {
+        SettingsPageScaffold(title: l10n("settings.nav.about")) {
+            HStack(alignment: .center, spacing: 16) {
+                LogoMark(size: 64)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: Brand.appName)
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(SurfaceColors.ink)
+                    Text(l10n("settings.about.version", services.version))
+                        .font(ZyFont.caption)
+                        .foregroundStyle(SurfaceColors.secondaryInk)
+                        .textSelection(.enabled)
+                    Text(l10n("settings.about.tagline"))
+                        .font(ZyFont.body)
+                        .foregroundStyle(SurfaceColors.ink)
+                }
+            }
+            SettingsSection(title: l10n("settings.about.privacy")) {
+                SettingsRow(title: l10n("settings.about.privacy.direct"), detail: l10n("settings.about.privacy.direct.detail", Brand.appName)) {
+                    EmptyView()
+                }
+                SettingsRow(title: l10n("settings.about.privacy.keys"), detail: l10n("settings.about.privacy.keys.detail")) {
+                    EmptyView()
+                }
+                SettingsRow(
+                    title: l10n("settings.about.privacy.local"), detail: l10n("settings.about.privacy.local.detail"),
+                    showsDivider: false
+                ) {
+                    EmptyView()
+                }
+            }
+            SettingsSection(title: l10n("settings.about.credits")) {
+                SettingsRow(
+                    title: l10n("settings.about.credits.freefall"),
+                    detail: l10n("settings.about.credits.freefall.detail", Brand.appName), showsDivider: false
+                ) {
+                    EmptyView()
+                }
+            }
+        }
+    }
+}

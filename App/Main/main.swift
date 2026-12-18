@@ -6,6 +6,11 @@ if CommandLine.arguments.contains("--island-shots") {
     app.setActivationPolicy(.prohibited)
     exit(MainActor.assumeIsolated { IslandShots.run(arguments: CommandLine.arguments) })
 }
+// Developer tool for scripts/settings-shots.sh: render the settings off screen and quit.
+if CommandLine.arguments.contains("--settings-shots") {
+    app.setActivationPolicy(.prohibited)
+    exit(MainActor.assumeIsolated { SettingsShots.run(arguments: CommandLine.arguments) })
+}
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)

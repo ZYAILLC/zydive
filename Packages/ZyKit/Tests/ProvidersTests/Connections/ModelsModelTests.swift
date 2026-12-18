@@ -250,3 +250,22 @@ struct ModelsHarness {
 extension APIKeyCheckTests {
     static let openAIModelsWithVision = #"{"data":[{"id":"gpt-6.1"}]}"#
 }
+
+/// The ChatGPT problem keys the Models page shows exist in the settings table.
+@Suite struct ModelsProblemKeyTests {
+    @Test func everyProblemKeyIsInTheSettingsTable() throws {
+        let url = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "App/Resources/Strings/Settings.xcstrings")
+        let doc = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let strings = try #require(doc["strings"] as? [String: Any])
+        var keys = Set<String>()
+        for reason in ChatGPTError.Reason.allCases { keys.insert(ModelsModel.problemKey(ChatGPTError(reason))) }
+        keys.insert(ModelsModel.problemKey(TransportRefusal.missingKey))
+        keys.insert(ModelsModel.problemKey(ProviderError(.network)))
+        keys.insert(ModelsModel.problemKey(CancellationError()))
+        for key in keys { #expect(strings[key] != nil, "\(key) is missing") }
+        #expect(keys.count >= 6)
+    }
+}

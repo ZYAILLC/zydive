@@ -1,5 +1,4704 @@
 {
   "sourceLanguage" : "en",
-  "strings" : {},
+  "strings" : {
+    "settings.about.credits" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledgments"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "致谢"
+          }
+        }
+      }
+    },
+    "settings.about.credits.freefall" : {
+      "comment" : "Name of an open-source project the app builds on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freefall"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freefall"
+          }
+        }
+      }
+    },
+    "settings.about.credits.freefall.detail" : {
+      "comment" : "%@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ reuses and adapts code from Freefall, used under the MIT License."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@复用并改写了 Freefall 的代码，按 MIT 许可证使用。"
+          }
+        }
+      }
+    },
+    "settings.about.privacy" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.direct" : {
+      "comment" : "Row title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straight to the AI you choose"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接发给你选的 AI"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.direct.detail" : {
+      "comment" : "%@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screens and requests go only to the model you picked, never through a %@ server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图和请求只发给你选的模型，不经过%@的服务器。"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.keys" : {
+      "comment" : "Row title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys stay in your Keychain"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 只存在钥匙串里"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.keys.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API keys and sign-ins are kept in this Mac's Keychain and never written to logs."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key 和登录信息只保存在这台 Mac 的钥匙串里，不写进日志。"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.local" : {
+      "comment" : "Row title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice stays on this Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音留在这台 Mac 上"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.local.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech is recognized on this Mac. Recordings aren't saved or sent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音在这台 Mac 上识别，录音不保存也不外传。"
+          }
+        }
+      }
+    },
+    "settings.about.tagline" : {
+      "comment" : "One-line description of the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watches your screen and works your Mac for you, asking before anything that matters."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看着你的屏幕替你操作 Mac，重要的事先问你。"
+          }
+        }
+      }
+    },
+    "settings.about.version" : {
+      "comment" : "%@ is the version and build.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本%@"
+          }
+        }
+      }
+    },
+    "settings.common.cancel" : {
+      "comment" : "Button that closes a sheet without changing anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "settings.common.done" : {
+      "comment" : "Button that closes a sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "settings.common.listSeparator" : {
+      "comment" : "Separator between app names in a list. Keep the spacing of your language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "、"
+          }
+        }
+      }
+    },
+    "settings.consent.agree" : {
+      "comment" : "Button: agree to sending this data.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and continue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意并继续"
+          }
+        }
+      }
+    },
+    "settings.consent.appText" : {
+      "comment" : "What is sent: control names and text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window text"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "窗口文字"
+          }
+        }
+      }
+    },
+    "settings.consent.appText.detail" : {
+      "comment" : "Explains window text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons and text in the app it's using, so it clicks accurately."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在操作的应用里的按钮和文字，用来点得更准。"
+          }
+        }
+      }
+    },
+    "settings.consent.passwords" : {
+      "comment" : "What happens with passwords.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwords"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
+          }
+        }
+      }
+    },
+    "settings.consent.passwords.detail" : {
+      "comment" : "Explains password masking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password fields it detects are blacked out. If it can't tell, that screenshot isn't sent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别到的密码框会先涂黑。无法确认时，这张截图不发送。"
+          }
+        }
+      }
+    },
+    "settings.consent.personal" : {
+      "comment" : "What is sent: custom instructions and similar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your notes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的说明"
+          }
+        }
+      }
+    },
+    "settings.consent.personal.detail" : {
+      "comment" : "Explains personal context.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your custom instructions and app notes, once you add them."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你添加的自定义指令和应用备注。"
+          }
+        }
+      }
+    },
+    "settings.consent.request" : {
+      "comment" : "What is sent: the request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的请求"
+          }
+        }
+      }
+    },
+    "settings.consent.request.detail" : {
+      "comment" : "Explains the request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed or said, as text. Recordings stay on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你打的字或说的话（文字）。录音留在这台 Mac 上。"
+          }
+        }
+      }
+    },
+    "settings.consent.screen" : {
+      "comment" : "What is sent: screenshots.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕"
+          }
+        }
+      }
+    },
+    "settings.consent.screen.detail" : {
+      "comment" : "Explains what screenshots are sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a task runs, screenshots of the shared area."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务时，共享范围内的截图。"
+          }
+        }
+      }
+    },
+    "settings.consent.subtitle" : {
+      "comment" : "%1$@ vendor, %2$@ its address, %3$@ the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data goes straight to %1$@ (%2$@), never through a %3$@ server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据直接发给%1$@（%2$@），不经过%3$@的服务器。"
+          }
+        }
+      }
+    },
+    "settings.consent.title" : {
+      "comment" : "Consent sheet title. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What gets sent to %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会发送给%@的内容"
+          }
+        }
+      }
+    },
+    "settings.general.appearance" : {
+      "comment" : "Row title: light or dark windows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        }
+      }
+    },
+    "settings.general.appearance.dark" : {
+      "comment" : "Appearance choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
+          }
+        }
+      }
+    },
+    "settings.general.appearance.light" : {
+      "comment" : "Appearance choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色"
+          }
+        }
+      }
+    },
+    "settings.general.appearance.system" : {
+      "comment" : "Appearance choice: follow the macOS setting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "settings.general.interface" : {
+      "comment" : "Section heading on the General page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "界面"
+          }
+        }
+      }
+    },
+    "settings.general.islandScreen" : {
+      "comment" : "Row title: which display shows the floating island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the island on"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "悬浮岛显示在"
+          }
+        }
+      }
+    },
+    "settings.general.islandScreen.main" : {
+      "comment" : "Choice: always the main display.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main display"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏幕"
+          }
+        }
+      }
+    },
+    "settings.general.islandScreen.pointer" : {
+      "comment" : "Choice: the display the mouse pointer is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display with the pointer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠标所在的屏幕"
+          }
+        }
+      }
+    },
+    "settings.general.language" : {
+      "comment" : "Row title: the interface language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
+    "settings.general.language.detail" : {
+      "comment" : "Row description under Language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English by default. Changes apply right away."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认英文，切换后立即生效"
+          }
+        }
+      }
+    },
+    "settings.general.menuBarIcon" : {
+      "comment" : "Row title and switch: show the app's menu bar icon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in menu bar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单栏显示"
+          }
+        }
+      }
+    },
+    "settings.general.menuBarIcon.detail" : {
+      "comment" : "Row description. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it's hidden, open %@ again from Applications to get back to Settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏后，从“应用程序”里再次打开%@即可回到设置。"
+          }
+        }
+      }
+    },
+    "settings.general.openAtLogin" : {
+      "comment" : "Row title and switch: start the app when the user logs in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at login"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时打开"
+          }
+        }
+      }
+    },
+    "settings.general.openAtLogin.failed" : {
+      "comment" : "Shown under Open at login when macOS refused the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS didn't allow this change. Check Login Items in System Settings > General."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 没有允许这项更改。请在“系统设置 > 通用 > 登录项”里查看。"
+          }
+        }
+      }
+    },
+    "settings.models.add" : {
+      "comment" : "Button on a vendor card: add an API key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
+        }
+      }
+    },
+    "settings.models.addFor" : {
+      "comment" : "Accessibility label of the Add button. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a key for %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为%@添加 key"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.checking" : {
+      "comment" : "Shown while the key is being checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the key…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查 key…"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.key" : {
+      "comment" : "Label and placeholder of the key field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.notice" : {
+      "comment" : "Shown above the Check and save button. %1$@ is the vendor, %2$@ its address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking sends a short test request to %1$@ (%2$@). Nothing from your screen is sent."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查时会向%1$@（%2$@）发送一条简短的测试请求，不发送屏幕上的任何内容。"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.region" : {
+      "comment" : "Label of the region choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地区"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.region.detail" : {
+      "comment" : "Explains the region choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A key works only in the region it was made for."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 只能在创建它的地区使用。"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.save" : {
+      "comment" : "Button: check the key, save it if it works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and save"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查并保存"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.title" : {
+      "comment" : "Add-key sheet title. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a %@ key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加%@的 key"
+          }
+        }
+      }
+    },
+    "settings.models.addKey.whereToGet" : {
+      "comment" : "Link to the vendor's documentation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where to get a key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "去哪里获取 key"
+          }
+        }
+      }
+    },
+    "settings.models.cannotSeeScreen" : {
+      "comment" : "Shown next to a model that cannot read screenshots; it cannot be chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't see the screen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不能看屏幕"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.account" : {
+      "comment" : "ChatGPT row description when signed in. %@ is the account's email.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in as %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登录：%@"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.callback.failureBody" : {
+      "comment" : "Browser page text when signing in failed. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back to %@ and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请回到%@再试一次。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.callback.failureTitle" : {
+      "comment" : "Browser page title when signing in failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in didn't finish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录没有完成"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.callback.successBody" : {
+      "comment" : "Browser page text after signing in. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can close this tab and go back to %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以关闭此标签页，回到%@。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.callback.successTitle" : {
+      "comment" : "Browser page title after signing in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're signed in"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已登录"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.continue" : {
+      "comment" : "Sign-in button. English is OpenAI's official wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with ChatGPT"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 ChatGPT 登录"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.detail" : {
+      "comment" : "Description of the ChatGPT plan row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses your own Plus or Pro allowance. The 5-hour allowance is shared with your other apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用你自己的 Plus 或 Pro 额度。5 小时额度与你的其他应用共用。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.disconnect" : {
+      "comment" : "Button: sign out of ChatGPT.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断开"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.enablePlanUsage" : {
+      "comment" : "Button: sign in again to allow using the plan from this app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.manageUsage" : {
+      "comment" : "Button: opens ChatGPT's usage settings in the browser.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage usage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理用量"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.planUsageOff" : {
+      "comment" : "Badge: signed in, but using the plan from this app was not allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan usage is off"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套餐用量未开启"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.browser" : {
+      "comment" : "ChatGPT sign-in problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The browser couldn't be opened for sign-in. Try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开浏览器登录。请重试。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.consent" : {
+      "comment" : "ChatGPT sign-in problem: the consent is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree to what gets sent before signing in."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录前请先同意发送内容的说明。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.denied" : {
+      "comment" : "ChatGPT sign-in problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in was cancelled in the browser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在浏览器里取消登录。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.inProgress" : {
+      "comment" : "ChatGPT sign-in problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sign-in is already open in the browser. Finish it there first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浏览器里已有一个登录页面，请先在那里完成。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.network" : {
+      "comment" : "ChatGPT sign-in problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't reach ChatGPT. Check your connection, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连不上 ChatGPT。请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.notEligible" : {
+      "comment" : "ChatGPT sign-in problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ChatGPT account can't be used here. Use an API key instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 ChatGPT 账号不能在这里使用。请改用 API key。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.other" : {
+      "comment" : "ChatGPT sign-in problem, any other reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in didn't work. Try again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录没有成功。请稍后再试。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.problem.timedOut" : {
+      "comment" : "ChatGPT sign-in problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in timed out. Try again when you're ready."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录超时。准备好后再试一次。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.recipient" : {
+      "comment" : "Who receives data when the ChatGPT plan is used, in the consent sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI (ChatGPT plan)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI（ChatGPT 套餐）"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.revokeUnconfirmed" : {
+      "comment" : "Shown after signing out when the server did not confirm.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed out on this Mac. To be sure, you can also disconnect the app in ChatGPT's settings."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在这台 Mac 上退出。为了稳妥，你也可以在 ChatGPT 设置里断开这个应用。"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.signInAgain" : {
+      "comment" : "Button when the saved ChatGPT sign-in no longer works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新登录"
+          }
+        }
+      }
+    },
+    "settings.models.chatgpt.waiting" : {
+      "comment" : "Shown while the sign-in page is open in the browser.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the browser…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待浏览器…"
+          }
+        }
+      }
+    },
+    "settings.models.check.consent" : {
+      "comment" : "Key check result: consent missing. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree to contacting %@ first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先同意连接%@。"
+          }
+        }
+      }
+    },
+    "settings.models.check.network" : {
+      "comment" : "Key check result: network. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't reach %@. Check your connection or proxy, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连不上%@。请检查网络或代理后重试。"
+          }
+        }
+      }
+    },
+    "settings.models.check.noModels" : {
+      "comment" : "Key check result: no usable model.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key works, but none of its models can be used here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 可以用，但没有能在这里使用的模型。"
+          }
+        }
+      }
+    },
+    "settings.models.check.noQuota" : {
+      "comment" : "Key check result: no quota. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key works, but the %@ account has no credit or quota left. Add credit on the vendor's site, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 可以用，但%@账号没有余额或额度了。请在对方网站充值后重试。"
+          }
+        }
+      }
+    },
+    "settings.models.check.notAKey" : {
+      "comment" : "Key check result.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That doesn't look like a key. Paste only the key, without spaces."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这看起来不是 key。请只粘贴 key 本身，不要带空格。"
+          }
+        }
+      }
+    },
+    "settings.models.check.other" : {
+      "comment" : "Key check result, any other reason. %@ is a short technical code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check didn't go through. Try again later. (Details: %@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查没有完成，请稍后重试。（详情：%@）"
+          }
+        }
+      }
+    },
+    "settings.models.check.refused" : {
+      "comment" : "Key check result: refused. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ refused access for this key. Check the key's permissions on the vendor's site."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@拒绝了这个 key 的访问。请在对方网站检查 key 的权限。"
+          }
+        }
+      }
+    },
+    "settings.models.check.region" : {
+      "comment" : "Key check result: region. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn't available in your country or region. Try the other region, or another vendor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@不支持你所在的国家或地区。请换另一个地区或换一家。"
+          }
+        }
+      }
+    },
+    "settings.models.check.wrongKey" : {
+      "comment" : "Key check result: wrong key. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ didn't accept this key. Check that you copied all of it, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@没有接受这个 key。请确认复制完整后重试。"
+          }
+        }
+      }
+    },
+    "settings.models.connected" : {
+      "comment" : "Badge: an account or key is connected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
+          }
+        }
+      }
+    },
+    "settings.models.inUse" : {
+      "comment" : "Section heading: which models are used now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在使用"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.checks" : {
+      "comment" : "Card title: the model for quick risk and completion checks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick checks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速判断"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.checks.detail" : {
+      "comment" : "Card description for Quick checks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is it risky? Is it done?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一步有没有风险、做完没有"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.choose" : {
+      "comment" : "Pop-up placeholder when no model is chosen yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a model"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择模型"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.connectFirst" : {
+      "comment" : "Pop-up placeholder when no model is connected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a model below"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先在下面连接模型"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.same" : {
+      "comment" : "Pop-up choice: use the task model for quick checks too.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as Run tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与执行任务相同"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.tasks" : {
+      "comment" : "Card title: the model that carries out tasks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run tasks"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行任务"
+          }
+        }
+      }
+    },
+    "settings.models.inUse.tasks.detail" : {
+      "comment" : "Card description for Run tasks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the screen, plans each step"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "看屏幕，决定每一步"
+          }
+        }
+      }
+    },
+    "settings.models.keychainFailed" : {
+      "comment" : "Shown when the keychain fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Keychain couldn't be read. Try again, or restart the Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取钥匙串。请重试或重启 Mac。"
+          }
+        }
+      }
+    },
+    "settings.models.keys" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API keys"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        }
+      }
+    },
+    "settings.models.keys.china" : {
+      "comment" : "Group heading of vendors in mainland China.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国内"
+          }
+        }
+      }
+    },
+    "settings.models.keys.international" : {
+      "comment" : "Group heading of vendors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "International"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国际"
+          }
+        }
+      }
+    },
+    "settings.models.keys.local" : {
+      "comment" : "Group heading of local servers and custom addresses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local and custom"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地和自定义"
+          }
+        }
+      }
+    },
+    "settings.models.keys.note" : {
+      "comment" : "Note next to the API keys heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved in this Mac's Keychain"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存在这台 Mac 的钥匙串里"
+          }
+        }
+      }
+    },
+    "settings.models.manage" : {
+      "comment" : "Accessibility label of a connected vendor's badge. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@设置"
+          }
+        }
+      }
+    },
+    "settings.models.option" : {
+      "comment" : "A model in a pop-up: %1$@ is the vendor, %2$@ the model name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "settings.models.plans" : {
+      "comment" : "Section heading: subscription plans such as ChatGPT.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plans"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅"
+          }
+        }
+      }
+    },
+    "settings.models.plans.note" : {
+      "comment" : "Note next to the Plans heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude plans aren't supported yet. Use an API key."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 订阅暂不支持，请用 API key"
+          }
+        }
+      }
+    },
+    "settings.models.region.china" : {
+      "comment" : "Region choice for vendors with a China service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "China"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国"
+          }
+        }
+      }
+    },
+    "settings.models.region.international" : {
+      "comment" : "Region choice for vendors with an international service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "International"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国际"
+          }
+        }
+      }
+    },
+    "settings.models.unavailable" : {
+      "comment" : "Shown when the built-in vendor list cannot be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model list couldn't be loaded. Reinstall the app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取模型列表。请重新安装应用。"
+          }
+        }
+      }
+    },
+    "settings.models.unverified" : {
+      "comment" : "Badge: this vendor or model has not passed the app's test tasks yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unverified"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未验证"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.check" : {
+      "comment" : "Button: check the saved key again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check connection"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查连接"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.key" : {
+      "comment" : "Row title in a connected vendor's sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.modelCount" : {
+      "comment" : "Number of models the vendor offers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld model"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld models"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个模型"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.models.vendor.models" : {
+      "comment" : "Row title in a connected vendor's sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Models"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.ok" : {
+      "comment" : "Result of checking a saved key again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key works."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "key 可以正常使用。"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.remove" : {
+      "comment" : "Button: delete the saved key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove key"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 key"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.remove.detail" : {
+      "comment" : "Confirmation text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its models stop being used, and the key is deleted from this Mac's Keychain."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的模型将不再使用，key 会从这台 Mac 的钥匙串里删除。"
+          }
+        }
+      }
+    },
+    "settings.models.vendor.remove.title" : {
+      "comment" : "Confirmation title. %@ is the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the %@ key?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除%@的 key 吗？"
+          }
+        }
+      }
+    },
+    "settings.nav.about" : {
+      "comment" : "Settings sidebar item and page title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
+        }
+      }
+    },
+    "settings.nav.general" : {
+      "comment" : "Settings sidebar item and page title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通用"
+          }
+        }
+      }
+    },
+    "settings.nav.models" : {
+      "comment" : "Settings sidebar item and page title: which AI models the app uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Models"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型"
+          }
+        }
+      }
+    },
+    "settings.nav.safety" : {
+      "comment" : "Settings sidebar item and page title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safety and privacy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安全与隐私"
+          }
+        }
+      }
+    },
+    "settings.nav.shortcuts" : {
+      "comment" : "Settings sidebar item and page title: keyboard shortcuts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷键"
+          }
+        }
+      }
+    },
+    "settings.nav.voice" : {
+      "comment" : "Settings sidebar item and page title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音"
+          }
+        }
+      }
+    },
+    "settings.safety.allowTakeover" : {
+      "comment" : "Row title and switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow taking over the mouse and keyboard"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许接管鼠标和键盘"
+          }
+        }
+      }
+    },
+    "settings.safety.allowTakeover.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some apps need this. It stops as soon as you move."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有些应用只能这样操作。你一动，它就停。"
+          }
+        }
+      }
+    },
+    "settings.safety.askFirst" : {
+      "comment" : "Section heading and switch label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask first"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先问我"
+          }
+        }
+      }
+    },
+    "settings.safety.askFirst.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you don't answer, it doesn't happen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不回答就不执行"
+          }
+        }
+      }
+    },
+    "settings.safety.askFirst.keepOn" : {
+      "comment" : "Button in the turn-off notice: keep asking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep On"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持开启"
+          }
+        }
+      }
+    },
+    "settings.safety.askFirst.row" : {
+      "comment" : "Row title of the Ask first switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before sending, deleting, paying or entering a password"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送、删除、付款、输入密码前询问"
+          }
+        }
+      }
+    },
+    "settings.safety.askFirst.turnOff" : {
+      "comment" : "Button in the turn-off notice: stop asking for plain sends and recoverable deletes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "settings.safety.askMeFirst.offNotice.otherTools" : {
+      "comment" : "Notice line: other tools always ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions from other AI tools and Antigravity always ask."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自其他 AI 工具和 Antigravity 的操作始终会询问。"
+          }
+        }
+      }
+    },
+    "settings.safety.askMeFirst.offNotice.runs" : {
+      "comment" : "Notice line: what runs without asking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear sends, and deletes that can be undone, will run without asking."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明确的发送和可以恢复的删除将直接执行，不再询问。"
+          }
+        }
+      }
+    },
+    "settings.safety.askMeFirst.offNotice.stillAsks" : {
+      "comment" : "Notice line: what still asks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitting, closing windows, payments, passwords and sign-ins, permanent deletes, emptying the Trash, new websites and anything unclear still ask."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出、关闭窗口、付款、密码和登录、永久删除、清空废纸篓、新网址以及无法判断的操作仍会询问。"
+          }
+        }
+      }
+    },
+    "settings.safety.askMeFirst.offNotice.title" : {
+      "comment" : "Title of the notice before turning Ask first off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off Ask me first?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要关闭“先问我”吗？"
+          }
+        }
+      }
+    },
+    "settings.safety.defaultMode" : {
+      "comment" : "Row title: the mode new tasks start in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default mode"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认模式"
+          }
+        }
+      }
+    },
+    "settings.safety.howItWorks" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it works"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "怎么操作"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.background" : {
+      "comment" : "Mode: act inside the app without the pointer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.background.detail" : {
+      "comment" : "Row description for the chosen mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background: works inside the app and leaves your pointer alone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后台：在目标应用里操作，不动你的鼠标"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.dryRun" : {
+      "comment" : "Mode: show the steps without doing them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dry run"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演练"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.dryRun.detail" : {
+      "comment" : "Row description for the chosen mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dry run: shows the steps and clicks nothing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演练：只展示步骤，不会点击"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.guide" : {
+      "comment" : "Mode: point things out, never act.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讲解"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.guide.detail" : {
+      "comment" : "Row description for the chosen mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide: points things out, and you do the clicking"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讲解：只指给你看，由你来点"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.takeover" : {
+      "comment" : "Mode: use the real mouse and keyboard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take over"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接管"
+          }
+        }
+      }
+    },
+    "settings.safety.mode.takeover.detail" : {
+      "comment" : "Row description for the chosen mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take over: uses the mouse and keyboard, and stops as soon as you move"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接管：使用鼠标和键盘，你一动就停"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook" : {
+      "comment" : "Row title and sheet title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps it never sees"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永远不看的应用"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook.add" : {
+      "comment" : "Button: pick an app to add.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add app…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加应用…"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook.choose" : {
+      "comment" : "Button: edit the never-look apps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose apps"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择应用"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Such as password managers. Their windows are blacked out and never used."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如密码管理器。这些窗口在截图里会被涂黑，也不会被操作。"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook.empty" : {
+      "comment" : "Shown when the list is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No apps yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有应用。"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook.remove" : {
+      "comment" : "Button: take an app off the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
+    "settings.safety.neverLook.removeNamed" : {
+      "comment" : "Accessibility label of the Remove button. %@ is the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除%@"
+          }
+        }
+      }
+    },
+    "settings.safety.sensitivity" : {
+      "comment" : "Row title: how little movement stops take over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take over sensitivity"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接管灵敏度"
+          }
+        }
+      }
+    },
+    "settings.safety.sensitivity.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High stops at the smallest movement. Low suits trackballs and other assistive devices."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高：轻微移动就停。低：适合轨迹球等辅助设备。"
+          }
+        }
+      }
+    },
+    "settings.safety.sensitivity.high" : {
+      "comment" : "Sensitivity choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高"
+          }
+        }
+      }
+    },
+    "settings.safety.sensitivity.low" : {
+      "comment" : "Sensitivity choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低"
+          }
+        }
+      }
+    },
+    "settings.safety.sensitivity.normal" : {
+      "comment" : "Sensitivity choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标准"
+          }
+        }
+      }
+    },
+    "settings.safety.shareScope" : {
+      "comment" : "Row title: what the model may see.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared area"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享范围"
+          }
+        }
+      }
+    },
+    "settings.safety.shareScope.app" : {
+      "comment" : "Choice: one app. %@ is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有%@"
+          }
+        }
+      }
+    },
+    "settings.safety.shareScope.nobody" : {
+      "comment" : "Row description when no model is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is sent until you choose a model"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选好模型之前不会发送任何内容"
+          }
+        }
+      }
+    },
+    "settings.safety.shareScope.screen" : {
+      "comment" : "Choice: the whole display.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whole screen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整个屏幕"
+          }
+        }
+      }
+    },
+    "settings.safety.shareScope.sentTo" : {
+      "comment" : "Row description. %@ is the vendor of the task model.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Currently sent to: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在发给：%@"
+          }
+        }
+      }
+    },
+    "settings.safety.shared" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is shared"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享什么"
+          }
+        }
+      }
+    },
+    "settings.safety.stop" : {
+      "comment" : "Row title: the stop keys.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop everything"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即停止"
+          }
+        }
+      }
+    },
+    "settings.safety.stop.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Esc twice. Always on."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连按两次 Esc。一直有效，不能关闭。"
+          }
+        }
+      }
+    },
+    "settings.safety.stop.keys" : {
+      "comment" : "Accessibility label of the two Esc key caps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc twice"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次 Esc"
+          }
+        }
+      }
+    },
+    "settings.safety.wait" : {
+      "comment" : "Row title: how long a question waits for an answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait time"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待时间"
+          }
+        }
+      }
+    },
+    "settings.safety.wait.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then it doesn't do it"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超时就不执行"
+          }
+        }
+      }
+    },
+    "settings.safety.wait.seconds" : {
+      "comment" : "A wait time choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 秒"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.shortcuts.clear" : {
+      "comment" : "Accessibility label of the clear button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove shortcut"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除快捷键"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.escape" : {
+      "comment" : "Shortcut refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc is kept for stopping. Choose another key."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc 留给“停止”使用。请换一个键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.needsModifier" : {
+      "comment" : "Shortcut refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add ⌃, ⌥ or ⌘, so normal typing doesn't trigger it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请加上 ⌃、⌥ 或 ⌘，以免打字时误触。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.ownShortcut.live" : {
+      "comment" : "Shortcut refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live conversation already uses this shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“实时对话”已经在用这个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.ownShortcut.openBox" : {
+      "comment" : "Shortcut refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the text box already uses this shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“打开输入框”已经在用这个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.ownShortcut.stop" : {
+      "comment" : "Shortcut refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the task already uses this shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“停止任务”已经在用这个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.ownShortcut.talk" : {
+      "comment" : "Shortcut refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talk already uses this shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“按住说话”已经在用这个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.appExpose" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for App Exposé. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“应用程序窗口”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.appSwitcher" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for the app switcher. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“应用切换器”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.closeWindow" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Close Window. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“关闭窗口”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.copy" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Copy. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“拷贝”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.cut" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Cut. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“剪切”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.emojiAndSymbols" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Emoji & Symbols. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“表情与符号”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.find" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Find. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“查找”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.finderSearch" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Finder search. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“访达搜索”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.forceQuit" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Force Quit. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“强制退出”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.fullScreen" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Full Screen. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“全屏”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.help" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Help. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“帮助”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.hide" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Hide. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“隐藏”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.hideOthers" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Hide Others. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“隐藏其他”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.lockScreen" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Lock Screen. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“锁定屏幕”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.logOut" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Log Out. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“退出登录”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.minimize" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Minimize. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“最小化”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.missionControl" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Mission Control. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“调度中心”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.new" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for New. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“新建”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.newTab" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for New Tab. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“新建标签页”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.nextInputSource" : {
+      "comment" : "Shortcut warning (kept): input source switching.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS uses this shortcut to switch input sources on this Mac. It may not work here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 用这个快捷键切换输入法，在这里可能不起作用。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.open" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Open. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“打开”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.paste" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Paste. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“粘贴”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.previousInputSource" : {
+      "comment" : "Shortcut warning (kept): input source switching.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS uses this shortcut to switch input sources on this Mac. It may not work here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台 Mac 用这个快捷键切换输入法，在这里可能不起作用。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.print" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Print. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“打印”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.quit" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Quit. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“退出应用”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.redo" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Redo. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“重做”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.save" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Save. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“存储”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.screenshot" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for screenshots. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“截屏”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.selectAll" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Select All. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“全选”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.settings" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Settings. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“设置”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.spotlight" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Spotlight. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“聚焦搜索”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.switchSpaces" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for switching desktops. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“切换桌面”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.undo" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for Undo. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“撤销”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.conflict.system.windowSwitcher" : {
+      "comment" : "Shortcut refused: a system shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS or most apps use this shortcut for switching windows. Choose another."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 或大多数应用用这个快捷键做“切换窗口”。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.code" : {
+      "comment" : "A key without a name. %lld is its code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键%lld"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.delete" : {
+      "comment" : "Key name: Backspace.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.down" : {
+      "comment" : "Key name: down arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↓"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↓"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.end" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.escape" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.forwardDelete" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向前删除"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.home" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.left" : {
+      "comment" : "Key name: left arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "←"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "←"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.pageDown" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page Down"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page Down"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.pageUp" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page Up"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page Up"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.return" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回车"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.right" : {
+      "comment" : "Key name: right arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "→"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "→"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.space" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空格"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.tab" : {
+      "comment" : "Key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.key.up" : {
+      "comment" : "Key name: up arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.live" : {
+      "comment" : "Row title: the live conversation shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live conversation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时对话"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.live.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start or end a live conversation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始或结束实时对话"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.none" : {
+      "comment" : "Shown when an action has no shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.failed.live" : {
+      "comment" : "Registering the shortcut failed. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ couldn't be set up for Live conversation. Choose another shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法为“实时对话”设置%@。请换一个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.failed.openBox" : {
+      "comment" : "Registering the shortcut failed. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ couldn't be set up for Open the text box. Choose another shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法为“打开输入框”设置%@。请换一个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.failed.stop" : {
+      "comment" : "Registering the shortcut failed. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ couldn't be set up for Stop the task. Choose another shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法为“停止任务”设置%@。请换一个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.failed.talk" : {
+      "comment" : "Registering the shortcut failed. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ couldn't be set up for Talk. Choose another shortcut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法为“按住说话”设置%@。请换一个快捷键。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.taken.live" : {
+      "comment" : "Registering the shortcut failed: taken. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app already uses %@, so Live conversation has no shortcut. Choose another one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用已占用%@，所以“实时对话”现在没有快捷键。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.taken.openBox" : {
+      "comment" : "Registering the shortcut failed: taken. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app already uses %@, so Open the text box has no shortcut. Choose another one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用已占用%@，所以“打开输入框”现在没有快捷键。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.taken.stop" : {
+      "comment" : "Registering the shortcut failed: taken. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app already uses %@, so Stop the task has no shortcut. Choose another one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用已占用%@，所以“停止任务”现在没有快捷键。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.taken.talk" : {
+      "comment" : "Registering the shortcut failed: taken. %@ is the shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app already uses %@, so Talk has no shortcut. Choose another one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个应用已占用%@，所以“按住说话”现在没有快捷键。请换一个。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.notice.talkMoved" : {
+      "comment" : "%1$@ old shortcut, %2$@ new shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS uses %1$@ to switch input sources, so Talk is now %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 用%1$@切换输入法，所以“按住说话”改为%2$@。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.openBox" : {
+      "comment" : "Row title: the shortcut that opens the text box.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the text box"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开输入框"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.openBox.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a request from any app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任何应用里打字下指令"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.recordHint" : {
+      "comment" : "Accessibility hint of a shortcut field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click, then press the new shortcut. Esc cancels."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击后按下新的快捷键。按 Esc 取消。"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.recording" : {
+      "comment" : "Shown while a new shortcut is being recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a shortcut…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请按下快捷键…"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.restore" : {
+      "comment" : "Button: put back the default shortcuts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore defaults"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.section" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global shortcuts"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全局快捷键"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.stop" : {
+      "comment" : "Row title: the stop shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the task"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止任务"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.stop.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc twice always stops it too"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连按两次 Esc 始终有效"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.talk" : {
+      "comment" : "Row title: the talk shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说话"
+          }
+        }
+      }
+    },
+    "settings.shortcuts.talk.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to talk from any app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任何应用里按住说话"
+          }
+        }
+      }
+    },
+    "settings.voice.listening" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听你说"
+          }
+        }
+      }
+    },
+    "settings.voice.readAloud" : {
+      "comment" : "Row title and switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speak replies"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读回答"
+          }
+        }
+      }
+    },
+    "settings.voice.readAloud.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replies always appear in the island too"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答始终会显示在悬浮岛上"
+          }
+        }
+      }
+    },
+    "settings.voice.recognition" : {
+      "comment" : "Row title: how speech is recognized.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognition"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别方式"
+          }
+        }
+      }
+    },
+    "settings.voice.recognition.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-device recognition works offline. Your voice isn't sent anywhere."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统识别不联网，声音不会发出去。"
+          }
+        }
+      }
+    },
+    "settings.voice.recognition.onDevice" : {
+      "comment" : "Badge: speech is recognized on this Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统识别"
+          }
+        }
+      }
+    },
+    "settings.voice.speaking" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speaking"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读给你听"
+          }
+        }
+      }
+    },
+    "settings.voice.spokenLanguage" : {
+      "comment" : "Row title: the language the user speaks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoken language"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说话的语言"
+          }
+        }
+      }
+    },
+    "settings.voice.spokenLanguage.system" : {
+      "comment" : "Choice: the system's language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as the system"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "settings.voice.voice" : {
+      "comment" : "Row title: which voice reads replies.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音"
+          }
+        }
+      }
+    },
+    "settings.voice.voice.automatic" : {
+      "comment" : "Choice: pick a voice by the language of each reply.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match the reply's language"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按回答的语言自动选"
+          }
+        }
+      }
+    },
+    "settings.voice.voice.detail" : {
+      "comment" : "Row description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download more voices in System Settings > Accessibility > Spoken Content."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多声音可在“系统设置 > 辅助功能 > 朗读内容”里下载。"
+          }
+        }
+      }
+    },
+    "settings.voice.voice.option" : {
+      "comment" : "A voice: %1$@ its name, %2$@ its language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "settings.window.title" : {
+      "comment" : "Settings window title, for the Window menu and Mission Control. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@设置"
+          }
+        }
+      }
+    }
+  },
   "version" : "1.0"
 }

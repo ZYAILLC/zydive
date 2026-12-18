@@ -10,11 +10,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let l10n: L10n
     private let model: AppModel
     private let openTextBox: () -> Void
+    private let openSettings: () -> Void
 
-    init(l10n: L10n, model: AppModel, openTextBox: @escaping () -> Void) {
+    init(l10n: L10n, model: AppModel, openTextBox: @escaping () -> Void, openSettings: @escaping () -> Void) {
         self.l10n = l10n
         self.model = model
         self.openTextBox = openTextBox
+        self.openSettings = openSettings
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
         let menu = NSMenu()
@@ -31,12 +33,12 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if model.taskRunning {
             menu.addItem(entry(l10n("common.menu.stop"), #selector(stopTask)))
         }
-        // Live conversations, history and settings come with their own
-        // windows; until then the entries show, disabled.
+        // Live conversations and history come with their own windows;
+        // until then the entries show, disabled.
         menu.addItem(entry(l10n("common.menu.live"), nil))
         menu.addItem(.separator())
         menu.addItem(entry(l10n("common.menu.history"), nil))
-        menu.addItem(entry(l10n("common.menu.settings"), nil, key: ","))
+        menu.addItem(entry(l10n("common.menu.settings"), #selector(showSettings), key: ","))
         menu.addItem(.separator())
         let quit = NSMenuItem(
             title: l10n("common.menu.quit", Brand.appName),
@@ -56,6 +58,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func talkOrType() { openTextBox() }
 
     @objc private func stopTask() { model.stop() }
+
+    @objc private func showSettings() { openSettings() }
+
+    /// Shows or hides the menu bar entry ("Show in menu bar" in General).
+    func setVisible(_ visible: Bool) {
+        item.isVisible = visible
+    }
 
     /// Updates the button's description now and again whenever the language changes.
     private func refresh() {

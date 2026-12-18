@@ -271,7 +271,7 @@ public enum ModelListReader {
 
     public static func read(_ body: Data, for vendor: VendorDescriptor) -> [ModelOption] {
         guard let o = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else { return [] }
-        var entries: [(id: String, name: String, raw: [String: Any])] = []
+        var entries: [(id: String, name: String, fields: [String: Any])] = []
         if vendor.wireProtocol == .geminiGenerateContent {
             for m in o["models"] as? [[String: Any]] ?? [] {
                 guard let full = m["name"] as? String else { continue }
@@ -292,7 +292,7 @@ public enum ModelListReader {
             let lower = e.id.lowercased()
             guard seen.insert(e.id).inserted, !notChat.contains(where: lower.contains) else { return nil }
             return ModelOption(
-                vendor: vendor.id, model: e.id, displayName: e.name, seesImages: seesImages(e.id, raw: e.raw, hint: vendor.visionHint),
+                vendor: vendor.id, model: e.id, displayName: e.name, seesImages: seesImages(e.id, raw: e.fields, hint: vendor.visionHint),
                 verified: vendor.verified)
         }
         // Models that can see the screen first, the vendor's own order kept.

@@ -386,7 +386,7 @@ public final class ModelsModel {
     }
 
     /// A string-table key for what went wrong, never the error's own text.
-    static func problemKey(_ error: any Error) -> String {
+    nonisolated static func problemKey(_ error: any Error) -> String {
         if let e = error as? ChatGPTError {
             switch e.reason {
             case .network: return "settings.models.chatgpt.problem.network"
