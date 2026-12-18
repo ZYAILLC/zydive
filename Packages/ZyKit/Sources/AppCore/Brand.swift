@@ -41,6 +41,10 @@ public enum Brand {
     /// Release metadata for the update check.
     public static let releasesURL = URL(string: "https://github.com/zyaiteamofficial/zydive/releases")!
 
+    /// The signed update manifest of the newest release (`UpdateFeed.github`).
+    public static let updateManifestURL = URL(
+        string: "https://github.com/zyaiteamofficial/zydive/releases/latest/download/latest.json")!
+
     /// `~/Library/Application Support/<dataDirectoryName>/`.
     public static func dataDirectory(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
         home.appending(path: "Library/Application Support/\(dataDirectoryName)", directoryHint: .isDirectory)

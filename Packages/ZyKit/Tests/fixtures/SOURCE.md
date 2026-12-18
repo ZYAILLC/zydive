@@ -1,6 +1,6 @@
 # Parity fixtures
 
-The files in this folder (except `l10n/` and `accepted.json`) are test data
+The files in this folder (except `l10n/`, `update/` and `accepted.json`) are test data
 derived from Freefall (MIT, see NOTICE): the differential test data that
 Freefall generated from its Python reference for its Rust port. ZyDive's
 command parser and safety rules must give the same answers.
@@ -57,3 +57,11 @@ Everything in `lines_cases.json` that applies to macOS:
 
 Cases where ZyDive deliberately answers differently, each with its reason.
 Only differences in the stricter direction are allowed.
+
+## update/latest.json
+
+A signed update manifest written by `scripts/release/update_manifest.py`
+with RFC 8032's published test key 2 (never a release key). Ed25519
+signatures are deterministic, so `scripts/tests/test_update_manifest.py`
+checks that the tool still writes exactly this file, and the Swift tests
+check that CryptoKit accepts it.

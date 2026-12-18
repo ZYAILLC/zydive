@@ -180,6 +180,9 @@ struct AboutPage: View {
                         .foregroundStyle(SurfaceColors.ink)
                 }
             }
+            if let updates = services.updates {
+                UpdateSection(controller: updates, openURL: services.openURL)
+            }
             SettingsSection(title: l10n("settings.about.privacy")) {
                 SettingsRow(title: l10n("settings.about.privacy.direct"), detail: l10n("settings.about.privacy.direct.detail", Brand.appName)) {
                     EmptyView()

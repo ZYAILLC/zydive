@@ -18,6 +18,12 @@
 #                         Account password or API key stays in the keychain
 #   ZY_RELEASE_ALLOW_DIRTY=1
 #                         allow a full release from a working tree with changes
+#   ZY_UPDATE_SIGNING_KEY path of the update signing key, outside the repository
+#                         (scripts/release/update_manifest.py keygen). When set, a
+#                         full release also writes ZyDive-<version>.zip and the
+#                         signed update manifest latest.json for the in-app update.
+#   ZY_RELEASE_REPO       owner/name of the GitHub repository the release is
+#                         published to (default zyaiteamofficial/zydive)
 #
 # The first Developer ID signature may make macOS ask whether codesign may use
 # the key; choose "Always Allow". Output goes to build/release/out/:
@@ -51,7 +57,7 @@ for arg in "$@"; do
     --adhoc) ADHOC=1 ;;
     --no-notarize) NO_NOTARIZE=1 ;;
     --skip-tests) SKIP_TESTS=1 ;;
-    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     *) echo "error: unknown option $arg (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -256,7 +262,19 @@ gatekeeper "DMG" -a -vv -t open --context context:primary-signature "$DMG"
 hdiutil detach -quiet "$MNT"
 trap - EXIT INT TERM
 
-( cd "$OUT" && shasum -a 256 "$(basename "$DMG")" > SHA256SUMS )
+UPDATE_ZIP=""
+if [ "$MODE" = notarize ] && [ -n "${ZY_UPDATE_SIGNING_KEY:-}" ]; then
+  step "Update archive and signed update manifest"
+  UPDATE_ZIP="$OUT/ZyDive-$VERSION.zip"
+  python3 "$HERE/update_manifest.py" zip --app "$APP" --out "$UPDATE_ZIP" >/dev/null
+  python3 "$HERE/update_manifest.py" make --archive "$UPDATE_ZIP" --app "$APP" --team "$TEAM" \
+    --repo "${ZY_RELEASE_REPO:-zyaiteamofficial/zydive}" --out "$OUT/latest.json"
+  echo "    upload $(basename "$UPDATE_ZIP") and latest.json to the release with the DMG"
+elif [ -n "${ZY_UPDATE_SIGNING_KEY:-}" ]; then
+  step "Update manifest: SKIPPED (only notarized releases are offered as updates)"
+fi
+
+( cd "$OUT" && shasum -a 256 "$(basename "$DMG")" ${UPDATE_ZIP:+"$(basename "$UPDATE_ZIP")"} > SHA256SUMS )
 
 # ---------------------------------------------------------------- summary
 END=$(date +%s)

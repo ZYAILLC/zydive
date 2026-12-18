@@ -577,6 +577,708 @@
         }
       }
     },
+    "settings.about.update" : {
+      "comment" : "Section heading on the About page for software updates.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        }
+      }
+    },
+    "settings.about.update.auto" : {
+      "comment" : "Switch: check for updates automatically.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check automatically"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检查更新"
+          }
+        }
+      }
+    },
+    "settings.about.update.auto.detail" : {
+      "comment" : "Explains the automatic update check.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most once a day. Asks GitHub for the latest release and sends nothing about you or this Mac. It only tells you about a new version; nothing is installed without your click."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天最多一次。只向 GitHub 查询最新版本，不发送任何关于你或这台 Mac 的信息。只会告诉你有新版本，不经你点击不会安装任何东西。"
+          }
+        }
+      }
+    },
+    "settings.about.update.available" : {
+      "comment" : "Update status. %1$@ app name, %2$@ new version, %3$@ installed version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ is available. You have %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 已发布，你现在用的是 %3$@。"
+          }
+        }
+      }
+    },
+    "settings.about.update.check" : {
+      "comment" : "Row title: checking for a newer version of the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software update"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "软件更新"
+          }
+        }
+      }
+    },
+    "settings.about.update.check.button" : {
+      "comment" : "Button that checks GitHub for a newer version now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即检查"
+          }
+        }
+      }
+    },
+    "settings.about.update.checking" : {
+      "comment" : "Update status while checking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
+          }
+        }
+      }
+    },
+    "settings.about.update.download" : {
+      "comment" : "Button that downloads and verifies the new version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download and Install"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载并安装"
+          }
+        }
+      }
+    },
+    "settings.about.update.downloading" : {
+      "comment" : "Update status while downloading. %1$@ is the new version, %2$lld the percentage done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading version %1$@… %2$lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载版本 %1$@… %2$lld%%"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.badArchive" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The download does not contain %@, so nothing was installed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的文件里没有 %@，未安装任何东西。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.badManifest" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The release information is not valid, so the update was refused."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本信息无效，已拒绝更新。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.badSignature" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The release information is not signed with %@'s update key, so the update was refused."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本信息没有用 %@ 的更新密钥签名，已拒绝更新。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.bundleMismatch" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded app is not the version the release information names, so it was not installed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的应用与版本信息不符，未安装。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.downgrade" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update is not newer than the version you have, so it was refused."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个更新不比你现在的版本新，已拒绝。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.hashMismatch" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The download does not match the signed release information (SHA-256), so it was deleted."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载文件与签名的版本信息不符（SHA-256），已删除。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.insecureAddress" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update was to come from somewhere other than GitHub over a secure connection, so it was refused."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新来源不是通过安全连接访问的 GitHub，已拒绝。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.installFailed" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update could not be installed. %@ was not changed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新未能安装，%@ 没有任何改动。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.network" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach GitHub. Check your connection and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 GitHub。请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.noKey" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This build of %@ cannot verify updates, so it does not look for them. Download new versions from the releases page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个版本的 %@ 无法校验更新，所以不检查更新。请到发布页面下载新版本。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.notFound" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No release information was found on GitHub. Try again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上没有找到版本信息。请稍后再试。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.notWritable" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cannot replace itself in its folder. Move it to a folder you can change, or install the new version from the releases page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 无法替换所在文件夹里的自己。请把它移到你可以修改的文件夹，或从发布页面安装新版本。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.rateLimited" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub is limiting requests right now. Try again in an hour."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 暂时限制了请求。请一小时后再试。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.runningUnsigned" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy of %@ is not signed with a developer certificate, so updates cannot be checked against it. Download new versions from the releases page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前的 %@ 没有开发者证书签名，无法据此校验更新。请到发布页面下载新版本。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.server" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub did not answer as expected. Try again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 的回应异常。请稍后再试。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.signatureBroken" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded app's code signature does not verify, so it was not installed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的应用代码签名校验失败，未安装。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.sizeMismatch" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The download's size does not match the signed release information, so it was deleted."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载文件的大小与签名的版本信息不符，已删除。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.systemTooOld" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new version needs a newer version of macOS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新版本需要更新的 macOS。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.taskRunning" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the current task first: %@ quits to install the update."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先停止当前任务：安装更新时 %@ 会退出。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.tooLarge" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file from GitHub was larger than the release says, so it was refused and deleted."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 GitHub 收到的文件比版本信息说的大，已拒绝并删除。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.translocated" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS is running %@ from a temporary copy. Move it to Applications, open it from there, and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 正在从临时副本运行 %@。请把它移到“应用程序”文件夹，从那里打开后再试。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.wrongApp" : {
+      "comment" : "Update problem. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The release information is not for %@, so the update was refused."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本信息不属于 %@，已拒绝更新。"
+          }
+        }
+      }
+    },
+    "settings.about.update.failure.wrongTeam" : {
+      "comment" : "Update problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded app is signed by a different developer, so it was not installed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载的应用由其他开发者签名，未安装。"
+          }
+        }
+      }
+    },
+    "settings.about.update.idle" : {
+      "comment" : "Update status before any check.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asks GitHub whether a newer version is available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向 GitHub 查询是否有新版本。"
+          }
+        }
+      }
+    },
+    "settings.about.update.installing" : {
+      "comment" : "Update status while the new version replaces the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installing…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在安装…"
+          }
+        }
+      }
+    },
+    "settings.about.update.notes" : {
+      "comment" : "Button that opens the release notes of the new version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release Notes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新说明"
+          }
+        }
+      }
+    },
+    "settings.about.update.ready" : {
+      "comment" : "Update status when the new version is verified. %1$@ app name, %2$@ new version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ is downloaded and verified. To install it, %1$@ quits and opens again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 已下载并通过校验。安装时 %1$@ 会退出并重新打开。"
+          }
+        }
+      }
+    },
+    "settings.about.update.releases" : {
+      "comment" : "Button that opens the releases page on GitHub.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Releases Page"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布页面"
+          }
+        }
+      }
+    },
+    "settings.about.update.restart" : {
+      "comment" : "Button that installs the verified update and restarts the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart to Install"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新启动并安装"
+          }
+        }
+      }
+    },
+    "settings.about.update.upToDate" : {
+      "comment" : "Update status. %1$@ is the app name, %2$@ its version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ is the newest version."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 已是最新版本。"
+          }
+        }
+      }
+    },
     "settings.about.version" : {
       "comment" : "%@ is the version and build.",
       "extractionState" : "manual",

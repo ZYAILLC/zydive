@@ -56,6 +56,8 @@ final class SettingsServices {
     let notices: () -> String
     /// Lets the user pick a program file (agy); nil when cancelled.
     let chooseProgram: () -> String?
+    /// Checking for and installing updates (About); nil where it does not run (shots).
+    let updates: UpdateController?
 
     init(
         l10n: L10n, settings: SettingsModel, models: ModelsModel?, speechModels: SpeechModelStore?,
@@ -67,8 +69,9 @@ final class SettingsServices {
         openTerminal: @escaping () -> Void = {}, inputDevices: @escaping () -> [InputDevice] = { [] },
         diagnostics: @escaping () async -> String = { "" },
         saveText: @escaping (String, String) -> Bool? = { _, _ in nil }, notices: @escaping () -> String = { "" },
-        chooseProgram: @escaping () -> String? = { nil }
+        chooseProgram: @escaping () -> String? = { nil }, updates: UpdateController? = nil
     ) {
+        self.updates = updates
         self.inputDevices = inputDevices
         self.diagnostics = diagnostics
         self.saveText = saveText
@@ -96,7 +99,7 @@ final class SettingsServices {
     /// The real services.
     static func live(
         l10n: L10n, settings: SettingsModel, store: SettingsStore, personal: PersonalData, tools: AgentTools?,
-        eraseAll: @escaping () -> Bool
+        updates: UpdateController?, eraseAll: @escaping () -> Bool
     ) -> SettingsServices {
         let consents = ConsentStore(settings: store)
         let wire = URLSessionWire()
@@ -137,7 +140,7 @@ final class SettingsServices {
             diagnostics: { [settings] in await Self.diagnosticsReport(settings: settings.settings) },
             saveText: Self.save(text:suggestedName:),
             notices: Self.thirdPartyNotices,
-            chooseProgram: Self.pickProgram)
+            chooseProgram: Self.pickProgram, updates: updates)
     }
 
     /// The report About shows before it is saved: the newest part of the

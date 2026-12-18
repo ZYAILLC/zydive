@@ -38,6 +38,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Other AI tools (the MCP service) and Antigravity.
     private(set) var tools: AgentTools?
     private var modelNameWatch: Task<Void, Never>?
+    /// Checking for and installing updates.
+    private var updates: UpdateController?
 
     /// Remembers that moving the talk shortcut was announced once.
     static let talkMovedKey = "shortcuts.talkMoved"
@@ -134,10 +136,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let settings = SettingsModel(store: store, reactor: SettingsReactor(sink: effects), system: MacSettingsSystem())
         self.settings = settings
+        let updates = UpdateController(settings: settings)
+        updates.isBusy = { [model] in model.taskRunning || model.liveActive }
+        updates.start()
+        self.updates = updates
+        statusMenu.update = (
+            version: { [weak updates] in updates?.offeredVersion },
+            open: { [weak self] in
+                self?.settings?.page = .about
+                self?.showSettings()
+            })
         settingsWindow = SettingsWindowController { [store, personal, weak self] in
             SettingsServices.live(
                 l10n: l10n, settings: settings, store: store, personal: personal, tools: self?.tools,
-                eraseAll: { self?.eraseAllLocalData() ?? false })
+                updates: self?.updates, eraseAll: { self?.eraseAllLocalData() ?? false })
         }
     }
 
@@ -259,6 +271,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        updates?.stop()
         live?.shutdown()
         launcher?.shutdown()
         island?.stop()
