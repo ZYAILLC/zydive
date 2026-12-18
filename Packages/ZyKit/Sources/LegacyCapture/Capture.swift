@@ -571,6 +571,11 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     public var secureFields: (CaptureMaskScope) -> CaptureMaskVerdict = { _ in
         .hold(CaptureMaskHold(reason: .cannotMask, detail: "frame held: no password-field mask installed"))
     }
+    /// Told, before the mask is asked about it, that a frame shows new
+    /// pixels (a change, or the first frame of a stream): password-field
+    /// checks made before this moment no longer speak for the picture. Also
+    /// for frames that end up held. Runs on the capture queue.
+    public var contentChanged: () -> Void = {}
     /// The last reason frames were held, so the log says it once per change.
     var lastHold: CaptureMaskHold?
     /// When the current hold began (session clock), and whether it was
@@ -712,6 +717,9 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
 
     func emit(_ pb: CVPixelBuffer, width: Int, height: Int, changed: [Int]?, area: DisplayGeometry, captured: Double? = nil) {
         guard !stopped else { return }
+        // Only a heartbeat (an empty change) shows the same picture as before;
+        // an unknown change counts as new pixels.
+        if changed?.isEmpty != true { contentChanged() }
         let jpeg: Data?
         var windows: Int?
         if options.guardsFrames {

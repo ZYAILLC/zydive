@@ -56,6 +56,7 @@ enum FixtureCapture {
 
 /// Lets every frame through unmasked (FixtureApp only, in tests).
 struct NoPasswordFields: FrameMasker {
+    func contentChanged() {}
     func verdict(_ scope: FrameMaskScope) -> FrameMaskVerdict { .mask([]) }
 }
 
