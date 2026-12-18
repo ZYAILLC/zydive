@@ -62,6 +62,7 @@ import TestSupport
 
         let outcome = await rig.ptt.keyUp()
         #expect(outcome == .heard("Open Safari", reachedTimeLimit: false))
+        #expect(await rig.events.waitForOutcomes())
         #expect(rig.events.outcomes == [.heard("Open Safari", reachedTimeLimit: false)])
     }
 
@@ -127,6 +128,7 @@ import TestSupport
         #expect(outcome == .nothingHeard)
         #expect(outcome?.request == nil)
         #expect(rig.recognizer.session == nil)
+        #expect(await rig.events.waitForOutcomes())
         #expect(rig.events.outcomes == [.nothingHeard])
         // A recognizer that becomes ready late is shut down, not left running.
         rig.recognizer.becomeReady()
@@ -176,6 +178,7 @@ import TestSupport
         for _ in 0..<2_000 where !late.cancelled { await Task.yield() }
         #expect(late.cancelled)
         #expect(late.fed.isEmpty)
+        #expect(await rig.events.waitForOutcomes())
         #expect(rig.events.outcomes == [.cancelled])
     }
 

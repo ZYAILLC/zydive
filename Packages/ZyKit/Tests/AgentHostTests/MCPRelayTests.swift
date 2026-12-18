@@ -21,6 +21,9 @@ import Testing
             pipe(&a)
             pipe(&b)
             pipe(&e)
+            // The helper ignores SIGPIPE; a write to a pipe whose reader is
+            // gone must fail here too instead of ending the test process.
+            for fd in [a[1], b[1], e[1]] { _ = fcntl(fd, F_SETNOSIGPIPE, 1) }
             input = (a[0], a[1])
             output = (b[0], b[1])
             let (inRead, outWrite, errWrite, errRead) = (a[0], b[1], e[1], e[0])

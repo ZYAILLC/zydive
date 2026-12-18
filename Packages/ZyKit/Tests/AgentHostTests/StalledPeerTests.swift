@@ -155,6 +155,10 @@ import Testing
         var p: [Int32] = [-1, -1]
         #expect(socketpair(AF_UNIX, SOCK_STREAM, 0, &p) == 0)
         defer { close(p[1]) }
+        // As the listener does for every accepted socket: a write racing the
+        // close below must fail, not raise SIGPIPE in the test process.
+        var on: Int32 = 1
+        setsockopt(p[0], SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
         let connection = SocketConnection(fd: p[0], maxPending: 256 << 10)
         let chunk = Data(repeating: 0x41, count: 64 << 10)
         var refused = false

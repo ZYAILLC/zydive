@@ -92,12 +92,15 @@ final class OutgoingWriter: @unchecked Sendable {
         let first = !closed
         closed = true
         queue = []
-        condition.signal()
-        condition.unlock()
-        if first, wake.write >= 0 {
+        // Under the lock: once the writer has ended it closes the wake pipe,
+        // and a write then would hit a closed (or reused) descriptor. The
+        // pipe is non-blocking, so this never waits.
+        if first, !ended, wake.write >= 0 {
             var byte: UInt8 = 1
             _ = Darwin.write(wake.write, &byte, 1)
         }
+        condition.signal()
+        condition.unlock()
     }
 
     var isClosed: Bool {
@@ -132,9 +135,9 @@ final class OutgoingWriter: @unchecked Sendable {
         closed = true
         queue = []
         pending = 0
-        condition.unlock()
         if wake.read >= 0 { Darwin.close(wake.read) }
         if wake.write >= 0 { Darwin.close(wake.write) }
+        condition.unlock()
         onEnd(failed)
     }
 
