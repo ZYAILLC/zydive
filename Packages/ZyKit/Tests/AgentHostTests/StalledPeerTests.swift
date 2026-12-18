@@ -12,10 +12,16 @@ import Testing
 @Suite(.serialized) struct StalledPeerTests {
     /// A tool connected over the socket that sends but never reads.
     final class DeafClient: @unchecked Sendable {
+        /// The socket, closed once by `deinit`, after the drain thread let go of it.
         let fd: Int32
+        /// Signalled when the drain thread is done with `fd`.
+        private let drains = Locked<[DispatchSemaphore]>([])
 
         init(path: String) throws {
-            fd = socket(AF_UNIX, SOCK_STREAM, 0)
+            let s = socket(AF_UNIX, SOCK_STREAM, 0)
+            // Nothing to close yet: a throw before `fd` is set runs no deinit.
+            guard s >= 0 else { throw MiniClient.Failure.socket(errno) }
+            fd = s
             var on: Int32 = 1
             setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
             // As small a receive buffer as the system allows: the reply
@@ -32,10 +38,15 @@ import Testing
                     connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
                 }
             }
+            // deinit closes `fd`.
             guard rc == 0 else { throw MiniClient.Failure.connect(errno) }
         }
 
-        deinit { close(fd) }
+        deinit {
+            shutdown(fd, SHUT_RDWR)
+            for done in drains.withLock({ $0 }) { done.wait() }
+            close(fd)
+        }
 
         func send(_ object: [String: Any]) {
             var data = try! JSONSerialization.data(withJSONObject: object)
@@ -64,7 +75,10 @@ import Testing
             var tv = timeval(tv_sec: 0, tv_usec: 200_000)
             setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
             let ended = Locked(false)
+            let done = DispatchSemaphore(value: 0)
+            drains.withLock { $0.append(done) }
             let thread = Thread {
+                defer { done.signal() }
                 var chunk = [UInt8](repeating: 0, count: 65536)
                 let end = Date().addingTimeInterval(seconds)
                 while Date() < end {

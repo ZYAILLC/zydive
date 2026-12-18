@@ -76,6 +76,7 @@ final class FakeMaskMac: @unchecked Sendable {
 
     /// The mask on a fake Mac. `vaults`: pids whose bundle id is on the never-look list.
     func mask(_ mac: FakeMaskMac, vaults: Set<pid_t> = [], focus: SecureFieldMask.FocusedField = .none,
+              environment: PasswordMask.Environment? = nil,
               log: @escaping @Sendable (String) -> Void = { _ in }) -> (PasswordMask, NeverLookGuard) {
         let guardian = NeverLookGuard(list: NeverLookList(bundleIDs: [Self.vaultID]), registry: ExcludedProcesses(),
                                       running: { [] }, lookup: { vaults.contains($0) ? Self.vaultID : "com.example.\($0)" },
@@ -84,7 +85,7 @@ final class FakeMaskMac: @unchecked Sendable {
         f.trusted = { true }
         f.now = { mac.state.withLock { $0.now } }
         f.focused = { _ in focus }
-        return (PasswordMask(focus: f, neverLook: guardian, environment: mac.environment, log: log), guardian)
+        return (PasswordMask(focus: f, neverLook: guardian, environment: environment ?? mac.environment, log: log), guardian)
     }
 
     func rects(_ v: FrameMaskVerdict) -> [CGRect]? {
@@ -100,10 +101,10 @@ final class FakeMaskMac: @unchecked Sendable {
 
     // MARK: Front and target apps
 
-    /// The target works in the background behind the front app: frames wait
-    /// until both have been scanned, then the target's password field (in
-    /// the part of its window that shows) is blacked out.
-    @Test func framesWaitForTheFrontAndTheBackgroundTarget() {
+    /// The target works in the background behind the front app: both are
+    /// scanned before the frame goes on (front first, then the target), and
+    /// the target's password field is blacked out on that very frame.
+    @Test func theFrontAndTheBackgroundTargetAreScannedBeforeTheFrameGoesOn() {
         let mac = FakeMaskMac()
         let field = CGRect(x: 520, y: 120, width: 160, height: 24)
         mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)])  // front app, in front
@@ -111,23 +112,32 @@ final class FakeMaskMac: @unchecked Sendable {
         let (m, _) = mask(mac)
         m.setTarget(mac.target(20))
 
-        #expect(m.verdict(.screen(front: 10)) == .hold(.cannotMask, detail: Self.notYet))
-        #expect(mac.runScans(max: 1) == 1)
-        #expect(m.verdict(.screen(front: 10)) == .hold(.cannotMask, detail: Self.notYet), "the target is not scanned yet")
-        mac.runScans()
+        m.contentChanged()
+        #expect(rects(m.verdict(.screen(front: 10))) == [field])
         #expect(mac.scanned == [10, 20], "front first, then the target")
-        let out = rects(m.verdict(.screen(front: 10)))
-        #expect(out == [field])
+        #expect(mac.queuedCount == 0, "never left to a background scan")
     }
 
-    /// Without a target only the front app is waited for.
-    @Test func withoutATargetOnlyTheFrontAppIsWaitedFor() {
+    /// Without a target only the front app is scanned.
+    @Test func withoutATargetOnlyTheFrontAppIsScanned() {
         let mac = FakeMaskMac()
         mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)])
         let (m, _) = mask(mac)
-        #expect(m.verdict(.screen(front: 10)) == .hold(.cannotMask, detail: Self.notYet))
-        mac.runScans()
         #expect(m.verdict(.screen(front: 10)) == .mask([]))
+        #expect(mac.scanned == [10])
+    }
+
+    /// A front app whose process cannot be told (its start time cannot be
+    /// read) cannot be scanned: every frame is held.
+    @Test func aFrontAppThatCannotBeScannedHoldsEveryFrame() {
+        let mac = FakeMaskMac()
+        mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)])
+        mac.update { $0.started[10] = nil }
+        let (m, _) = mask(mac)
+        for _ in 0..<3 {
+            #expect(m.verdict(.screen(front: 10)) == .hold(.cannotMask, detail: Self.notYet))
+        }
+        #expect(mac.scanned.isEmpty)
     }
 
     /// A target whose process is gone (its pid now names another process)
@@ -143,37 +153,122 @@ final class FakeMaskMac: @unchecked Sendable {
         #expect(mac.scanned == [10])
     }
 
-    /// The front and target apps are scanned again after half a second; the
-    /// last result keeps frames flowing meanwhile, and a field that appears
-    /// is blacked out once the rescan lands.
-    @Test func theFrontAppIsRescannedWhileFramesKeepFlowing() {
+    // MARK: The scan must be current for the picture
+
+    /// The regression behind a web password field that once reached the
+    /// model unmasked: the front app was scanned, then its web page showed a
+    /// password field. The next picture (the capture reports the change)
+    /// gets a new scan first, with no time passing at all, so the field is
+    /// black on it. The old scan, a moment old, never speaks for it.
+    @Test func aFieldThatAppearsAfterTheLastScanIsBlackOnTheNextPicture() {
         let mac = FakeMaskMac()
-        mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)])
+        mac.run(10, [CGRect(x: 0, y: 0, width: 800, height: 600)])
         let (m, _) = mask(mac)
-        _ = m.verdict(.screen(front: 10))
-        mac.runScans()
+        m.contentChanged()
         #expect(m.verdict(.screen(front: 10)) == .mask([]))
-        #expect(mac.queuedCount == 0, "fresh: no rescan yet")
-        let field = CGRect(x: 10, y: 10, width: 100, height: 20)
-        mac.update { $0.fields[10] = [field] }
-        mac.advance(0.5)
-        #expect(m.verdict(.screen(front: 10)) == .mask([]), "the old result while the rescan runs")
-        #expect(mac.queuedCount == 1)
-        mac.runScans()
+        let field = CGRect(x: 100, y: 200, width: 180, height: 24)
+        mac.update { $0.fields[10] = [field] }  // the page loaded
+        m.contentChanged()
+        #expect(m.verdict(.screen(front: 10)) == .mask([field]))
+        #expect(mac.scanned == [10, 10])
+    }
+
+    /// A scan that was under way when the screen changed read the screen
+    /// from before the change: it does not count for the new picture. The
+    /// page loads while the scan walks it (controlled by the fake scan): the
+    /// scan finds nothing, the frame is held, and the next one is scanned
+    /// again and black where the field is.
+    @Test func aScanThatStartedBeforeTheChangeDoesNotSpeakForIt() {
+        let mac = FakeMaskMac()
+        mac.run(10, [CGRect(x: 0, y: 0, width: 800, height: 600)])
+        let field = CGRect(x: 100, y: 200, width: 180, height: 24)
+        let box = Mutex<PasswordMask?>(nil)
+        let loads = Mutex(true)
+        var env = mac.environment
+        let scan = env.scan
+        env.scan = { pid in
+            let found = scan(pid)
+            // The page shows its field right after the walk passed it.
+            if loads.withLock({ let first = $0; $0 = false; return first }) {
+                mac.update { $0.fields[10] = [field] }
+                box.withLock { $0 }?.contentChanged()
+            }
+            return found
+        }
+        let (m, _) = mask(mac, environment: env)
+        box.withLock { $0 = m }
+        m.contentChanged()
+        guard case .hold(.cannotMask, let detail) = m.verdict(.screen(front: 10)) else {
+            Issue.record("a scan overtaken by a change must not clear the frame")
+            return
+        }
+        #expect(detail.contains("since the screen changed"))
         #expect(m.verdict(.screen(front: 10)) == .mask([field]))
     }
 
-    /// The same pid under a new process (the app was relaunched) is a new
-    /// app: frames wait for its scan again.
-    @Test func aRelaunchedFrontAppIsScannedAgainBeforeFramesFlow() {
+    /// The same picture again (a heartbeat: no change reported) uses the
+    /// scan made for it while it is under `requiredTTL` old; past that the
+    /// front app is scanned again before the frame, and a field it shows by
+    /// then is blacked out.
+    @Test func anUnchangedPictureReusesTheScanUntilItIsTooOld() {
         let mac = FakeMaskMac()
         mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)])
         let (m, _) = mask(mac)
-        _ = m.verdict(.screen(front: 10))
-        mac.runScans()
+        m.contentChanged()
         #expect(m.verdict(.screen(front: 10)) == .mask([]))
-        mac.update { $0.started[10] = Date(timeIntervalSince1970: 1_900_000_000) }
-        #expect(m.verdict(.screen(front: 10)) == .hold(.cannotMask, detail: Self.notYet))
+        mac.advance(0.5)
+        #expect(m.verdict(.screen(front: 10)) == .mask([]))
+        #expect(mac.scanned == [10], "half a second old, nothing changed: no rescan")
+        let field = CGRect(x: 10, y: 10, width: 100, height: 20)
+        mac.update { $0.fields[10] = [field] }
+        mac.advance(0.1)
+        #expect(m.verdict(.screen(front: 10)) == .mask([field]))
+        #expect(mac.scanned == [10, 10])
+        #expect(mac.queuedCount == 0, "the front app is never left to a background scan")
+    }
+
+    /// The real walk (`SecureFieldMask.scanTree`) over a fake Accessibility
+    /// tree of a browser window whose page loads between two pictures: the
+    /// first picture shows the empty page, the second the page with its
+    /// password field, which is black on it.
+    @Test func aWebPageThatLoadsAPasswordFieldIsBlackOnTheFirstPictureShowingIt() {
+        let tree = SecureFieldWebFocusTests.Tree()
+        tree.role[2] = .value("AXWindow")
+        tree.role[3] = .value("AXWebArea")
+        tree.kids[2] = .value([3])
+        tree.kids[3] = .value([])  // still loading
+        let mac = FakeMaskMac()
+        mac.run(10, [CGRect(x: 0, y: 0, width: 800, height: 600)])
+        var env = mac.environment
+        env.scan = { _ in SecureFieldMask.scanTree(1, tree.ops, windows: { _ in [2] }) }
+        let (m, _) = mask(mac, environment: env)
+        m.contentChanged()
+        #expect(m.verdict(.screen(front: 10)) == .mask([]))
+        // The page is built: a form with a user name and a password field.
+        let password = CGRect(x: 120, y: 260, width: 220, height: 28)
+        tree.role[4] = .value("AXGroup")
+        tree.kids[3] = .value([4])
+        tree.kids[4] = .value([5, 6])
+        tree.field(5, secure: false, at: CGRect(x: 120, y: 220, width: 220, height: 28))
+        tree.field(6, secure: true, at: password)
+        m.contentChanged()
+        #expect(m.verdict(.screen(front: 10)) == .mask([password]))
+    }
+
+    /// The same pid under a new process (the app was relaunched) is a new
+    /// app: its old scan does not count, it is scanned again first.
+    @Test func aRelaunchedFrontAppIsScannedAgainBeforeTheFrame() {
+        let mac = FakeMaskMac()
+        mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)])
+        let (m, _) = mask(mac)
+        #expect(m.verdict(.screen(front: 10)) == .mask([]))
+        let field = CGRect(x: 10, y: 10, width: 100, height: 20)
+        mac.update {
+            $0.started[10] = Date(timeIntervalSince1970: 1_900_000_000)
+            $0.fields[10] = [field]
+        }
+        #expect(m.verdict(.screen(front: 10)) == .mask([field]))
+        #expect(mac.scanned == [10, 10])
     }
 
     /// A focus that cannot be checked holds the frame before anything is scanned.
@@ -214,9 +309,7 @@ final class FakeMaskMac: @unchecked Sendable {
         let field = CGRect(x: 450, y: 400, width: 100, height: 20)
         mac.run(30, [other], fields: [field])
         let (m, _) = mask(mac)
-        _ = m.verdict(.screen(front: 10))
-        mac.runScans(max: 1)  // the front app only
-        let before = rects(m.verdict(.screen(front: 10))) ?? []
+        let before = rects(m.verdict(.screen(front: 10))) ?? []  // the front app is scanned, the other not yet
         // The part the front window hides is not blacked out (it shows the front window).
         let shown = VisibleWindows.subtract([front], from: other) ?? []
         #expect(shown.allSatisfy { covers(before, $0) })
@@ -243,12 +336,12 @@ final class FakeMaskMac: @unchecked Sendable {
         mac.advance(0.2)
         _ = m.verdict(.screen(front: 10))
         #expect(mac.queuedCount == 0)
-        // Past it: the front app (stale) first, then one other app, the one scanned longest ago.
+        // Past it: the front app (too old) first, then one other app, the one scanned longest ago.
         mac.advance(0.4)
         _ = m.verdict(.screen(front: 10))
         mac.runScans()
         #expect(Array(mac.scanned.dropFirst(4)) == [10, 40])
-        mac.advance(0.5)
+        mac.advance(0.6)
         _ = m.verdict(.screen(front: 10))
         mac.runScans()
         #expect(Array(mac.scanned.dropFirst(6)) == [10, 50], "40 was rescanned last time: 50 is now the oldest")
@@ -292,9 +385,8 @@ final class FakeMaskMac: @unchecked Sendable {
         mac.run(10, [CGRect(x: 0, y: 0, width: 400, height: 300)], fields: [field])
         mac.run(30, [CGRect(x: 0, y: 0, width: 800, height: 600)], fields: [CGRect(x: 1, y: 1, width: 5, height: 5)])
         let (m, _) = mask(mac)
-        #expect(m.verdict(.app(10)) == .hold(.cannotMask, detail: Self.notYet))
-        mac.runScans()
         #expect(m.verdict(.app(10)) == .mask([field]))
+        mac.runScans()
         #expect(mac.scanned == [10])
     }
 

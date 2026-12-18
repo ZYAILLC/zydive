@@ -350,6 +350,58 @@ final class UpdateLog: Sendable {
         #expect(!audio.microphoneOpen)
     }
 
+    /// Esc twice (or Stop) while the island still shows "connecting": the
+    /// stop reaches the conversation before the connection is up, so the
+    /// backend is closed at once, the microphone never opens, and the
+    /// conversation ends as stopped once the connect returns.
+    @Test(arguments: [false, true])
+    func theStopSwitchWhileConnectingEndsItBeforeTheMicrophoneOpens(connectFailsAfterwards: Bool) async throws {
+        let rig = LiveRig()
+        let backend = RunnerBackend(holdConnect: true, refuse: connectFailsAfterwards)
+        let audio = FakeAudioPort()
+        let runner = LiveRunner(
+            conversation: LiveConversation(backend: backend, toolbox: rig.toolbox), audio: audio, frames: rig.frames,
+            clock: rig.clock)
+        let log = UpdateLog(runner.updates)
+        let starting = Task { try await runner.start() }
+        #expect(await realTimeUntil { backend.state.withLock { $0.connects == 1 } })
+        await rig.stopSwitch.trip(.stopButton)?.value
+        // The stop reached the conversation while it was connecting.
+        #expect(await realTimeUntil { backend.closed }, "the backend is closed while connecting")
+        #expect(await backend.releaseConnect())
+        await #expect(throws: Never.self) { try await starting.value }
+        #expect(await realTimeUntil { log.ended != nil })
+        #expect(log.ended == .stopped)
+        #expect(await runner.endedBy == .stopped)
+        #expect(audio.state.withLock { $0.started.isEmpty }, "the microphone never opened")
+        #expect(!audio.microphoneOpen)
+        #expect(backend.closed)
+        #expect(await !runner.isRunning)
+        // Nothing is sent afterwards, not even a screen frame.
+        await rig.show(TargetFixtures.mailEnglish)
+        try await Task.sleep(nanoseconds: 20_000_000)
+        #expect(backend.frames.isEmpty && backend.audio.isEmpty)
+        #expect(!log.all.contains { if case .connected = $0 { true } else { false } })
+    }
+
+    /// A stop switch that already tripped (and was not rearmed) never lets a
+    /// conversation connect at all.
+    @Test func aTrippedStopSwitchNeverConnects() async throws {
+        let rig = LiveRig()
+        await rig.stopSwitch.trip(.stopButton)?.value
+        let backend = RunnerBackend()
+        let audio = FakeAudioPort()
+        let runner = LiveRunner(
+            conversation: LiveConversation(backend: backend, toolbox: rig.toolbox), audio: audio, frames: nil,
+            clock: rig.clock)
+        let log = UpdateLog(runner.updates)
+        try await runner.start()
+        #expect(await realTimeUntil { log.ended == .stopped })
+        #expect(backend.state.withLock { $0.connects } == 0)
+        #expect(audio.state.withLock { $0.started.isEmpty })
+        #expect(backend.closed)
+    }
+
     // MARK: what goes to the vendor
 
     @Test func theMicrophoneGoesToTheVendorInOrderAtItsRates() async throws {
@@ -377,6 +429,26 @@ final class UpdateLog: Sendable {
         try await Task.sleep(nanoseconds: 20_000_000)
         #expect(r.backend.frames == [1, 2])
         await r.runner.end()
+    }
+
+    /// The frame already in the store when the conversation starts goes
+    /// through the same check as every later one: while capture is held it
+    /// is not sent; the next frame after the hold is.
+    @Test func theFirstFrameIsNotSentWhileCaptureIsHeld() async throws {
+        let rig = LiveRig()
+        await rig.show(TargetFixtures.mailEnglish)
+        await rig.frames.ingest(.held(.cannotMask))
+        let backend = RunnerBackend()
+        let runner = LiveRunner(
+            conversation: LiveConversation(backend: backend, toolbox: rig.toolbox), audio: FakeAudioPort(), frames: rig.frames,
+            clock: rig.clock)
+        try await runner.start()
+        try await Task.sleep(nanoseconds: 30_000_000)
+        #expect(backend.frames.isEmpty, "held: the frame already there is not sent")
+        #expect(await runner.metrics.framesSent == 0)
+        await rig.show(TargetFixtures.mailEnglish)  // a new frame: the hold is over
+        #expect(await realTimeUntil { backend.frames == [2] })
+        await runner.end()
     }
 
     @Test func reconnectingCutsTheVoiceAndIsReported() async throws {

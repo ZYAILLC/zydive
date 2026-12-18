@@ -69,7 +69,14 @@ public actor LiveConversation {
     /// listening. Throws what the backend's `connect` throws (no consent,
     /// no key, refused).
     public func start() async throws {
+        guard !closed else { return }
         try await backend.connect(instructions: LiveTools.instructions, tools: LiveTools.specs)
+        // Closed while connecting (the stop switch, End): nothing starts, and
+        // the backend that just connected is closed again.
+        guard !closed else {
+            await backend.close()
+            return
+        }
         let events = backend.events
         let toolEvents = toolbox.events
         let notes = toolbox.notes
@@ -96,8 +103,12 @@ public actor LiveConversation {
         ]
     }
 
+    /// True once the conversation ended (`close()`, the stop switch, the vendor).
+    public var isClosed: Bool { closed }
+
     /// Lets the process-wide stop end the conversation in its last stage
     /// (after keys were released, requests and confirmations cancelled).
+    /// Attach it before `start()`, so a stop while connecting ends it too.
     public func attachStopSwitch() {
         guard stopToken == nil, let s = toolbox.wiring.stopSwitch else { return }
         stopToken = s.register(.stopAgents) { [weak self] in await self?.close() }

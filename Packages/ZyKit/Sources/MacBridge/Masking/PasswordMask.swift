@@ -13,21 +13,29 @@ import Synchronization
 ///   being off are judged by `SecureFieldMask` (carried over unchanged): a
 ///   focused password field is blacked out, and a focus that cannot be
 ///   checked holds the frame.
-/// - Other password fields come from background scans (bounded by element
-///   count and time). The whole screen scans the front app, the target app
-///   (`setTarget`), and every other app with a visible window, the others in
-///   turn by visible area, largest first. Frames are held until the front and
-///   target apps have been scanned; another app's windows are blacked out
-///   where they show until its first scan is done.
+/// - Other password fields come from scans (bounded by element count and
+///   time). The whole screen scans the front app, the target app
+///   (`setTarget`), and every other app with a visible window.
+/// - The front and target apps' scan must be current for the frame: started
+///   after the capture last saw the screen change (`contentChanged`) and at
+///   most `Settings.requiredTTL` before the frame. Otherwise they are scanned
+///   again right then, before the frame goes on, and a frame whose scan still
+///   is not current is held. A scan that started before a password field
+///   appeared (a web page that just loaded) never speaks for a picture that
+///   shows the field.
+/// - The other visible apps are scanned in the background, in turn by
+///   visible area, largest first; another app's windows are blacked out where
+///   they show until its first scan is done.
 /// - Never-look apps are never scanned or probed. On the whole screen their
 ///   windows are blacked out where no other window covers them (the capture
 ///   filter also leaves them out); a window of one found before the registry
 ///   knew it holds the frame. Sharing one of them as the single app holds
 ///   every frame.
 public final class PasswordMask: FrameMasker {
-    /// Timing of the background scans. Initial values, adjustable after measuring.
+    /// Timing of the scans. Initial values, adjustable after measuring.
     public struct Settings: Sendable {
-        /// The front and target apps are scanned again after this long (s).
+        /// A scan of the front or target app speaks for a frame at most this
+        /// long after it started, and only while the screen did not change (s).
         public var requiredTTL = 0.5
         /// The other visible apps take turns: at most one rescan this often (s).
         public var rotation = 0.5
@@ -83,16 +91,22 @@ public final class PasswordMask: FrameMasker {
     }
 
     private struct Entry {
+        /// The scanned process's start time.
         var started: Date
+        /// When the scan started (not when it ended): what it read is at
+        /// least this old.
         var at: Double
+        /// `State.content` when the scan started.
+        var content: UInt64
         var rects: [CGRect]
     }
 
     private struct State {
         var target: TargetProcess?
         var cache: [pid_t: Entry] = [:]
-        /// What the last frame needed scanned: front and target, then the others by visible area.
-        var required: [pid_t] = []
+        /// Counts the screen changes the capture reported.
+        var content: UInt64 = 0
+        /// The other visible apps of the last frame, by visible area.
         var others: [pid_t] = []
         var scanning = false
         var lastRotation = -Double.infinity
@@ -145,6 +159,10 @@ public final class PasswordMask: FrameMasker {
     }
 
     // MARK: The verdict
+
+    public func contentChanged() {
+        state.withLock { $0.content &+= 1 }
+    }
 
     public func verdict(_ scope: FrameMaskScope) -> FrameMaskVerdict {
         serial.withLock { _ in decide(scope) }
@@ -208,30 +226,41 @@ public final class PasswordMask: FrameMasker {
         }
     }
 
-    /// The frame's mask from the scans: held while a required app has no
-    /// scan of its current process yet; another app's visible parts are
-    /// blacked out until its first scan. Starts the next scan.
+    /// The frame's mask from the scans. The front and target apps
+    /// (`required`) are scanned now unless their last scan is current; the
+    /// frame is held while one of them still has no current scan. Another
+    /// app's visible parts are blacked out until its first scan. Starts the
+    /// next background scan of the other apps.
     private func scanned(required: [pid_t], others: [pid_t], fields: [CGRect], unscanned: [pid_t: [CGRect]]) -> FrameMaskVerdict {
         let starts = Dictionary(uniqueKeysWithValues: (required + others).map { ($0, env.started($0)) })
-        let now = env.now()
+        let frameAt = env.now()
+        func current(_ s: State, _ pid: pid_t) -> Entry? {
+            guard let e = s.cache[pid], let started = starts[pid] ?? nil, e.started == started else { return nil }
+            return e
+        }
+        func fresh(_ s: State, _ pid: pid_t) -> Bool {
+            guard let e = current(s, pid) else { return false }
+            return e.content == s.content && frameAt - e.at <= settings.requiredTTL
+        }
+        for pid in required where !state.withLock({ fresh($0, pid) }) {
+            if let started = starts[pid] ?? nil { scan(pid, started: started) }
+        }
         let verdict: FrameMaskVerdict = state.withLock { s in
-            s.required = required
             s.others = others
             let seen = Set(required + others)
-            s.cache = s.cache.filter { seen.contains($0.key) || now - $0.value.at < settings.forgetAfter }
-            func current(_ pid: pid_t) -> Entry? {
-                guard let e = s.cache[pid], let started = starts[pid] ?? nil, e.started == started else { return nil }
-                return e
-            }
+            s.cache = s.cache.filter { seen.contains($0.key) || frameAt - $0.value.at < settings.forgetAfter }
             var out = fields
             for pid in required {
-                guard let e = current(pid) else {
+                guard let e = current(s, pid) else {
                     return .hold(.cannotMask, detail: "frame held: the front or target app has not been checked for password fields yet")
+                }
+                guard fresh(s, pid) else {
+                    return .hold(.cannotMask, detail: "frame held: the front or target app was not checked for password fields since the screen changed")
                 }
                 out += e.rects
             }
             for pid in others {
-                out += current(pid)?.rects ?? unscanned[pid] ?? []
+                out += current(s, pid)?.rects ?? unscanned[pid] ?? []
             }
             return .mask(out)
         }
@@ -239,10 +268,32 @@ public final class PasswordMask: FrameMasker {
         return verdict
     }
 
-    /// Starts the next background scan when none runs: a required app with
-    /// no scan, then another app with none (largest first), then a required
-    /// app whose scan is older than `requiredTTL`, then, once per
-    /// `rotation`, the other app scanned longest ago.
+    /// Scans `pid` (process instance `started`) and keeps the result unless
+    /// a scan that started later already landed. Runs on the caller's
+    /// thread: the front and target apps on the capture queue, the others
+    /// in the background.
+    private func scan(_ pid: pid_t, started: Date) {
+        // The change count and the time before anything is read: a change
+        // reported while the scan runs makes it stale.
+        let (at, since) = state.withLock { s in (env.now(), s.content) }
+        let found = env.scan(pid)
+        let first = state.withLock { s -> Bool in
+            if let old = s.cache[pid], old.started == started, old.at > at {
+                // A newer scan landed meanwhile: keep it.
+            } else {
+                s.cache[pid] = Entry(started: started, at: at, content: since, rects: found.rects)
+            }
+            return found.capped && s.cappedLogged.insert(pid).inserted
+        }
+        if first {
+            log("password scan of pid \(pid) stopped at its limit (1500 elements or 0.3 s): password fields past it are not hidden")
+        }
+    }
+
+    /// Starts the next background scan when none runs: another visible app
+    /// with no scan (largest first), then, once per `rotation`, the one
+    /// scanned longest ago. The front and target apps are not scanned here:
+    /// each frame scans them when it needs to.
     private func pump() {
         let now = env.now()
         let next: (pid_t, Date)? = state.withLock { s in
@@ -252,9 +303,7 @@ public final class PasswordMask: FrameMasker {
                 return now - e.at
             }
             var pick: pid_t?
-            if let p = s.required.first(where: { age($0) == nil }) ?? s.others.first(where: { age($0) == nil }) {
-                pick = p
-            } else if let p = s.required.first(where: { (age($0) ?? .infinity) >= settings.requiredTTL }) {
+            if let p = s.others.first(where: { age($0) == nil }) {
                 pick = p
             } else if now - s.lastRotation >= settings.rotation,
                       let p = s.others.filter({ (age($0) ?? .infinity) >= settings.rotation }).max(by: { age($0)! < age($1)! }) {
@@ -267,15 +316,8 @@ public final class PasswordMask: FrameMasker {
         }
         guard let (pid, started) = next else { return }
         env.background { [self] in
-            let found = env.scan(pid)
-            let first = state.withLock { s -> Bool in
-                s.cache[pid] = Entry(started: started, at: env.now(), rects: found.rects)
-                s.scanning = false
-                return found.capped && s.cappedLogged.insert(pid).inserted
-            }
-            if first {
-                log("password scan of pid \(pid) stopped at its limit (1500 elements or 0.3 s): password fields past it are not hidden")
-            }
+            scan(pid, started: started)
+            state.withLock { $0.scanning = false }
             pump()
         }
     }

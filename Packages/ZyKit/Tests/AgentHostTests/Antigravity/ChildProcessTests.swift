@@ -17,13 +17,16 @@ import Testing
     }
 
     @Test func itGetsOnlyItsEnvironmentFolderAndPipes() async throws {
-        // A descriptor of this process without close-on-exec, moved to a
-        // number nothing else uses, must not reach the child.
+        // A descriptor of this process without close-on-exec, at a high
+        // number, must not reach the child. F_DUPFD takes the lowest free
+        // number from 77 up: never one another test is using (dup2 onto a
+        // fixed number would close and replace that test's socket).
         let opened = open("/dev/null", O_RDONLY)
-        let fd = dup2(opened, 77)
+        #expect(opened >= 0)
+        let fd = fcntl(opened, F_DUPFD, 77)
         close(opened)
-        #expect(fd == 77)
-        defer { close(fd) }
+        #expect(fd >= 77)
+        defer { if fd >= 0 { close(fd) } }
         let dir = FileManager.default.temporaryDirectory.path(percentEncoded: false)
         let script = """
             import os, sys

@@ -763,34 +763,43 @@ public final class SecureFieldMask: @unchecked Sendable {
         // Our native windows need no Chromium flag, and main (where our own
         // scan runs, #1280) stays off the lock held while setting it.
         if pid != getpid() { enableManualAccessibility(pid: pid) }
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, messagingTimeout)
-        let end = ProcessInfo.processInfo.systemUptime + deadline
-        func late() -> Bool { ProcessInfo.processInfo.systemUptime >= end }
+        return scanTree(AXUIElementCreateApplication(pid), liveAX, windows: { elements($0, kAXWindowsAttribute) },
+                        maxNodes: maxNodes, deadline: deadline)
+    }
+
+    /// The walk behind `scanSecure`, with the Accessibility reads as `ax` so
+    /// a fake tree can stand in for an app. Starts from `windows(app)`; web
+    /// areas are walked before their siblings; nothing under a password
+    /// field is read.
+    static func scanTree<E>(_ app: E, _ ax: AXOps<E>, windows: (E) -> [E], maxNodes: Int = 1500,
+                            deadline: Double = 0.3) -> Scan {
+        ax.setTimeout(app)
+        let end = ax.now() + deadline
+        func late() -> Bool { ax.now() >= end }
         func text(_ r: AXRead<String>) -> String { if case .value(let s) = r { return s }; return "" }
         var out = Scan(rects: [])
         // (element, role): the role is read when an element is pushed, so web
         // areas can go on top and be walked before their siblings.
-        func tagged(_ els: [AXUIElement]) -> [(AXUIElement, String)] {
-            var tagged: [(AXUIElement, String)] = []
+        func tagged(_ els: [E]) -> [(E, String)] {
+            var tagged: [(E, String)] = []
             for el in els {
                 if late() { out.capped = true; break }
-                AXUIElementSetMessagingTimeout(el, messagingTimeout)
-                tagged.append((el, text(string(el, kAXRoleAttribute))))
+                ax.setTimeout(el)
+                tagged.append((el, text(ax.role(el))))
             }
             return tagged.filter { $0.1 != "AXWebArea" } + tagged.filter { $0.1 == "AXWebArea" }
         }
-        var stack = tagged(elements(app, kAXWindowsAttribute))
+        var stack = tagged(windows(app))
         var seen = 0
         while let (el, role) = stack.popLast() {
             guard seen < maxNodes, !late() else { out.capped = true; break }
             seen += 1
-            if ElementContext.isSecure(role: role, subrole: text(string(el, kAXSubroleAttribute))) {
-                if case .value(let f) = frame(el), [f.origin.x, f.origin.y, f.size.width, f.size.height].allSatisfy(\.isFinite),
+            if ElementContext.isSecure(role: role, subrole: text(ax.subrole(el))) {
+                if case .value(let f) = ax.frame(el), [f.origin.x, f.origin.y, f.size.width, f.size.height].allSatisfy(\.isFinite),
                    f.size.width > 0, f.size.height > 0 { out.rects.append(f) }
                 continue  // nothing under a password field is read
             }
-            stack += tagged(elements(el, kAXChildrenAttribute))
+            if case .value(let kids) = ax.children(el) { stack += tagged(kids) }
         }
         return out
     }

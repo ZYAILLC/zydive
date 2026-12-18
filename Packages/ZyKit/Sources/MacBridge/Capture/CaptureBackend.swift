@@ -28,6 +28,10 @@ public enum FrameMaskVerdict: Equatable, Sendable {
 /// to hold the frame. Called on the capture queue, before encoding: a frame
 /// is never encoded without a verdict.
 public protocol FrameMasker: Sendable {
+    /// The next frame shows new pixels (also the first frame of a stream):
+    /// what was learned about password fields before now may not match it.
+    /// Called on the capture queue before that frame's `verdict`.
+    func contentChanged()
     func verdict(_ scope: FrameMaskScope) -> FrameMaskVerdict
 }
 
@@ -151,6 +155,7 @@ public final class LiveCaptureBackend: CaptureBackend {
             sink.frame(Self.image(f, frontApp: app))
         }
         c.processAlive = { system.isAlive($0) }
+        c.contentChanged = { masker.contentChanged() }
         c.secureFields = { scope in
             switch masker.verdict(FrameMaskScope(scope)) {
             case .mask(let rects): .mask(rects)
