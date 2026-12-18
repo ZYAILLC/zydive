@@ -54,15 +54,6 @@ public struct AppLog: Sendable {
         await event("error", ["code": .code(code), "area": .code(area)])
     }
 
-    /// How the settings were found at start.
-    public func settingsLoaded(_ report: SettingsStore.LoadReport) async {
-        var fields: [String: LogValue] = [
-            "source": .code(report.source.rawValue), "preserved": .int(report.preservedCount),
-        ]
-        if let v = report.storedVersion { fields["version"] = .int(v) }
-        await event("settings_loaded", fields)
-    }
-
     /// The loggable facts of a command: the verb, element numbers, and the
     /// length of any text. Never the text, keys, addresses or labels.
     public static func fields(of command: Command) -> [String: LogValue] {

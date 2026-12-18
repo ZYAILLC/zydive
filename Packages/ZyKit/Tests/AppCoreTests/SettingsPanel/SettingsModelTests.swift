@@ -226,7 +226,6 @@ struct SettingsHarness {
         h.model.setReadAnswersAloud(true)
         h.model.setVoiceIdentifier("com.apple.voice.premium.en-US.Zoe")
         h.model.setSpokenLanguage("zh-Hans")
-        h.model.setMicrophone("BuiltInMicrophoneDevice")
         guard case .voice(let v) = h.sink.last(.voice) else {
             Issue.record("no voice effect")
             return
@@ -234,7 +233,6 @@ struct SettingsHarness {
         #expect(v.readAnswersAloud)
         #expect(v.voiceIdentifier == "com.apple.voice.premium.en-US.Zoe")
         #expect(v.spokenLanguage == "zh-Hans")
-        #expect(v.microphoneUID == "BuiltInMicrophoneDevice")
         #expect(h.saved.voice == v)
     }
 

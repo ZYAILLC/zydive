@@ -295,8 +295,6 @@ public final class OnboardingModel {
         closeOverlay()
     }
 
-    public func showAntigravityHelp() { overlay = .antigravity }
-
     /// Close (or Cancel) on any panel. The typed key goes with it.
     public func closeOverlay() {
         if overlay == .apiKey {

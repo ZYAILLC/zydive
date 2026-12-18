@@ -66,9 +66,6 @@ public final class TaskSupervisor {
     /// The guards are armed for a task.
     public var isGuarding: Bool { active != nil }
 
-    /// The watch state of the task that holds the guards.
-    public var watch: TaskWatchState? { active.flatMap { watches[$0] } }
-
     /// A task (new or continued) is about to begin in `mode`: the guards
     /// are armed now, before its first action. Pass the ticket to `follow`
     /// with the task's events, or to `abandon` when nothing began.

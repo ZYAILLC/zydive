@@ -169,8 +169,6 @@ public final class SettingsModel {
 
     public func setSpokenLanguage(_ language: String?) { update { $0.voice.spokenLanguage = language } }
 
-    public func setMicrophone(_ uid: String?) { update { $0.voice.microphoneUID = uid } }
-
     // MARK: - Shortcuts
 
     /// The shortcut of `action` as it applies: talk never chosen shows the
@@ -209,11 +207,6 @@ public final class SettingsModel {
     public func restoreDefaultShortcuts() {
         shortcutConflicts = [:]
         update { $0.shortcuts = ShortcutSettings() }
-    }
-
-    /// Forgets the refusal shown under a row (the user started recording again).
-    public func dismissShortcutConflict(_ action: ShortcutAction) {
-        shortcutConflicts[action] = nil
     }
 
     // MARK: - Models
