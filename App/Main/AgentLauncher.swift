@@ -26,6 +26,10 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     private let crashRelease: CrashRelease
     private let names: CatalogResolver
     private let readAloud: ReadAloud?
+    private let settingsStore: SettingsStore
+    /// Custom instructions, memory and app notes go with each request as
+    /// context; the user's own requests are remembered (`MemoryPolicy`).
+    private let personal: PersonalData
     private var secureWatch: Task<Void, Never>?
     private var tapRunning = false
     /// The last task's mode (a continued task keeps it).
@@ -42,8 +46,13 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     /// Called when the chosen model cannot be used (no model, consent, sign-in).
     var onSetupProblem: (ModelSetupProblem) -> Void = { _ in }
 
-    init(model: AppModel, effects: SettingsEffectRouter, settings: SettingsStore, neverLook: NeverLookGuard, l10n: L10n) {
+    init(
+        model: AppModel, effects: SettingsEffectRouter, settings: SettingsStore, personal: PersonalData,
+        neverLook: NeverLookGuard, l10n: L10n
+    ) {
         self.model = model
+        settingsStore = settings
+        self.personal = personal
         self.effects = effects
         self.l10n = l10n
         let names = CatalogResolver()
@@ -142,10 +151,12 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         var mode = requested
         if mode == .takeover, !engine.takeover.allowed || !startTap() { mode = .background }
         let models = planningModels(engine.models)
+        let settings = settingsStore.current
         let request = AgentRequest(
             text, mode: mode, language: SpokenLanguage.detect(text) ?? l10n.language.rawValue,
             spoken: nextRequestSpoken, safety: engine.safety, scope: Self.scope(engine.capture.shareScope),
-            models: models)
+            models: models, personal: personal.context(settings: settings))
+        let personalData = personal
         nextRequestSpoken = false
         let (stream, sink) = AsyncStream<EngineEvent>.makeStream(bufferingPolicy: .unbounded)
         let session = session
@@ -159,7 +170,13 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         let ticket = supervisor.begin(mode: mode)
         Task { @MainActor [weak self] in
             switch await session.start(request) {
-            case .started(let events, _):
+            case .started(let events, let route):
+                // Only requests the model plans are remembered, after the
+                // context above was taken; the policy leaves out dry runs,
+                // onboarding and memory turned off.
+                if case .model = route {
+                    personalData.remember(text, origin: .user, mode: mode, settings: settings)
+                }
                 await supervisor.follow(ticket, events) { sink.yield($0) }
             case .toRunningTask:
                 supervisor.abandon(ticket)

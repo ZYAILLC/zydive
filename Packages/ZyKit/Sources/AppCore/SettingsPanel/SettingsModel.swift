@@ -4,9 +4,8 @@ import Foundation
 public enum SettingsPage: String, Hashable, Sendable, CaseIterable {
     case general, models, voice, safety, shortcuts, appNotes, about
 
-    /// The pages shown now. App notes come with the notes themselves; a
-    /// page whose settings do nothing yet is not shown.
-    public static let shown: [SettingsPage] = [.general, .models, .voice, .safety, .shortcuts, .about]
+    /// The pages shown now; a page whose settings do nothing yet is not shown.
+    public static let shown: [SettingsPage] = [.general, .models, .voice, .safety, .shortcuts, .appNotes, .about]
 }
 
 /// What the settings ask of the system: the login item and the system's

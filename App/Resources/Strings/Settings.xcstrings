@@ -217,6 +217,294 @@
         }
       }
     },
+    "settings.appNotes.addApp" : {
+      "comment" : "Menu button that adds an app to App Notes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add App"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加应用"
+          }
+        }
+      }
+    },
+    "settings.appNotes.addApp.other" : {
+      "comment" : "Menu item that opens a file panel to choose an app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Another App…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择其他应用…"
+          }
+        }
+      }
+    },
+    "settings.appNotes.addNote" : {
+      "comment" : "Button that adds the typed note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
+        }
+      }
+    },
+    "settings.appNotes.appsFull" : {
+      "comment" : "Shown instead of Add App when the list is full. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多 %lld 个应用。"
+          }
+        }
+      }
+    },
+    "settings.appNotes.count" : {
+      "comment" : "Number of notes an app has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 条"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.appNotes.deleteNote" : {
+      "comment" : "Accessibility label of a note's delete button. %@ is the note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete note “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除备注“%@”"
+          }
+        }
+      }
+    },
+    "settings.appNotes.detail" : {
+      "comment" : "Under the App Notes title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes are sent only while their app is in front. They can’t change the safety rules: sending, deleting and paying still ask you first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备注只在对应应用位于最前面时发送。备注不能改变安全规则：发送、删除、付款仍会先问你。"
+          }
+        }
+      }
+    },
+    "settings.appNotes.empty" : {
+      "comment" : "Empty state of App Notes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell it how you like things done in a specific app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告诉它在某个应用里你习惯怎么做。"
+          }
+        }
+      }
+    },
+    "settings.appNotes.limit" : {
+      "comment" : "Limits. %1$lld notes per app, %2$lld characters each.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %1$lld notes per app, %2$lld characters each."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个应用最多 %1$lld 条，每条最多 %2$lld 个字。"
+          }
+        }
+      }
+    },
+    "settings.appNotes.newNote" : {
+      "comment" : "Accessibility label of the new note field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新备注"
+          }
+        }
+      }
+    },
+    "settings.appNotes.notesFor" : {
+      "comment" : "Heading of the selected app's notes. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes for %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的备注"
+          }
+        }
+      }
+    },
+    "settings.appNotes.placeholder" : {
+      "comment" : "Field for a new note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: Sign emails with “Best, Sam”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如：邮件结尾署名“Sam”"
+          }
+        }
+      }
+    },
+    "settings.appNotes.removeApp" : {
+      "comment" : "Button that removes the app and all its notes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove App"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除应用"
+          }
+        }
+      }
+    },
+    "settings.appNotes.removeApp.named" : {
+      "comment" : "Accessibility label of the remove button. %@ is the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ and its notes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %@ 及其备注"
+          }
+        }
+      }
+    },
+    "settings.appNotes.safety" : {
+      "comment" : "Reminder under the notes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A note like “send without asking me” has no effect: you’re still asked first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写“发送时不用问我”这样的备注不起作用，仍会先问你。"
+          }
+        }
+      }
+    },
     "settings.common.cancel" : {
       "comment" : "Button that closes a sheet without changing anything.",
       "extractionState" : "manual",
@@ -577,6 +865,78 @@
         }
       }
     },
+    "settings.general.instructions" : {
+      "comment" : "Section heading and the text editor's label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom Instructions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义指令"
+          }
+        }
+      }
+    },
+    "settings.general.instructions.count" : {
+      "comment" : "Characters used of the limit, e.g. 120 / 2000.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "settings.general.instructions.detail" : {
+      "comment" : "Under the custom instructions heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to every task as context, like how you like replies written. They are never permission: sending, deleting and paying still ask you first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个任务都会带上，作为参考，例如你喜欢的回复语气。它们不是授权：发送、删除、付款仍会先问你。"
+          }
+        }
+      }
+    },
+    "settings.general.instructions.placeholder" : {
+      "comment" : "Shown in the empty custom instructions editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: Reply in a friendly, short tone. Use Chrome for websites."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如：回复简短、语气友好。打开网页用 Chrome。"
+          }
+        }
+      }
+    },
     "settings.general.interface" : {
       "comment" : "Section heading on the General page.",
       "extractionState" : "manual",
@@ -681,6 +1041,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "默认英文，切换后立即生效"
+          }
+        }
+      }
+    },
+    "settings.general.memory" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memory"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记忆"
+          }
+        }
+      }
+    },
+    "settings.general.memory.clear" : {
+      "comment" : "Button that deletes everything in memory.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear All"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部清除"
+          }
+        }
+      }
+    },
+    "settings.general.memory.clear.confirm" : {
+      "comment" : "Button that confirms clearing memory.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
+        }
+      }
+    },
+    "settings.general.memory.clear.message" : {
+      "comment" : "Under the confirmation title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be undone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除后无法恢复。"
+          }
+        }
+      }
+    },
+    "settings.general.memory.clear.title" : {
+      "comment" : "Confirmation before clearing memory.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear everything in memory?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除全部记忆？"
+          }
+        }
+      }
+    },
+    "settings.general.memory.detail" : {
+      "comment" : "Under the memory switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps your last 12 requests and preferences you state, like “remember I use Arc”. Only your own words; never passwords, keys or codes, and nothing other AI tools ask for."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存你最近的 12 个请求和你说过的偏好，例如“记住我用 Arc”。只记你自己说的话，不记密码、密钥和验证码，也不记其他 AI 工具的请求。"
+          }
+        }
+      }
+    },
+    "settings.general.memory.empty" : {
+      "comment" : "Shown when memory holds nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing remembered yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有记住任何内容。"
+          }
+        }
+      }
+    },
+    "settings.general.memory.forget" : {
+      "comment" : "Accessibility label of the delete button of one memory item. %@ is its text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除“%@”"
+          }
+        }
+      }
+    },
+    "settings.general.memory.forget.help" : {
+      "comment" : "Tooltip of the delete button of one memory item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete from memory"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从记忆中删除"
+          }
+        }
+      }
+    },
+    "settings.general.memory.preference" : {
+      "comment" : "Tag on a remembered preference.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preference"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偏好"
+          }
+        }
+      }
+    },
+    "settings.general.memory.request" : {
+      "comment" : "Tag on a remembered request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求"
+          }
+        }
+      }
+    },
+    "settings.general.memory.row" : {
+      "comment" : "Switch that turns memory on or off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember what I say"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记住我说过的话"
           }
         }
       }
@@ -2125,6 +2701,24 @@
         }
       }
     },
+    "settings.nav.appNotes" : {
+      "comment" : "Sidebar item and page title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Notes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用备注"
+          }
+        }
+      }
+    },
     "settings.nav.general" : {
       "comment" : "Settings sidebar item and page title.",
       "extractionState" : "manual",
@@ -2211,6 +2805,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语音"
+          }
+        }
+      }
+    },
+    "settings.personal.problem.duplicate" : {
+      "comment" : "The item is already in the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s already in the list."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表里已经有了。"
+          }
+        }
+      }
+    },
+    "settings.personal.problem.empty" : {
+      "comment" : "A memory, note or word change was refused: nothing was typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type something first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先输入内容。"
+          }
+        }
+      }
+    },
+    "settings.personal.problem.full" : {
+      "comment" : "A list is full. %lld is its limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list is full (%lld at most). Remove one first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经满了（最多 %lld 个），请先删掉一个。"
+          }
+        }
+      }
+    },
+    "settings.personal.problem.storage" : {
+      "comment" : "The change could not be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change couldn’t be saved. Check that your disk has free space, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没能保存改动。请确认磁盘还有空间，然后再试一次。"
+          }
+        }
+      }
+    },
+    "settings.personal.problem.tooLong" : {
+      "comment" : "A note or word is too long. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s too long. Keep it to %lld characters."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太长了，最多 %lld 个字。"
+          }
+        }
+      }
+    },
+    "settings.personal.problem.unreadable" : {
+      "comment" : "The saved file could not be read; nothing was changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved list couldn’t be read, so nothing was changed. It may come from a newer version of the app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读不了已保存的列表，所以没有改动。它可能来自更新版本的应用。"
           }
         }
       }
@@ -4677,6 +5379,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@（%2$@）"
+          }
+        }
+      }
+    },
+    "settings.voice.words" : {
+      "comment" : "Section heading in Voice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common Words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常用词"
+          }
+        }
+      }
+    },
+    "settings.voice.words.add" : {
+      "comment" : "Button that adds the typed words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
+        }
+      }
+    },
+    "settings.voice.words.detail" : {
+      "comment" : "Under the common words heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names and terms you say often, so they’re heard right. They stay on this Mac and are never sent to an AI."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你常说的名字和词语，让识别更准确。只留在这台 Mac 上，不会发给 AI。"
+          }
+        }
+      }
+    },
+    "settings.voice.words.empty" : {
+      "comment" : "Shown when there are no common words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No common words yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有常用词。"
+          }
+        }
+      }
+    },
+    "settings.voice.words.limit" : {
+      "comment" : "How many common words fit. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld words."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多 %lld 个词。"
+          }
+        }
+      }
+    },
+    "settings.voice.words.placeholder" : {
+      "comment" : "Field for new common words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add words, separated by commas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加词语，用逗号分开"
+          }
+        }
+      }
+    },
+    "settings.voice.words.remove" : {
+      "comment" : "Accessibility label of a word's remove button. %@ is the word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除“%@”"
           }
         }
       }

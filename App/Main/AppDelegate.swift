@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotKeys = HotKeyHub(base: CarbonHotKeys())
     let model = AppModel(l10n: .shared)
     private let store = SettingsStore()
+    /// Memory, app notes and common words, in the private data folder.
+    private let personal = PersonalData(directory: .standard())
     lazy var onboardingProgress = OnboardingProgressStore(backend: UserDefaultsSettingsBackend())
     /// Where every settings change goes (window effects, shortcuts, reading
     /// aloud, never-look apps, the settings a task reads).
@@ -108,15 +110,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let settings = SettingsModel(store: store, reactor: SettingsReactor(sink: effects), system: MacSettingsSystem())
         self.settings = settings
-        settingsWindow = SettingsWindowController { [store] in
-            SettingsServices.live(l10n: l10n, settings: settings, store: store)
+        settingsWindow = SettingsWindowController { [store, personal] in
+            SettingsServices.live(l10n: l10n, settings: settings, store: store, personal: personal)
         }
     }
 
     /// Connects the island to the agent and voice input.
     private func startAgent() {
         guard let neverLook else { return }
-        let launcher = AgentLauncher(model: model, effects: effects, settings: store, neverLook: neverLook, l10n: .shared)
+        let launcher = AgentLauncher(
+            model: model, effects: effects, settings: store, personal: personal, neverLook: neverLook, l10n: .shared)
         launcher.onSetupProblem = { [weak self] _ in
             // Choose a model, agree to send to it, or sign in again: Settings, Models.
             self?.model.markSetupMissing()
@@ -127,7 +130,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onPrepare = { [weak launcher] in launcher?.prepare() }
         model.onRelax = { [weak launcher] in launcher?.relax() }
         self.launcher = launcher
-        let voice = VoiceInput(model: model, launcher: launcher, readAloud: effects.readAloud, neverLook: neverLook)
+        let words = personal.commonWords
+        let voice = VoiceInput(
+            model: model, launcher: launcher, readAloud: effects.readAloud, neverLook: neverLook,
+            commonWords: { words.words })
         voice.settings = store.current.voice
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
         model.onTalk = { [weak voice] in voice?.toggle() }

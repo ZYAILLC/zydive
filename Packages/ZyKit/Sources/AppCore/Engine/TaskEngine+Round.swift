@@ -57,7 +57,8 @@ extension TaskEngine {
         let coordinates = deps.planner.info.coordinates
         let held = await deps.runner.heldKeys()
         let context = PlanContext(
-            task: j.request.text, followUps: j.followUps, preferences: j.request.preferences, steps: j.steps,
+            task: j.request.text, followUps: j.followUps, preferences: j.request.preferences(forFront: frame.frontApp),
+            steps: j.steps,
             notes: j.notes, screenWidth: frame.width, screenHeight: frame.height, frontApp: frame.frontApp?.name,
             elements: table, heldKeys: held.sorted(), executed: j.executed, feedback: j.feedback, hints: j.hints,
             mode: mode, coordinates: coordinates, turn: j.rounds, maxTurns: limits.maxRounds)

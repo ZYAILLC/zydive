@@ -44,6 +44,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         self.services = services
         if let page { services.settings.page = page }
         services.settings.refresh()
+        services.personal.refresh()
         let window = self.window ?? makeWindow(services)
         self.window = window
         updateTitle()

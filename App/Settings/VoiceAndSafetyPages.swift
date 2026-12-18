@@ -43,6 +43,7 @@ struct VoicePage: View {
                     }
                 }
             }
+            CommonWordsSection(services: services)
             SettingsSection(title: l10n("settings.voice.speaking")) {
                 SettingsRow(title: l10n("settings.voice.readAloud"), detail: l10n("settings.voice.readAloud.detail")) {
                     SettingsSwitch(title: l10n("settings.voice.readAloud"), isOn: s.settings.voice.readAnswersAloud) {
