@@ -2647,6 +2647,42 @@
         }
       }
     },
+    "island.listening.done" : {
+      "comment" : "Button while listening: stop listening and send what was heard.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "island.listening.tapHint" : {
+      "comment" : "Shown while listening after a tap on the talk key or the microphone button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press the talk key again or click Done when you’re finished"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "说完后再按一次说话键，或点“完成”"
+          }
+        }
+      }
+    },
     "island.listening.title" : {
       "comment" : "Title while the microphone listens.",
       "extractionState" : "manual",

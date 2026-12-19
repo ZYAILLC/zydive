@@ -103,8 +103,47 @@ struct ListeningIsland: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.top, 10)
-            .padding(.bottom, 18)
+            .padding(.bottom, model.onTalk == nil ? 18 : 12)
+            if model.onTalk != nil {
+                HStack(spacing: 12) {
+                    if model.listeningUntilPressed {
+                        Text(model.l10n("island.listening.tapHint"))
+                            .font(ZyFont.islandDetail)
+                            .foregroundStyle(IslandColors.secondaryText)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    ListeningDoneButton(title: model.l10n("island.listening.done")) { model.onTalk?() }
+                }
+                .padding(.bottom, 16)
+            }
         }
+    }
+}
+
+/// Ends listening and sends what was heard (the same as releasing the talk key).
+struct ListeningDoneButton: View {
+    let title: String
+    let action: () -> Void
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(ZyFont.islandButton)
+                .lineLimit(1)
+                .foregroundStyle(IslandColors.text)
+                .padding(.horizontal, 14)
+                .frame(minHeight: ZyMetrics.islandStopHeight)
+                .background(IslandColors.primaryButton, in: Capsule())
+                .overlay {
+                    if contrast == .increased { Capsule().strokeBorder(IslandColors.contrastBorder) }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
     }
 }
 

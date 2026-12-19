@@ -89,7 +89,7 @@ import Testing
     @Test func aShortTapStartsAndTheNextTapEnds() {
         var g = TalkKeyGesture()
         #expect(g.pressed(at: 1.0) == .start)
-        #expect(g.released(at: 1.2) == nil)  // 0.2 s: a tap, keep listening
+        #expect(g.released(at: 1.2) == .keepListening)  // 0.2 s: a tap, keep listening
         #expect(g.isListening)
         #expect(g.pressed(at: 4.0) == .finish)
         #expect(g.released(at: 4.1) == nil)

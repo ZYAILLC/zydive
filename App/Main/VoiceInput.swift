@@ -15,7 +15,11 @@ final class VoiceInput {
     private let vocabulary: SpeechVocabularySource
     private let sounds: PromptSounds?
     private var events: Task<Void, Never>?
+    private var stopToken: StopSwitch.Token?
     private(set) var active = false
+    /// Listening ended, however it ended (released, stop, time limit,
+    /// error): the talk key's gesture starts over.
+    var onEnded: (() -> Void)?
     /// The microphone chosen in Settings, read by the capture at each start.
     private let microphone = MicrophoneChoice()
     var settings = VoiceSettings() {
@@ -38,6 +42,10 @@ final class VoiceInput {
         let stream = push.events
         events = Task { [weak self] in
             for await e in stream { self?.handle(e) }
+        }
+        // Esc twice, Stop and quitting drop a recording in progress.
+        stopToken = StopSwitch.shared.register(.stopSpeech) { [weak self] in
+            await MainActor.run { self?.cancel() }
         }
     }
 
@@ -62,8 +70,9 @@ final class VoiceInput {
         Task { _ = await push.keyUp() }
     }
 
-    /// Esc while listening drops the recording.
+    /// Stop, the stop shortcut, Esc twice: drop the recording, send nothing.
     func cancel() {
+        guard active else { return }
         let push = push
         Task { await push.cancel() }
     }
@@ -81,6 +90,7 @@ final class VoiceInput {
             break
         case .finished(let outcome):
             active = false
+            onEnded?()
             guard let text = outcome.request else {
                 if !running { model.apply(.state(.idle)) }
                 launcher?.relax()

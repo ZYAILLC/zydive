@@ -199,7 +199,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sounds: effects.promptSounds, commonWords: { words.words })
         voice.settings = store.current.voice
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
-        model.onTalk = { [weak voice] in voice?.toggle() }
+        model.onTalk = { [weak voice, weak model] in
+            guard let voice else { return }
+            // Started from the button: it ends with Done or the talk key.
+            if !voice.active { model?.listeningUntilPressed = true }
+            voice.toggle()
+        }
+        model.onCancelTalk = { [weak voice] in voice?.cancel() }
+        voice.onEnded = { [weak self, weak model] in
+            model?.listeningUntilPressed = false
+            self?.effects.shortcuts?.resetTalk()
+        }
         self.voice = voice
         let live = LiveController(model: model, launcher: launcher, store: store, l10n: .shared)
         live.onSetupProblem = { [weak self] in
@@ -250,6 +260,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if let voice { voice.keyDown() } else { island?.takeKeyboard() }
         case .talk(.finish):
             voice?.keyUp()
+        case .talk(.keepListening):
+            if voice?.active == true { model.listeningUntilPressed = true }
         case .live:
             model.toggleLive()
         case .openBox:
