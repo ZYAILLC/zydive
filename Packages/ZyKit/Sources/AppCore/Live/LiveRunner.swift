@@ -42,9 +42,12 @@ public actor LiveRunner {
         /// Seconds without the user talking and without any action before
         /// the conversation ends by itself.
         public var quietLimit: Double
+        /// False: the model's voice is not played (its words still show).
+        public var playVoice: Bool
 
-        public init(quietLimit: Double = 600) {
+        public init(quietLimit: Double = 600, playVoice: Bool = true) {
             self.quietLimit = quietLimit
+            self.playVoice = playVoice
         }
     }
 
@@ -219,6 +222,7 @@ public actor LiveRunner {
             cutVoice()
             reply = ""
         case .modelAudio(let pcm):
+            guard options.playVoice else { return }
             guard !userSpeaking else {
                 metrics.voiceDropped += 1
                 return

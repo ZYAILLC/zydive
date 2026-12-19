@@ -45,7 +45,10 @@ final class LiveController: LiveControl {
 
     func offer() {
         guard let model, runner == nil, offered == nil, !model.taskRunning, !voiceBusy() else { return }
-        guard let plan = vendors.plan(store.current), let prepared = vendors.prepare(plan, language: l10n.language) else {
+        let settings = store.current
+        guard let plan = vendors.plan(settings),
+            let prepared = vendors.prepare(plan, language: l10n.language, speaks: settings.voice.readAnswersAloud)
+        else {
             model.showLiveUnavailable(recipient: "", .unavailable)
             onSetupProblem()
             return
@@ -126,8 +129,9 @@ final class LiveController: LiveControl {
             wiring: launcher.wiring, mode: { mode }, grounder: pieces.grounder, checker: pieces.checker, tasks: tasks)
         let audio = LiveAudioEngine()
         let runner = LiveRunner(
-            conversation: LiveConversation(backend: prepared.backend, toolbox: toolbox), audio: audio,
-            frames: launcher.wiring.frames, clock: launcher.wiring.clock)
+            conversation: LiveConversation(backend: prepared.backend, toolbox: toolbox, spoken: prepared.speaks),
+            audio: audio, frames: launcher.wiring.frames, clock: launcher.wiring.clock,
+            options: LiveRunner.Options(playVoice: prepared.speaks))
         self.runner = runner
         self.audio = audio
         ticket = launcher.liveBegan()
