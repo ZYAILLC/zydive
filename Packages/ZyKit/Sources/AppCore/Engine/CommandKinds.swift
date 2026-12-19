@@ -68,7 +68,18 @@ extension Command {
         if case .type(let text) = self {
             return text.unicodeScalars.contains { $0 == "\t" || $0 == "\n" || $0 == "\r" }
         }
+        // Select all (cmd+a) selects the field's text; the focus stays in
+        // the field, so typing after it is still typing into that field
+        // (the gate reads the focus again before it allows the typing).
+        if case .press(let keys) = self, Self.isSelectAll(keys) { return false }
         return movesFocus
+    }
+
+    static func isSelectAll(_ keys: [String]) -> Bool {
+        let k = keys.map { $0.lowercased() }
+        let mods = k.filter(Keys.isModifier)
+        return k.filter { !Keys.isModifier($0) } == ["a"] && !mods.isEmpty
+            && mods.allSatisfy { $0 == "cmd" || $0 == "rightcmd" }
     }
 
     /// The safety check of this line reads the focused element.

@@ -183,9 +183,20 @@ public actor LiveConversation {
         let toolbox = self.toolbox
         running[call.id] = Task { [weak self] in
             let result = await toolbox.handle(call)
+            // The screen after the steps goes first, so the model reads
+            // the result with it instead of asking `check`.
+            if let frame = await toolbox.frameAfterSteps() { await self?.showAfterSteps(frame, of: call) }
             await self?.finished(call, result)
         }
     }
+
+    private func showAfterSteps(_ frame: Frame, of call: ToolCall) async {
+        if withdrawn.contains(call.id) || closed { return }
+        try? await backend.sendAfterSteps(frame: frame, note: Self.afterStepsNote)
+    }
+
+    /// Sent with the frame taken after an `act` call's steps.
+    public static let afterStepsNote = "[Screen after your act steps]"
 
     private func finished(_ call: ToolCall, _ result: JSONValue) async {
         running[call.id] = nil
