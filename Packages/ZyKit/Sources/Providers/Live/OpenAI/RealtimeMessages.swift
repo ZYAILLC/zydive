@@ -11,6 +11,7 @@ enum RealtimeClientEvent {
     /// 24 kHz PCM16 both ways, transcription of what the user says, and
     /// the tools.
     static func sessionUpdate(instructions: String, tools: [ToolSpec], options: OpenAIRealtimeOptions) -> String {
+        if options.dialect == .qwen { return qwenSessionUpdate(instructions: instructions, tools: tools, options: options) }
         var input: [String: JSONValue] = [
             "format": pcmFormat,
             "turn_detection": .object([
@@ -46,6 +47,56 @@ enum RealtimeClientEvent {
             "tool_choice": .string("auto"),
         ]
         return encode(["type": .string("session.update"), "session": .object(session)])
+    }
+
+    /// Qwen's `session.update`: text or text and voice out, PCM at 16 kHz
+    /// in and 24 kHz out, its own transcription model, server voice
+    /// activity detection and the tools under `function`.
+    static func qwenSessionUpdate(instructions: String, tools: [ToolSpec], options: OpenAIRealtimeOptions) -> String {
+        var audio: [String: JSONValue] = [
+            "input": .object(["format": .object(["type": .string("pcm"), "sample_rate": .number(16_000)])])
+        ]
+        if options.speak {
+            audio["output"] = .object([
+                "voice": .string(options.voice),
+                "format": .object(["type": .string("pcm"), "sample_rate": .number(24_000)]),
+            ])
+        }
+        var session: [String: JSONValue] = [
+            "modalities": .array(options.speak ? [.string("text"), .string("audio")] : [.string("text")]),
+            "instructions": .string(instructions),
+            "audio": .object(audio),
+            "turn_detection": .object([
+                "type": .string("server_vad"),
+                "threshold": .number(options.speechThreshold),
+                // The service takes 200 to 6000 ms.
+                "silence_duration_ms": .number(Double(min(6000, max(200, options.silenceMilliseconds)))),
+            ]),
+            "tools": .array(
+                tools.map { t in
+                    .object([
+                        "type": .string("function"),
+                        "function": .object([
+                            "name": .string(t.name), "description": .string(t.description), "parameters": t.parameters,
+                        ]),
+                    ])
+                }),
+        ]
+        if let model = options.transcriptionModel {
+            session["input_audio_transcription"] = .object(["model": .string(model)])
+        }
+        // Frames stay in the context (nothing deletes them): the compact
+        // form costs a quarter of the tokens.
+        session["video"] = .object(["input": .object(["representation_compact": .string("normal")])])
+        return encode(["type": .string("session.update"), "session": .object(session)])
+    }
+
+    /// Largest JPEG Qwen's image buffer takes, before base64 (256 KB after).
+    static let qwenImageBytes = 190_000
+
+    /// A screen frame for Qwen's image buffer (JPEG as base64).
+    static func bufferedImage(_ jpeg: Data) -> String {
+        encode(["type": .string("input_image_buffer.append"), "image": .string(jpeg.base64EncodedString())])
     }
 
     static let pcmFormat: JSONValue = .object(["type": .string("audio/pcm"), "rate": .number(24_000)])
@@ -176,12 +227,15 @@ enum RealtimeServerEvent: Hashable, Sendable {
             return .sessionUpdated
         case "response.created":
             return .responseCreated(id: string((e["response"] as? [String: Any])?["id"]))
-        case "response.output_audio.delta":
+        case "response.output_audio.delta", "response.audio.delta":
             guard let delta = Data(base64Encoded: string(e["delta"])) else { return .unreadable }
             return .audioDelta(responseID: string(e["response_id"]), delta)
-        case "response.output_text.delta", "response.output_audio_transcript.delta":
+        case "response.output_text.delta", "response.output_audio_transcript.delta", "response.text.delta",
+            "response.audio_transcript.delta":
             return .textDelta(responseID: string(e["response_id"]), string(e["delta"]))
         case "conversation.item.input_audio_transcription.delta":
+            // Qwen sends the settled text and the part still changing.
+            if e["delta"] == nil { return .userTranscriptDelta(string(e["text"]) + string(e["stash"])) }
             return .userTranscriptDelta(string(e["delta"]))
         case "conversation.item.input_audio_transcription.completed":
             return .userTranscriptDone(string(e["transcript"]))
@@ -224,8 +278,9 @@ enum RealtimeServerEvent: Hashable, Sendable {
 
     /// Token counts by kind; plain totals when the details are missing.
     static func usage(_ u: [String: Any]) -> LiveUsage {
-        let input = u["input_token_details"] as? [String: Any]
-        let output = u["output_token_details"] as? [String: Any]
+        // OpenAI: `input_token_details`; Qwen: `input_tokens_details`.
+        let input = (u["input_token_details"] ?? u["input_tokens_details"]) as? [String: Any]
+        let output = (u["output_token_details"] ?? u["output_tokens_details"]) as? [String: Any]
         var out = LiveUsage(
             inputText: int(input?["text_tokens"]), inputAudio: int(input?["audio_tokens"]),
             inputImage: int(input?["image_tokens"]), outputText: int(output?["text_tokens"]),

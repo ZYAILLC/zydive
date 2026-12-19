@@ -36,6 +36,19 @@ if options.help {
     exit(0)
 }
 
+// ZY_SAVE_KEY_FOR=<vendor id>: reads an API key from standard input and
+// keeps it in the keychain where the app keeps its keys, then exits. The key
+// is never printed.
+if let vendor = ProcessInfo.processInfo.environment["ZY_SAVE_KEY_FOR"] {
+    do {
+        try KeychainStore().save(try Secret(readLine() ?? ""), for: vendor)
+        print(text(.keySaved, vendor))
+        exit(0)
+    } catch {
+        fail(text(.keyNotSaved, vendor), status: 2)
+    }
+}
+
 // Live conversations with a realtime model, instead of the tasks.
 if let live = options.live {
     let catalog: VendorCatalog
@@ -44,7 +57,17 @@ if let live = options.live {
     } catch {
         fail(text(.errorModelUnavailable, live, "\(error)"), status: 2)
     }
-    guard let base = catalog["openai"]?.baseURL else { fail(text(.errorUnknownModel, live), status: 2) }
+    // Qwen's realtime models run on Alibaba Cloud; ZY_LIVE_ENDPOINT names
+    // the workspace's own address, which the newer ones need.
+    let qwen = live.hasPrefix("qwen")
+    let endpoint = ProcessInfo.processInfo.environment["ZY_LIVE_ENDPOINT"]
+    let liveVendor = qwen ? catalog["qwen-cn"]?.qwenRealtime(address: endpoint) : catalog["openai"]
+    guard let base = liveVendor?.baseURL else { fail(text(.errorUnknownModel, live), status: 2) }
+    let makeBackend: @Sendable (any ConsentChecking) -> (any LiveBackend)? = { consents in
+        qwen
+            ? RealtimeScenarios.qwen(model: live, endpoint: endpoint, catalog: catalog, consents: consents)
+            : RealtimeScenarios.openAI(model: live, catalog: catalog, consents: consents)
+    }
     if !options.consent {
         print(text(.liveConsentQuestion, base.description), terminator: " ")
         fflush(stdout)
@@ -70,12 +93,12 @@ if let live = options.live {
         }
         taskModel = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast)
     }
-    let consents = RunConsent(vendor: "openai", address: base)
+    let consents = RunConsent(vendor: qwen ? "qwen-cn" : "openai", address: base)
     // ZY_LIVE_CONNECT_ONLY=1 opens a session with the app's settings and
     // instructions and closes it: no audio, no screen, no window. It says
     // whether the vendor accepts the configuration.
     if ProcessInfo.processInfo.environment["ZY_LIVE_CONNECT_ONLY"] == "1" {
-        guard let backend = RealtimeScenarios.openAI(model: live, catalog: catalog, consents: consents) else {
+        guard let backend = makeBackend(consents) else {
             fail(text(.errorUnknownModel, live), status: 2)
         }
         do {
@@ -93,7 +116,7 @@ if let live = options.live {
     let only = ProcessInfo.processInfo.environment["ZY_LIVE_SCENARIO"]
     let scenarios = languages.flatMap { RealtimeScenarios.all($0) }.filter { only == nil || $0.name == only }
     let result = await RealtimeScenarios.run(
-        scenarios, backend: { RealtimeScenarios.openAI(model: live, catalog: catalog, consents: consents) },
+        scenarios, backend: { makeBackend(consents) },
         taskModel: taskModel,
         progress: { FileHandle.standardError.write(Data("… \($0)\n".utf8)) })
     let records: [RealtimeConversation.Record]

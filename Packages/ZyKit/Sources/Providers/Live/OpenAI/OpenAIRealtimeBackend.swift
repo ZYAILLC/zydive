@@ -40,8 +40,63 @@ public struct OpenAIRealtimeOptions: Hashable, Sendable {
     /// controls (tool results).
     public static let liveContent: Set<ConsentCategory> = [.voice, .screenshots, .requestText, .appText]
 
+    /// Whose realtime protocol the session speaks.
+    public var dialect: RealtimeDialect = .openAI
+
     public init(model: String) {
         self.model = model
+    }
+
+    /// Options for Alibaba Cloud's Qwen-Omni-Realtime models: its own
+    /// transcription model and voice, and no noise reduction field (the
+    /// service documents none).
+    public static func qwen(model: String) -> OpenAIRealtimeOptions {
+        var o = OpenAIRealtimeOptions(model: model)
+        o.dialect = .qwen
+        o.voice = "Tina"
+        o.transcriptionModel = "qwen3-asr-flash-realtime"
+        o.noiseReduction = nil
+        // Its voice detection ends a turn at the short pauses inside a
+        // sentence when given 300 ms, and the model then acts on half of it.
+        o.silenceMilliseconds = 700
+        return o
+    }
+
+    /// Qwen realtime models in Alibaba Cloud's documentation (checked
+    /// 2026-12-20), the default first.
+    public static let knownQwenModels = ["qwen3.8-omni-flash-realtime", "qwen3.5-omni-plus-realtime", "qwen3.5-omni-flash-realtime"]
+}
+
+/// The realtime protocols this backend speaks. They share the event names
+/// of the session, the audio buffer, function calls and responses.
+public enum RealtimeDialect: String, Hashable, Sendable {
+    /// OpenAI's Realtime API.
+    case openAI
+    /// Alibaba Cloud Model Studio's Qwen-Omni-Realtime: microphone audio at
+    /// 16 kHz, screen frames through an image buffer that is committed with
+    /// the user's speech (JPEG, at most 256 KB as base64, after the first
+    /// audio), tools declared under `function`, and no way to delete an
+    /// item or to put an earlier conversation back.
+    case qwen
+
+    var limits: LiveLimits {
+        switch self {
+        case .openAI: LiveLimits(maxFramesPerSecond: 0.5, audioSampleRate: 24_000, prefersCrops: true)
+        case .qwen: LiveLimits(maxFramesPerSecond: 0.5, audioSampleRate: 16_000, outputSampleRate: 24_000, prefersCrops: false)
+        }
+    }
+}
+
+extension VendorDescriptor {
+    /// This vendor at the address of Qwen's realtime service: the same host
+    /// as `address` (a workspace's own domain, which the newer models
+    /// need) or as the vendor's own address, under `/api-ws/v1`.
+    public func qwenRealtime(address: String?) -> VendorDescriptor? {
+        let source = address.flatMap { try? ServiceAddress($0) } ?? baseURL
+        guard let source, let base = try? ServiceAddress("https://\(source.host)/api-ws/v1") else { return nil }
+        var v = self
+        v.baseURL = base
+        return v
     }
 }
 
@@ -76,7 +131,7 @@ public enum RealtimeSessionError: Error, Hashable, Sendable {
 /// ran is never run again after a reconnect. `close()` ends everything at
 /// once, also a reconnect that is waiting.
 public actor OpenAIRealtimeBackend: LiveBackend {
-    public nonisolated let limits = LiveLimits(maxFramesPerSecond: 0.5, audioSampleRate: 24_000, prefersCrops: true)
+    public nonisolated let limits: LiveLimits
     public nonisolated let events: AsyncThrowingStream<LiveEvent, any Error>
 
     public nonisolated let options: OpenAIRealtimeOptions
@@ -111,6 +166,8 @@ public actor OpenAIRealtimeBackend: LiveBackend {
     private var pending: [Outgoing] = []
 
     private var images: [String] = []
+    /// Audio went out on this connection (Qwen takes images only after it).
+    private var audioSent = false
     private var imageSeq = 0
     private var lastFrameAt: Double?
 
@@ -134,6 +191,7 @@ public actor OpenAIRealtimeBackend: LiveBackend {
         self.transport = transport
         self.options = options
         self.clock = clock
+        limits = options.dialect.limits
         (events, feed) = AsyncThrowingStream<LiveEvent, any Error>.makeStream(bufferingPolicy: .unbounded)
     }
 
@@ -198,6 +256,7 @@ public actor OpenAIRealtimeBackend: LiveBackend {
         guard state == .open, let socket, !audio.isEmpty else { return }  // dropped while reconnecting
         do {
             try await socket.send(RealtimeClientEvent.appendAudio(audio))
+            audioSent = true
         } catch TransportRefusal.undeclaredImage {
             // Audio whose base64 happens to start like an image on a
             // connection without screenshots: drop this piece only.
@@ -225,6 +284,10 @@ public actor OpenAIRealtimeBackend: LiveBackend {
             return
         }
         guard options.carries.contains(.screenshots) else { throw TransportRefusal.undeclaredImage }
+        if options.dialect == .qwen {
+            try await sendToImageBuffer(frame, on: socket, at: now)
+            return
+        }
         imageSeq += 1
         let itemID = "img_\(imageSeq)"
         lastFrameAt = now
@@ -235,6 +298,22 @@ public actor OpenAIRealtimeBackend: LiveBackend {
             while images.count > max(1, options.keepImages) {
                 try await socket.send(RealtimeClientEvent.deleteItem(images.removeFirst()))
             }
+        } catch {
+            try await endIfRefused(error)
+        }
+    }
+
+    /// Qwen: the frame joins the image buffer, which the service commits
+    /// with the user's next words. It takes no note and no deleting.
+    private func sendToImageBuffer(_ frame: Frame, on socket: ProviderSocket, at now: Double) async throws {
+        guard audioSent, let jpeg = JPEGFit.fit(frame.jpeg, maxBytes: RealtimeClientEvent.qwenImageBytes) else {
+            framesDropped += 1
+            return
+        }
+        lastFrameAt = now
+        do {
+            try await socket.send(RealtimeClientEvent.bufferedImage(jpeg))
+            framesSent += 1
         } catch {
             try await endIfRefused(error)
         }
@@ -312,6 +391,7 @@ public actor OpenAIRealtimeBackend: LiveBackend {
         generation += 1
         self.socket = socket
         state = .open
+        audioSent = false
         images.removeAll()
         lastFrameAt = nil
         currentResponse = nil
@@ -395,6 +475,9 @@ public actor OpenAIRealtimeBackend: LiveBackend {
 
     /// Puts the recent conversation back into a fresh session.
     private func restore(on socket: ProviderSocket) async throws {
+        // Qwen documents no way to put earlier turns back: the new session
+        // starts empty, and calls still running are answered as they end.
+        if options.dialect == .qwen { return }
         for entry in history.replay(running: Set(ledger.running.keys)) {
             switch entry {
             case .user(let text): try await socket.send(RealtimeClientEvent.userText(text))

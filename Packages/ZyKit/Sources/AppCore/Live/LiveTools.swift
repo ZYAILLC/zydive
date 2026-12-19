@@ -104,8 +104,8 @@ public enum LiveTools {
         - act(lines): run command lines in order, one per item, at most \(maxLines):
             click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
             type "text"        type @"target" "text"    press return    press cmd+a    wait 300
-            open "Google Chrome"    open "https://example.com"
-          To open or switch to an app, a folder or a web address, use open with its name ("Safari", "备忘录", "谷歌浏览器") or address. Never click the Dock, Launchpad or Spotlight for that.
+            open "Notes"    open "https://example.com"
+          Use open only when the user asks to open or switch to an app, a folder or a web address: with its name ("Safari", "备忘录", "谷歌浏览器") or the address. Never click the Dock, Launchpad or Spotlight for that. Never open an app the user did not ask for: when a step fails, look at the newest frame and try another way in the app in front, or say what went wrong.
           @"target" is a short description of a visible element in the words shown on screen ("Search field", "Send button", "second result", "搜索框", "第二个结果"); \(Brand.appName) finds it. A ref from find (@t1) also works. Never write pixel coordinates or #numbers: such lines are refused.
           To fill an empty field: type @"the field" "text", then press return if it should submit.
           Return in a text field can send, so the user is asked first; to search or submit, click the field's button when there is one.

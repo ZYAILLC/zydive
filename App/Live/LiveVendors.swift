@@ -15,7 +15,7 @@ struct LivePieces: Sendable {
     let request: @Sendable (String) -> AgentRequest
 }
 
-/// The vendors with a realtime backend (OpenAI, Gemini), their keys in the
+/// The vendors with a realtime backend (OpenAI, Gemini, Qwen), their keys in the
 /// keychain and the user's consent to send to them. Keys are never read
 /// here: only whether one is saved; the transport reads it when connecting.
 struct LiveVendors {
@@ -61,6 +61,16 @@ struct LiveVendors {
             return Prepared(
                 backend: OpenAIRealtimeBackend(vendor: vendor, transport: transport, options: options),
                 scope: ConsentScope(vendor: vendor.id, address: base, categories: options.carries), recipient: recipient,
+                speaks: speaks)
+        case "qwen-cn":
+            // The same key as the vendor's other models, at the realtime
+            // address of the same service.
+            guard let live = vendor.qwenRealtime(address: plan.endpoint), let base = live.baseURL else { return nil }
+            var options = OpenAIRealtimeOptions.qwen(model: plan.model)
+            options.speak = speaks
+            return Prepared(
+                backend: OpenAIRealtimeBackend(vendor: live, transport: transport, options: options),
+                scope: ConsentScope(vendor: live.id, address: base, categories: options.carries), recipient: recipient,
                 speaks: speaks)
         case "gemini":
             guard
