@@ -263,9 +263,9 @@ Not tested yet:
   while it works.
   Names can be misheard (林夏 as 林下). Qwen-Omni-Realtime
   (qwen3.8-omni-flash-realtime, with qwen3.8-flash as the task model) held
-  the same conversations: three of six passed. It starts as fast (about
-  1 s), but more often names a control wrongly, says it will do something
-  without doing it, or mishears a name; it has no noise reduction, and a
+  the same conversations: all six passed in the last run, after three of
+  six in the run before the instructions were tuned for it, so expect it
+  to vary. It starts as fast (about 1 s). It has no noise reduction, and a
   new connection starts without the earlier conversation. Handing a job to
   the task model was not tested with real services, and Gemini Live only
   with scripted fakes.

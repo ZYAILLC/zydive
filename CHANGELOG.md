@@ -59,6 +59,10 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- When a live model names a control that is not on screen, the result now
+  lists the names that are, and the instructions tell it to pick one of
+  them, never to say it did something without doing it, and to type names
+  exactly as said.
 - With "Let the judge model decide" on, a slow judge model no longer
   turns into a question after 2.5 s (its own limit cut the 5 s wait
   short), and a website's front page with nothing else in the address
