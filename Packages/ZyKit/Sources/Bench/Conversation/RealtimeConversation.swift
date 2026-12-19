@@ -70,6 +70,9 @@ public enum RealtimeConversation {
         public var confirmations: [String]
         /// The quick check's calls: question, seconds and result.
         public var judgeCalls: [String] = []
+        /// What happened after each sentence and when (vendor events, tool
+        /// calls and replies, frames, steps).
+        public var timeline: [String] = []
     }
 
     /// Holds `scenario` with `backend` (not yet connected).
@@ -81,12 +84,13 @@ public enum RealtimeConversation {
             clock: rig.clock, screen: rig.pump, frames: rig.frames, elements: rig.feed, probe: rig.probe, gate: rig.gate,
             runner: rig.runner, userGate: island)
         let toolbox = LiveToolbox(wiring: wiring, mode: { .background }, grounder: grounder, checker: checker)
-        let recording = RecordingBackend(backend)
+        let timeline = Timeline()
+        let recording = RecordingBackend(backend, timeline: timeline)
         let backend: any LiveBackend = recording
         let conversation = LiveConversation(backend: backend, toolbox: toolbox)
         let microphone = SpeakingMicrophone()
         let runner = LiveRunner(conversation: conversation, audio: microphone, frames: rig.frames, clock: rig.clock)
-        let watch = Watch()
+        let watch = Watch(timeline: timeline)
         let pump = Task { for await u in runner.updates { watch.add(u) } }
         let fixture = rig.fixture
         let ax = rig.ax
@@ -125,6 +129,7 @@ public enum RealtimeConversation {
                         let samples = try Speaker.say(text, rate: backend.limits.audioSampleRate)
                         let ended = await microphone.speak(samples, rate: backend.limits.audioSampleRate)
                         watch.spoke(at: ended)
+                        timeline.spoke(at: ended)
                     } catch {
                         problems.append("could not say “\(text)”: \(error)")
                     }
@@ -164,7 +169,7 @@ public enum RealtimeConversation {
             }, elements: elements, calls: recording.transcript,
             confirmations: zip(island.confirmations, island.reasons).map { c, why in
                 "\(c.kind.rawValue) \(c.allowed ? "allowed" : "declined"): \(why)"
-            })
+            }, timeline: timeline.lines)
     }
 
     /// What the island stand-in saw, with times.
@@ -182,6 +187,9 @@ public enum RealtimeConversation {
         }
 
         private let state = Mutex(State())
+        let timeline: Timeline
+
+        init(timeline: Timeline = Timeline()) { self.timeline = timeline }
 
         func spoke(at date: Date) { state.withLock { $0.spokeAt.append(date) } }
 
@@ -198,6 +206,7 @@ public enum RealtimeConversation {
                 case .turnComplete:
                     if !(s.modelSaid.last ?? "").isEmpty { s.modelSaid.append("") }
                 case .engine(.step(let step)):
+                    timeline.mark("step \(step.id) \(step.status) \(step.text)", at: now)
                     if s.steps[step.id] == nil { s.order.append(step.id) }
                     s.steps[step.id] = "\(step.text) [\(step.status)]"
                     if turn >= 0, s.firstStep[turn] == nil { s.firstStep[turn] = now }
@@ -224,6 +233,25 @@ public enum RealtimeConversation {
             state.withLock { s in
                 s.spokeAt.indices.compactMap { i in s.firstWords[i].map { $0.timeIntervalSince(s.spokeAt[i]) } }
             }
+        }
+    }
+}
+
+/// When things happened in a conversation, for finding where time goes.
+final class Timeline: Sendable {
+    private let marks = Mutex<[(Date, String)]>([])
+    private let spoken = Mutex<[Date]>([])
+
+    func mark(_ label: String, at date: Date = Date()) { marks.withLock { $0.append((date, label)) } }
+    func spoke(at date: Date) { spoken.withLock { $0.append(date) } }
+
+    /// Each mark after the first sentence, as "sN +S.SS label": seconds from
+    /// the end of the latest sentence before it.
+    var lines: [String] {
+        let said = spoken.withLock { $0 }
+        return marks.withLock { $0 }.sorted { $0.0 < $1.0 }.compactMap { date, label in
+            guard let i = said.lastIndex(where: { $0 <= date }) else { return nil }
+            return "s\(i + 1) +\(String(format: "%.2f", date.timeIntervalSince(said[i]))) \(label)"
         }
     }
 }
@@ -328,19 +356,37 @@ final class RecordingBackend: LiveBackend {
     private let store = Store()
     let events: AsyncThrowingStream<LiveEvent, any Error>
 
-    init(_ inner: any LiveBackend) {
+    let timeline: Timeline
+
+    init(_ inner: any LiveBackend, timeline: Timeline = Timeline()) {
         self.inner = inner
+        self.timeline = timeline
         let (stream, sink) = AsyncThrowingStream<LiveEvent, any Error>.makeStream()
         events = stream
         let store = self.store
         Task {
+            var speaking = false
             do {
                 for try await e in inner.events {
-                    if case .toolCall(let call) = e {
+                    switch e {
+                    case .toolCall(let call):
                         store.state.withLock { s in
                             s.calls[call.id] = "\(call.name) \(Self.text(call.arguments))"
                             s.order.append(call.id)
                         }
+                        timeline.mark("call \(call.name)")
+                    case .userSpeaking(let on): timeline.mark(on ? "vad start" : "vad stop")
+                    case .userTranscript(_, let final) where final: timeline.mark("transcript")
+                    case .modelTranscript, .audio:
+                        if !speaking { timeline.mark("model speaks") }
+                        speaking = true
+                    case .turnComplete:
+                        speaking = false
+                        timeline.mark("turn done")
+                    case .interrupted:
+                        speaking = false
+                        timeline.mark("interrupted")
+                    default: break
                     }
                     sink.yield(e)
                 }
@@ -359,10 +405,18 @@ final class RecordingBackend: LiveBackend {
     func connect(instructions: String, tools: [ToolSpec]) async throws { try await inner.connect(instructions: instructions, tools: tools) }
     func send(audio: Data) async throws { try await inner.send(audio: audio) }
     func endAudio() async throws { try await inner.endAudio() }
-    func send(frame: Frame, note: String?) async throws { try await inner.send(frame: frame, note: note) }
+    func send(frame: Frame, note: String?) async throws {
+        try await inner.send(frame: frame, note: note)
+        timeline.mark("frame \(frame.seq)")
+    }
+    func sendAfterSteps(frame: Frame, note: String) async throws {
+        try await inner.sendAfterSteps(frame: frame, note: note)
+        timeline.mark("frame \(frame.seq) after steps")
+    }
     func send(text: String) async throws { try await inner.send(text: text) }
     func reply(to call: ToolCall, _ result: JSONValue) async throws {
         store.state.withLock { $0.results[call.id] = Self.text(result) }
+        timeline.mark("reply \(call.name)")
         try await inner.reply(to: call, result)
     }
     func close() async { await inner.close() }

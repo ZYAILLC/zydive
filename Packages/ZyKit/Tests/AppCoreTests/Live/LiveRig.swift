@@ -134,6 +134,7 @@ final class LiveRig: @unchecked Sendable {
     let runner: CommandRunner
     let wiring: AgentWiring
     let toolbox: LiveToolbox
+    let judge = EngineJudge()
     private let collected = Guarded<[EngineEvent]>([])
     private let modeState: Guarded<RunMode>
     private var seq: UInt32 = 0
@@ -147,7 +148,7 @@ final class LiveRig: @unchecked Sendable {
         frames = FrameStore(clock: clock)
         elements = ElementFeed(clock: clock)
         modeState = Guarded(mode)
-        let gate = SafetyGate(judge: EngineJudge(), clock: clock)
+        let gate = SafetyGate(judge: judge, clock: clock)
         runner = CommandRunner(
             gate: gate, input: input, userGate: users, clock: clock, frames: frames, probe: probe,
             stopSwitch: stopSwitch)

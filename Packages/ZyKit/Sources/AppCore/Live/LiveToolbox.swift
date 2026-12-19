@@ -72,6 +72,8 @@ public actor LiveToolbox {
     /// Lines that ran, newest last (the gate's recent actions).
     private var recent: [String] = []
     private var lastActAt: Double?
+    /// When the latest `act` sent input, until its frame is taken.
+    private var actAwaitingFrame: Double?
 
     struct Found {
         let description: String
@@ -123,7 +125,9 @@ public actor LiveToolbox {
     /// Runs one tool call and returns the result for the model. The log
     /// gets the tool's name and whether it worked, never its arguments.
     public func handle(_ call: ToolCall) async -> JSONValue {
+        let before = lastActAt
         let result = await run(call)
+        if call.name == LiveTools.act, let after = lastActAt, after != before { actAwaitingFrame = after }
         var fields = ["tool": Self.known.contains(call.name) ? call.name : "unknown"]
         fields["ok"] = result.objectValue?["ok"] == .bool(true) ? "true" : "false"
         await wiring.log?.event("live_tool", fields)
@@ -498,6 +502,41 @@ public actor LiveToolbox {
     }
 
     // MARK: check, say, draw, task
+
+    /// The frame that shows the latest `act`'s steps, once per `act` that
+    /// sent input: the first frame taken after its last step, then any that
+    /// follow while the screen keeps changing (until it is still for
+    /// `afterStepsQuiet` seconds), all within `checkWait`. Nil while capture
+    /// is held, when no frame came after the steps, or when no `act` is
+    /// waiting for one.
+    public func frameAfterSteps() async -> Frame? {
+        guard let after = actAwaitingFrame else { return nil }
+        actAwaitingFrame = nil
+        let clock = wiring.clock
+        let end = clock.now() + options.checkWait
+        var version = await wiring.frames.version
+        // A frame taken after the steps.
+        while !Task.isCancelled {
+            if let f = await wiring.frames.latest, f.capturedAt > after { break }
+            let left = end - clock.now()
+            if left <= 0 { break }
+            version = await wiring.frames.waitForUpdate(after: version, timeout: left)
+        }
+        // Then newer ones while the screen still changes.
+        while !Task.isCancelled {
+            let left = min(Self.afterStepsQuiet, end - clock.now())
+            if left <= 0 { break }
+            let next = await wiring.frames.waitForUpdate(after: version, timeout: left)
+            if next == version { break }
+            version = next
+        }
+        if await wiring.frames.isHeld { return nil }
+        guard let frame = await wiring.frames.latest, frame.capturedAt > after else { return nil }
+        return frame
+    }
+
+    /// Seconds without a new frame after which the screen counts as settled.
+    static let afterStepsQuiet = 0.3
 
     func check(_ question: String) async -> JSONValue {
         let q = question.trimmingCharacters(in: .whitespacesAndNewlines)

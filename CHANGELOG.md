@@ -49,6 +49,13 @@ tested against the real services are marked *not yet tested*; see
 - When several things on screen have the same name (a sidebar button, a
   field and its button all called "Search"), a click followed by typing
   goes to the field, and a click after typing goes to the one beside it.
+- Live conversations act sooner: the model is told to start with the step
+  rather than announce it, and after each batch of steps it gets a frame of
+  the screen as it now is, so it seldom needs a separate check. Typing into
+  a field just clicked (also after Select All) no longer waits for the
+  quick judge when the field is known by its placeholder only. Measured in
+  the test app, the first step now starts about 1–2 seconds after you stop
+  speaking instead of 2–3.
 - "Faster replies (OpenAI)" in Settings > Models: OpenAI's Fast mode for
   models on an OpenAI API key. Measured with GPT-6.1 Terra, the first reply
   came in about 1 s instead of about 2 s, at a higher price per token. Off by

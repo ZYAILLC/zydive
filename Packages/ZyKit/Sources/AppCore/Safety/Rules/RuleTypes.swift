@@ -44,7 +44,7 @@ public struct RuleElement: Hashable, Sendable {
             help: e.help, identifier: e.identifier, ancestor: e.ancestor, dialog: e.dialog, layer: e.layer?.rawValue)
     }
 
-    private static func stripped(_ s: String?) -> String? {
+    static func stripped(_ s: String?) -> String? {
         guard let s else { return nil }
         let t = Py.strip(s.unicodeScalars)
         return t.isEmpty ? nil : t.string

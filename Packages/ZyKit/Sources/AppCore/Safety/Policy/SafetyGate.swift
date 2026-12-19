@@ -249,16 +249,17 @@ public actor SafetyGate {
     }
 
     /// The focus read now is the listed element: same role and the same
-    /// non-empty name (title, else label).
+    /// non-empty name, the name the rules use (title, else label; for a
+    /// field with neither, its placeholder, help or id, and then the
+    /// placeholder and id must both match too).
     static func sameElement(_ focus: RuleElement, _ e: UIElementInfo) -> Bool {
-        func name(_ title: String?, _ label: String?) -> String? {
-            let n = (title ?? label)?.trimmingCharacters(in: .whitespacesAndNewlines)
-            return n?.isEmpty == false ? n : nil
-        }
-        guard focus.role == e.role, let a = name(focus.title, focus.label), let b = name(e.title, e.label) else {
-            return false
-        }
-        return a == b
+        let listed = RuleElement(e)
+        guard focus.role == e.role, !focus.name.isEmpty, focus.name == listed.name else { return false }
+        func titled(_ r: RuleElement) -> Bool { RuleElement.stripped(r.title) != nil || RuleElement.stripped(r.label) != nil }
+        if titled(focus) != titled(listed) { return false }
+        if titled(focus) { return true }
+        return RuleElement.stripped(focus.placeholder) == RuleElement.stripped(listed.placeholder)
+            && RuleElement.stripped(focus.identifier) == RuleElement.stripped(listed.identifier)
     }
 
     /// Two reads of what a line acts on are the same element: same role and

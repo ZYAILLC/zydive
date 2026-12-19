@@ -199,10 +199,20 @@ public actor OpenAIRealtimeBackend: LiveBackend {
     }
 
     public func send(frame: Frame, note: String?) async throws {
+        try await send(frame: frame, note: note, throttled: true)
+    }
+
+    /// The result of steps: one extra frame, so the model need not ask
+    /// whether they worked. The regular frames then wait their interval.
+    public func sendAfterSteps(frame: Frame, note: String) async throws {
+        try await send(frame: frame, note: note, throttled: false)
+    }
+
+    private func send(frame: Frame, note: String?, throttled: Bool) async throws {
         try requireUsable()
         guard state == .open, let socket else { return }
         let now = clock.now()
-        if let last = lastFrameAt, now - last < 1 / limits.maxFramesPerSecond {
+        if throttled, let last = lastFrameAt, now - last < 1 / limits.maxFramesPerSecond {
             framesDropped += 1
             return
         }

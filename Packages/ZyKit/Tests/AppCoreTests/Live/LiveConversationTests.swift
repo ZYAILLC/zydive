@@ -13,6 +13,8 @@ final class FakeLiveBackend: LiveBackend {
         var replies: [(id: String, result: JSONValue)] = []
         var texts: [String] = []
         var closed = false
+        /// Frames sent after steps and replies, in the order they went out.
+        var sent: [String] = []
     }
 
     let state = Guarded(State())
@@ -37,8 +39,17 @@ final class FakeLiveBackend: LiveBackend {
     func send(text: String) async throws { state.withLock { $0.texts.append(text) } }
 
     func reply(to call: ToolCall, _ result: JSONValue) async throws {
-        state.withLock { $0.replies.append((call.id, result)) }
+        state.withLock {
+            $0.replies.append((call.id, result))
+            $0.sent.append("reply \(call.id)")
+        }
     }
+
+    func sendAfterSteps(frame: Frame, note: String) async throws {
+        state.withLock { $0.sent.append("frame \(frame.seq) \(note)") }
+    }
+
+    var sent: [String] { state.withLock { $0.sent } }
 
     func close() async {
         state.withLock { $0.closed = true }

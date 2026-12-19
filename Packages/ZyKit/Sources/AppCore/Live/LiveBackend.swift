@@ -32,6 +32,11 @@ public protocol LiveBackend: Sendable {
     /// with it. Frames faster than `limits.maxFramesPerSecond` are dropped.
     func send(frame: Frame, note: String?) async throws
 
+    /// The frame taken right after the model's steps, sent with the note
+    /// before the steps' result so the model sees what they did. Not held
+    /// back by `limits.maxFramesPerSecond` where the vendor allows it.
+    func sendAfterSteps(frame: Frame, note: String) async throws
+
     /// Text from the user (typed, or a note from the app), answered by the model.
     func send(text: String) async throws
 
@@ -49,6 +54,10 @@ public protocol LiveBackend: Sendable {
 
 extension LiveBackend {
     public func endAudio() async throws {}
+
+    public func sendAfterSteps(frame: Frame, note: String) async throws {
+        try await send(frame: frame, note: note)
+    }
 }
 
 /// What a realtime vendor accepts.
