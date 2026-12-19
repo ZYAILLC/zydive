@@ -59,6 +59,15 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- "Let the judge model decide" (Settings > Safety and privacy, on by
+  default): where a fixed rule used to ask you (Return that may send, a
+  button with a risky name, a key combination, an unknown focus, text with
+  line breaks), the quick judge model is asked first and told what the rule
+  found. The step runs when it finds no risk; you are asked when it finds a
+  real one (sending, deleting, paying), when it does not answer about a
+  flagged step, and always before typing into a password field. Refusals,
+  other AI tools and Antigravity are unchanged. Turn the switch off to have
+  every flagged step ask as before.
 - Opening a website you did not name no longer always asks. The quick
   judge is told the address and what you said, and you are asked only when
   it finds the address risky (it carries personal data or a long query,

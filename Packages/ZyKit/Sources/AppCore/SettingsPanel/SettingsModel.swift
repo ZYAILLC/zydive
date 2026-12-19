@@ -143,6 +143,8 @@ public final class SettingsModel {
 
     public func confirmAskMeFirstOff() { update { $0.askMeFirst = false } }
 
+    public func setJudgeDecides(_ on: Bool) { update { $0.judgeDecides = on } }
+
     /// Turning other AI tools off applies at once (connected tools are cut
     /// off); turning them on first shows what they can do and where what
     /// they see goes.

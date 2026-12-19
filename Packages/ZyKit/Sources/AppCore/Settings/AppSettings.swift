@@ -50,6 +50,10 @@ public struct AppSettings: Hashable, Sendable {
     /// rules always ask (see the safety gate); actions from other AI tools
     /// always ask regardless.
     public var askMeFirst = true
+    /// Let the judge model decide: a question a fixed safety rule would ask
+    /// goes to the judge first, and the user is asked only when the judge
+    /// finds the action risky. On by default.
+    public var judgeDecides = true
     /// Seconds a confirmation waits for an answer: one of `confirmWaitChoices`.
     public var confirmWaitSeconds = 30
     public var shareScope: ShareScopeSetting = .screen
@@ -223,7 +227,7 @@ extension AppSettings {
         "language", "appearance", "showMenuBarIcon", "islandScreen", "customInstructions", "memoryEnabled", "historyRetention",
         "taskModel", "judgeModel", "liveModel", "consents", "customEndpoints", "agyPath", "voice", "defaultMode",
         "allowTakeover",
-        "takeoverSensitivity", "askMeFirst", "confirmWaitSeconds", "shareScope", "neverLookApps",
+        "takeoverSensitivity", "askMeFirst", "judgeDecides", "confirmWaitSeconds", "shareScope", "neverLookApps",
         "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone", "fastReplies",
     ]
 
@@ -252,6 +256,7 @@ extension AppSettings {
         allowTakeover = r.read("allowTakeover", allowTakeover)
         takeoverSensitivity = r.read("takeoverSensitivity", takeoverSensitivity)
         askMeFirst = r.read("askMeFirst", askMeFirst)
+        judgeDecides = r.read("judgeDecides", judgeDecides)
         confirmWaitSeconds = r.read("confirmWaitSeconds", confirmWaitSeconds) { Self.confirmWaitChoices.contains($0) }
         shareScope = r.read("shareScope", shareScope)
         neverLookApps = r.read("neverLookApps", neverLookApps)
@@ -287,6 +292,7 @@ extension AppSettings {
         w.write("allowTakeover", allowTakeover)
         w.write("takeoverSensitivity", takeoverSensitivity)
         w.write("askMeFirst", askMeFirst)
+        w.write("judgeDecides", judgeDecides)
         w.write("confirmWaitSeconds", confirmWaitSeconds)
         w.write("shareScope", shareScope)
         w.write("neverLookApps", neverLookApps)

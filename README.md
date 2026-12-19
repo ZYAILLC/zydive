@@ -146,12 +146,16 @@ used by macOS or another app.
 
 ## Safety
 
-- **Ask first.** Before sending, deleting, paying, typing into a password
-  field, signing in or authorizing, quitting an app or closing a window, or
-  opening a website the quick judge finds risky, ZyDive asks in the island
-  and waits. If
-  you don't answer in time (30 seconds by default), it doesn't happen.
-  Only your own click or ⌘Return counts as an answer.
+- **Ask first.** Before a step that sends, deletes, pays, signs in or
+  authorizes, loses unsaved work, or opens a website the quick judge finds
+  risky, and always before typing into a password field, ZyDive asks in
+  the island and waits. Fixed rules flag such steps; with "Let the judge
+  model decide" on (the default) the quick judge model looks at each
+  flagged step and you are asked only when it finds a real risk or does
+  not answer. Turn it off in Settings > Safety and privacy to be asked
+  about every flagged step. If you don't answer in time (30 seconds by
+  default), it doesn't happen. Only your own click or ⌘Return counts as an
+  answer.
 - You can turn "Ask first" off in Settings > Safety and privacy. Then clear
   sends and deletes that can be undone run without asking; payments,
   passwords and sign-ins, permanent deletes, emptying the Trash, quitting,

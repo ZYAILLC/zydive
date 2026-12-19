@@ -91,7 +91,8 @@ public enum ConfirmBuilder {
             kind: v == .password ? .credential : verdict.kind ?? .other, reason: reason, title: title,
             consequence: LocalizedText(key(v, "consequence")), allowLabel: LocalizedText(key(v, "allow")),
             refuseLabel: LocalizedText(key(v, "refuse")), target: target, appName: app.isEmpty ? nil : app,
-            preview: preview, aiNote: aiNote.map { cap($0, maxPreview) }, deadline: now + timeout, timeout: timeout)
+            preview: preview, aiNote: aiNote.map { cap($0, maxPreview) }, deadline: now + timeout, timeout: timeout,
+            source: verdict.assessment.source)
     }
 
     /// A name fit for a title: one line, no control or format characters,

@@ -24,7 +24,12 @@ public final class IslandUserGate: UserGate, @unchecked Sendable {
     private let lock = NSLock()
     private var stateStorage = State()
 
-    public init() {}
+    /// Hears every confirmation as it starts waiting (for diagnosis).
+    private let onConfirm: (@Sendable (ConfirmRequest) -> Void)?
+
+    public init(onConfirm: (@Sendable (ConfirmRequest) -> Void)? = nil) {
+        self.onConfirm = onConfirm
+    }
 
     private func withState<T>(_ body: (inout State) -> T) -> T {
         lock.lock()
@@ -34,6 +39,7 @@ public final class IslandUserGate: UserGate, @unchecked Sendable {
 
     public func confirm(_ request: ConfirmRequest) async -> ConfirmAnswer {
         let id = request.id
+        onConfirm?(request)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { (c: CheckedContinuation<ConfirmAnswer, Never>) in
                 let early = withState { s -> Bool in

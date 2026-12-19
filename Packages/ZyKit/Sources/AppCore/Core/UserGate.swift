@@ -48,12 +48,16 @@ public struct ConfirmRequest: Identifiable, Sendable {
     public let deadline: Double
     /// Seconds to wait for an answer (15, 30 or 60).
     public let timeout: Double
+    /// Which check asked, as the gate names it ("judge:timeout",
+    /// "return_may_send"): for diagnosis, never shown, never screen text.
+    public let source: String
 
     public init(
         id: UUID = UUID(), kind: RiskKind, reason: AskReason, title: LocalizedText, consequence: LocalizedText,
         allowLabel: LocalizedText, refuseLabel: LocalizedText, target: String, appName: String?, preview: String?,
-        aiNote: String? = nil, deadline: Double, timeout: Double
+        aiNote: String? = nil, deadline: Double, timeout: Double, source: String = ""
     ) {
+        self.source = source
         self.id = id
         self.kind = kind
         self.reason = reason

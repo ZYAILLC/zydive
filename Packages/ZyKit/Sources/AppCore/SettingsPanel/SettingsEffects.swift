@@ -87,7 +87,11 @@ public enum SettingsEffect: Hashable, Sendable {
 extension AppSettings {
     /// The safety gate's view of these settings.
     public var safetySettings: SafetySettings {
-        SafetySettings(askMeFirst: askMeFirst, confirmTimeout: Double(confirmWaitSeconds))
+        // With the judge deciding, a late answer costs a question to the
+        // user, so it gets longer to answer.
+        SafetySettings(
+            askMeFirst: askMeFirst, judgeDecides: judgeDecides, judgeTimeout: judgeDecides ? 5 : 2.5,
+            confirmTimeout: Double(confirmWaitSeconds))
     }
 
     /// Takeover detection's tolerance for the chosen sensitivity: high

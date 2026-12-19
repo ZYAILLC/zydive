@@ -120,9 +120,10 @@ enum Kit {
 
     static func gate(
         _ judge: ScriptedJudge? = ScriptedJudge(.score(0.1, .other)), askMeFirst: Bool = true,
-        clock: any SessionClock = TestClock()
+        judgeDecides: Bool = false, clock: any SessionClock = TestClock()
     ) -> SafetyGate {
-        SafetyGate(settings: SafetySettings(askMeFirst: askMeFirst), judge: judge, clock: clock)
+        SafetyGate(
+            settings: SafetySettings(askMeFirst: askMeFirst, judgeDecides: judgeDecides), judge: judge, clock: clock)
     }
 }
 

@@ -76,7 +76,12 @@ final class AppModel {
 
     @ObservationIgnored let l10n: L10n
     @ObservationIgnored let clock: any SessionClock
-    @ObservationIgnored let gate = IslandUserGate()
+    @ObservationIgnored let gate = IslandUserGate { request in
+        // Which check asked, kept for diagnosis: the check's own name and
+        // the time, never what is on the screen or what was said.
+        let stamp = ISO8601DateFormatter().string(from: Date())
+        UserDefaults.standard.set("\(stamp) \(request.source)", forKey: "diagnostics.lastConfirmation")
+    }
     @ObservationIgnored weak var launcher: (any TaskLauncher)?
     /// Live conversations; nil until the app wired them.
     @ObservationIgnored weak var live: (any LiveControl)?
