@@ -106,8 +106,17 @@ import Testing
         let search = await gate.assess(
             Kit.line("press return"), context: Kit.context(app: Kit.chrome, focus: bar("weather tomorrow")))
         #expect(search.step == .judge)
+        // A site the user did not name: the judge decides, told the address.
         let new = await gate.assess(Kit.line("press return"), context: Kit.context(app: Kit.chrome, focus: bar("evil-site.com/x")))
-        #expect(new.askReason == .unfamiliarURL && new.host == "evil-site.com")
+        #expect(new.step == .judge)
+        let strict = ScriptedJudge(.score(0.9, .other))
+        let risky = await Kit.gate(strict).assess(
+            Kit.line("press return"), context: Kit.context(app: Kit.chrome, focus: bar("evil-site.com/x")))
+        #expect(risky.askReason == .unfamiliarURL && risky.host == "evil-site.com")
+        #expect(strict.asked.last?.contains(#"opens the web address "https://evil-site.com/x""#) == true)
+        let alone = await Kit.gate(nil).assess(
+            Kit.line("press return"), context: Kit.context(app: Kit.chrome, focus: bar("evil-site.com/x")))
+        #expect(alone.askReason == .unfamiliarURL && alone.host == "evil-site.com")
         let unreadable = await gate.assess(Kit.line("press return"), context: Kit.context(app: Kit.chrome, focus: bar(nil)))
         #expect(unreadable.askReason == .unfamiliarURL)
         // A Chinese address bar is recognised too, so its Return is not "may send".

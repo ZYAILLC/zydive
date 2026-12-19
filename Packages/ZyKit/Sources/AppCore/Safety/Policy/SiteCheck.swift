@@ -1,11 +1,14 @@
 import Foundation
 
 /// The new-site check: a model must not carry information out through a web
-/// address. Opening an address asks when its site is neither in the user's
+/// address. An address is questioned when its site is neither in the user's
 /// own words nor already opened in this task, and when an opened site's
-/// address carries a long query (over 100 characters). Applies to `open`
-/// links and to Return in a browser's address bar. `mailto` drafts are
-/// never sent on their own and pass.
+/// address carries a long query (over 100 characters). The safety gate puts
+/// the question to its judge, which is told the address and the user's own
+/// words; the user is asked when the judge finds it risky or does not
+/// answer, and always when there is no judge. Applies to `open` links and
+/// to Return in a browser's address bar. `mailto` drafts are never sent on
+/// their own and pass.
 public enum SiteCheck {
     /// Longest query (with the fragment) an address may carry without asking.
     public static let maxQuery = 100

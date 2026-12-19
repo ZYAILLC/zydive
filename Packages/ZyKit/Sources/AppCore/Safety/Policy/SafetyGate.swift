@@ -281,6 +281,16 @@ public actor SafetyGate {
     {
         let allowFast = facts.allowFast
         if let v = firstSteps(facts, context: context, planned: planned) { return v }
+        // A web address the user did not name, or one with a long query: the
+        // judge decides whether opening it is a risk. When it says so, or
+        // does not answer, the user is asked with the address shown.
+        if judge != nil, let site = siteQuestion(facts, context: context) {
+            let v = await judgeStep(facts, canonical: canonical, context: context, note: site.note)
+            guard case .ask = v.decision else { return v }
+            return GateVerdict(
+                .ask(.unfamiliarURL), step: .judge, source: "\(v.assessment.source):\(site.source)", facts: facts,
+                risk: v.assessment.risk, kind: .other, host: site.host, url: site.url)
+        }
         let allow = { (step: GateStep, source: String) in
             GateVerdict(.allow, step: step, source: source, facts: facts, fast: true)
         }
@@ -414,6 +424,8 @@ public actor SafetyGate {
                 switch SiteCheck.checkAddressBar(focus.value, userText: context.userWords, visited: sites) {
                 case .pass: return nil
                 case .newSite(let host), .longQuery(let host):
+                    // With a judge, it decides (`siteQuestion`).
+                    if judge != nil { return nil }
                     let address = SiteCheck.addressBarValue(focus.value)
                     var url: String?
                     if case .address(let u) = address { url = u.absoluteString }
@@ -435,6 +447,8 @@ public actor SafetyGate {
             switch SiteCheck.check(url, userText: context.userWords, visited: sites) {
             case .pass: break
             case .newSite(let host), .longQuery(let host):
+                // With a judge, it decides (`siteQuestion`).
+                if judge != nil { break }
                 return ask(.unfamiliarURL, .other, "open_site", host: host, url: url.absoluteString)
             case .unreadable:
                 return ask(.unfamiliarURL, .other, "open_site_unreadable", url: url.absoluteString)
@@ -515,7 +529,9 @@ public actor SafetyGate {
 
     /// Step 7: the risk judge; without one, the local word list on the
     /// user's request and the recent actions.
-    private func judgeStep(_ facts: LineFacts, canonical: String, context: PolicyContext) async -> GateVerdict {
+    private func judgeStep(_ facts: LineFacts, canonical: String, context: PolicyContext, note: String? = nil) async
+        -> GateVerdict
+    {
         let canvasLine: Bool = {
             switch facts.command {
             case .drag, .holdMouse, .releaseMouse: return context.paintCanvas
@@ -535,6 +551,7 @@ public actor SafetyGate {
         var action = canonical
         if let t = facts.targets.first { action += " on " + t.describe }
         if let app = context.app { action += " in app " + RuleText.quote(app.name) }
+        if let note { action += "; " + note }
         let point: (x: Int, y: Int)? = {
             if let p = Self.clickPoint(facts.command) { return (p.0, p.1) }
             if case .drag(let x, let y, _, _) = facts.command { return (x, y) }
@@ -560,6 +577,41 @@ public actor SafetyGate {
             return GateVerdict(.ask(.judgeUnavailable), step: .judge, source: "judge:error", facts: facts)
         case .malformed:
             return GateVerdict(.ask(.judgeUnavailable), step: .judge, source: "judge:malformed", facts: facts)
+        }
+    }
+
+    /// The web address a line opens when the new-site check does not pass
+    /// it: an `open` link, or Return in a browser's address bar. `note`
+    /// tells the judge what the check found, with the user's own words.
+    private func siteQuestion(_ facts: LineFacts, context: PolicyContext)
+        -> (note: String, host: String?, url: String?, source: String)?
+    {
+        let sites = visited.union(context.visitedSites)
+        var result: SiteCheck.Result = .pass
+        var url: URL?
+        var source = "open_site"
+        if let link = facts.link {
+            result = SiteCheck.check(link, userText: context.userWords, visited: sites)
+            url = link
+        } else if GateRules.pressesReturn(facts.rule), let focus = context.focus,
+            ReturnRule.isAddressBar(focus, app: context.app)
+        {
+            result = SiteCheck.checkAddressBar(focus.value, userText: context.userWords, visited: sites)
+            if case .address(let u) = SiteCheck.addressBarValue(focus.value) { url = u }
+            source = "address_bar_site"
+        }
+        let words = PlainText.line(context.userWords, limit: 300)
+        let said = words.isEmpty ? "the user's own words are not known" : "the user's own words: " + RuleText.quote(words)
+        let address = url.map { "opens the web address " + RuleText.quote(PlainText.line($0.absoluteString, limit: 300)) }
+        switch result {
+        case .pass, .unreadable:
+            return nil
+        case .newSite(let host):
+            let what = (address ?? "opens a web address") + ", whose site \(host) the user did not name"
+            return ("\(what); \(said)", host.isEmpty ? nil : host, url?.absoluteString, source)
+        case .longQuery(let host):
+            let what = (address ?? "opens a web address") + ", which carries a long query"
+            return ("\(what); \(said)", host.isEmpty ? nil : host, url?.absoluteString, source)
         }
     }
 

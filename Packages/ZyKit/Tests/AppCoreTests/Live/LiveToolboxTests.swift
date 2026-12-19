@@ -442,9 +442,14 @@ import Testing
     }
 
     @Test func theUsersOwnWordsReachTheGateNotTheModels() async {
-        // A new site the user never named asks first; one they named does not.
+        // A new site the user never named asks first (when the judge finds
+        // it risky); one they named does not.
         let rig = LiveRig()
         await rig.show(F.searchEnglish)
+        // The judge finds a site nobody named risky.
+        rig.judge.state.withLock {
+            $0.risk = { action in JudgeAnswer(score: action.contains("the user did not name") ? 0.9 : 0.1, kind: .other) }
+        }
         async let asked = rig.act(["open \"https://unknown-site.example/x\""])
         let request = await rig.answer(.refuse)
         #expect(request != nil)

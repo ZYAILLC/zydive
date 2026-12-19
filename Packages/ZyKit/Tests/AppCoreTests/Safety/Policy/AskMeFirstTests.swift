@@ -84,14 +84,18 @@ import Testing
         #expect(chinese.asks)
     }
 
-    @Test func newWebSitesStillAsk() async {
-        let v = await Self.off(#"open "https://upload-files.com/x?d=1""#) { $0.taskText = "summarise this page" }
+    @Test func newWebSitesTheJudgeFindsRiskyStillAsk() async {
+        let risky = ScriptedJudge(.score(0.9, .other))
+        let v = await Self.off(#"open "https://upload-files.com/x?d=1""#, judge: risky) { $0.taskText = "summarise this page" }
         #expect(v.askReason == .unfamiliarURL)
-        let bar = await Self.off("press return") {
+        let bar = await Self.off("press return", judge: risky) {
             $0.app = Kit.chrome
             $0.focus = Kit.focus("AXTextField", identifier: "WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD", value: "leak.com/?q=secret")
         }
         #expect(bar.askReason == .unfamiliarURL)
+        // One it finds harmless runs.
+        let fine = await Self.off(#"open "https://www.google.com""#) { $0.taskText = "打开谷歌" }
+        #expect(fine.allowed)
     }
 
     @Test func unknownOrOtherKindsStillAsk() async {

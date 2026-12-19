@@ -160,6 +160,10 @@ final class FakeLiveBackend: LiveBackend {
         let rig = LiveRig()
         await rig.show(F.searchEnglish)
         let (backend, conversation) = try await started(rig)
+        // The judge finds a site nobody named risky.
+        rig.judge.state.withLock {
+            $0.risk = { action in JudgeAnswer(score: action.contains("the user did not name") ? 0.9 : 0.1, kind: .other) }
+        }
         // What the model says never makes a site the user's own.
         backend.emit(.modelTranscript("I will open example.org"))
         backend.emit(Self.act("o1", ["open \"https://example.org\""]))

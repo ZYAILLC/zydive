@@ -150,16 +150,23 @@ import Testing
         #expect(judge.calls == 0)
     }
 
-    // Row: open a link -> allowed once it passes the new-site check.
+    // Row: open a link -> allowed once it passes the new-site check; a
+    // site the user did not name goes to the judge, and without a judge the
+    // user is asked.
     @Test func openingALinkRunsOnlyAfterTheSiteCheck() async {
         let judge = ScriptedJudge(.score(0.99, .other))
         let gate = Kit.gate(judge)
         let named = await gate.assess(
             Kit.line(#"open "https://github.com/apple""#), context: Kit.context(task: "open github.com/apple"))
         #expect(named.allowed && named.step == .commandTable)
-        let unnamed = await gate.assess(Kit.line(#"open "https://evil-site.com/x""#), context: Kit.context(task: "read my mail"))
-        #expect(unnamed.askReason == .unfamiliarURL && unnamed.step == .name)
         #expect(judge.calls == 0)
+        let unnamed = await gate.assess(Kit.line(#"open "https://evil-site.com/x""#), context: Kit.context(task: "read my mail"))
+        #expect(unnamed.askReason == .unfamiliarURL && unnamed.step == .judge)
+        #expect(unnamed.host == "evil-site.com" && unnamed.url == "https://evil-site.com/x")
+        #expect(judge.calls == 1)
+        let alone = await Kit.gate(nil).assess(
+            Kit.line(#"open "https://evil-site.com/x""#), context: Kit.context(task: "read my mail"))
+        #expect(alone.askReason == .unfamiliarURL && alone.step == .name)
     }
 
     // The default: anything not in the table goes to step 7.
