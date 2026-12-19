@@ -148,13 +148,15 @@ used by macOS or another app.
 
 - **Ask first.** Before sending, deleting, paying, typing into a password
   field, signing in or authorizing, quitting an app or closing a window, or
-  opening a website you didn't name, ZyDive asks in the island and waits. If
+  opening a website the quick judge finds risky, ZyDive asks in the island
+  and waits. If
   you don't answer in time (30 seconds by default), it doesn't happen.
   Only your own click or ⌘Return counts as an answer.
 - You can turn "Ask first" off in Settings > Safety and privacy. Then clear
   sends and deletes that can be undone run without asking; payments,
   passwords and sign-ins, permanent deletes, emptying the Trash, quitting,
-  closing windows, new websites and anything unclear still ask. Turning it
+  closing windows, websites the quick judge finds risky and anything
+  unclear still ask. Turning it
   off never affects other AI tools, Antigravity or live conversations,
   which always ask as if it were on. Other AI tools and Antigravity ask
   before every action, and so do tasks a live conversation hands over.

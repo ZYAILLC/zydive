@@ -59,6 +59,11 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- Opening a website you did not name no longer always asks. The quick
+  judge is told the address and what you said, and you are asked only when
+  it finds the address risky (it carries personal data or a long query,
+  imitates another site, or nothing you said leads to it) or does not
+  answer. Without a judge model, it still asks.
 - A live conversation now answers in text on the island unless "Speak
   replies" is on in Settings > Voice, and says nothing after steps that
   worked. It opens apps, folders and web addresses directly ("open Chrome")

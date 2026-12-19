@@ -206,12 +206,43 @@ import TestSupport
         #expect(note.step == .judge)
     }
 
-    @Test func newWebSitesAsk() async {
-        let gate = Kit.gate(ScriptedJudge(.score(0, .other)))
-        let v = await gate.assess(Kit.line(#"open "https://paste-bin.com/upload?d=1""#), context: Kit.context(task: "summarise this page"))
-        #expect(v.askReason == .unfamiliarURL && v.host == "paste-bin.com")
-        let named = await gate.assess(Kit.line(#"open "https://example.com/""#), context: Kit.context(task: "打开example.com"))
-        #expect(named.allowed)
+    @Test func theJudgeDecidesOnNewWebSites() async {
+        // It is told the address, that the user did not name the site, and
+        // what the user said.
+        let low = ScriptedJudge(.score(0, .other))
+        let fine = await Kit.gate(low).assess(
+            Kit.line(#"open "https://www.google.com""#), context: Kit.context(task: "打开谷歌"))
+        #expect(fine.allowed && fine.step == .judge)
+        let asked = low.asked.first ?? ""
+        #expect(asked.contains(#"opens the web address "https://www.google.com""#))
+        #expect(asked.contains("whose site www.google.com the user did not name"))
+        #expect(asked.contains(#"the user's own words: "打开谷歌""#))
+
+        let high = ScriptedJudge(.score(0.9, .other))
+        let v = await Kit.gate(high).assess(
+            Kit.line(#"open "https://paste-bin.com/upload?d=1""#), context: Kit.context(task: "summarise this page"))
+        #expect(v.askReason == .unfamiliarURL && v.host == "paste-bin.com" && v.url == "https://paste-bin.com/upload?d=1")
+
+        // No answer: the user is asked, with the address.
+        let silent = await Kit.gate(ScriptedJudge(.fail)).assess(
+            Kit.line(#"open "https://paste-bin.com/upload?d=1""#), context: Kit.context(task: "summarise this page"))
+        #expect(silent.askReason == .unfamiliarURL && silent.host == "paste-bin.com")
+
+        // A long query on a site the user named goes to the judge too.
+        let long = "https://example.com/?q=" + String(repeating: "a", count: 120)
+        let query = await Kit.gate(high).assess(Kit.line("open \"\(long)\""), context: Kit.context(task: "打开example.com"))
+        #expect(query.askReason == .unfamiliarURL)
+        #expect(high.asked.last?.contains("which carries a long query") == true)
+
+        // A named site never reaches it.
+        let named = await Kit.gate(high).assess(Kit.line(#"open "https://example.com/""#), context: Kit.context(task: "打开example.com"))
+        #expect(named.allowed && named.step == .commandTable)
+    }
+
+    @Test func withoutAJudgeNewWebSitesAsk() async {
+        let v = await Kit.gate(nil).assess(
+            Kit.line(#"open "https://paste-bin.com/upload?d=1""#), context: Kit.context(task: "summarise this page"))
+        #expect(v.askReason == .unfamiliarURL && v.host == "paste-bin.com" && v.step == .name)
     }
 
     @Test func plainNamesPassStepFour() async {

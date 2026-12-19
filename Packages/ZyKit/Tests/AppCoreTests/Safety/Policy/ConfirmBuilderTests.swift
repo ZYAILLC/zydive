@@ -64,8 +64,10 @@ import Testing
             (#"open "https://new-site.com""#, Kit.context(), .site),
             ("press return", Kit.context(focus: nil), .other),
         ]
+        // A new site asks when the judge finds it risky.
+        let strict = Kit.gate(ScriptedJudge(.score(0.9, .other)))
         for (text, ctx, variant) in expect {
-            let v = await gate.assess(Kit.line(text), context: ctx)
+            let v = await (variant == .site ? strict : gate).assess(Kit.line(text), context: ctx)
             let r = ConfirmBuilder.request(for: v, appName: "Mail", now: 0, timeout: 15)
             #expect(r?.title.key.hasPrefix("island.confirm.\(variant.rawValue).") == true, "\(text)")
         }
@@ -99,7 +101,7 @@ import Testing
     }
 
     @Test func aNewSiteShowsTheHostAndAddressButNotInTheTitle() async {
-        let gate = Kit.gate()
+        let gate = Kit.gate(ScriptedJudge(.score(0.9, .other)))
         let v = await gate.assess(Kit.line(#"open "https://new-site.com/a?b=c""#), context: Kit.context(task: "check the weather"))
         let r = ConfirmBuilder.request(for: v, appName: "Safari", now: 0, timeout: 30)
         #expect(r?.title == LocalizedText("island.confirm.site.titleInApp", ["Safari"]))

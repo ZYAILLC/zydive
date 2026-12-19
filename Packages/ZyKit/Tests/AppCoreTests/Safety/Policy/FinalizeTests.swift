@@ -230,7 +230,8 @@ import Testing
         let later = await gate.assess(Kit.line(#"open "https://docs.github.com/en""#), context: Kit.context(task: "read the docs"))
         #expect(later.allowed)
         await gate.beginTask()
+        // A new task: the site is new again, so the judge is asked about it.
         let nextTask = await gate.assess(Kit.line(#"open "https://docs.github.com/en""#), context: Kit.context(task: "read the docs"))
-        #expect(nextTask.askReason == .unfamiliarURL)
+        #expect(nextTask.allowed && nextTask.step == .judge)
     }
 }
