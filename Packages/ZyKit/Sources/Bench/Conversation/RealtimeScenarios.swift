@@ -101,6 +101,16 @@ public enum RealtimeScenarios {
         return OpenAIRealtimeBackend(vendor: vendor, transport: transport, options: OpenAIRealtimeOptions(model: model))
     }
 
+    /// Qwen-Omni-Realtime with the key in the keychain; `endpoint` names
+    /// the workspace's domain when the model needs it.
+    public static func qwen(model: String, endpoint: String?, catalog: VendorCatalog, consents: any ConsentChecking)
+        -> (any LiveBackend)?
+    {
+        guard let vendor = catalog["qwen-cn"]?.qwenRealtime(address: endpoint) else { return nil }
+        let transport = ProviderTransport(consents: consents, credentials: KeychainStore(), wire: URLSessionWire())
+        return OpenAIRealtimeBackend(vendor: vendor, transport: transport, options: .qwen(model: model))
+    }
+
     /// Holds each conversation in FixtureApp; nil with the reason when it
     /// cannot run here.
     public static func run(

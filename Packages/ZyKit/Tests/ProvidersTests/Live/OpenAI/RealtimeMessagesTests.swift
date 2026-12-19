@@ -1,5 +1,7 @@
 import AppCore
+import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 
 @testable import Providers
@@ -100,6 +102,118 @@ enum RealtimeSamples {
 @Suite struct RealtimeClientEventTests {
     static func object(_ text: String) throws -> [String: Any] {
         try #require(try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+    }
+
+    // MARK: Qwen
+
+    @Test func qwenSessionUpdateFollowsItsOwnShape() throws {
+        var options = OpenAIRealtimeOptions.qwen(model: "qwen3.8-omni-flash-realtime")
+        options.speak = false
+        let o = try Self.object(RealtimeClientEvent.sessionUpdate(instructions: "Be brief.", tools: RealtimeRig.tools, options: options))
+        let session = try #require(o["session"] as? [String: Any])
+        #expect(session["type"] == nil)
+        #expect(session["modalities"] as? [String] == ["text"])
+        #expect(session["instructions"] as? String == "Be brief.")
+        let audio = try #require(session["audio"] as? [String: Any])
+        let format = try #require((audio["input"] as? [String: Any])?["format"] as? [String: Any])
+        #expect(format["type"] as? String == "pcm" && format["sample_rate"] as? Int == 16_000)
+        #expect(audio["output"] == nil)
+        let turns = try #require(session["turn_detection"] as? [String: Any])
+        #expect(turns["type"] as? String == "server_vad")
+        #expect(turns["silence_duration_ms"] as? Int == 700)
+        #expect(turns["threshold"] as? Double == 0.6)
+        #expect((session["input_audio_transcription"] as? [String: Any])?["model"] as? String == "qwen3-asr-flash-realtime")
+        #expect(((session["video"] as? [String: Any])?["input"] as? [String: Any])?["representation_compact"] as? String == "normal")
+        // Tools sit under `function`.
+        let tool = try #require((session["tools"] as? [[String: Any]])?.first)
+        #expect(tool["type"] as? String == "function")
+        let function = try #require(tool["function"] as? [String: Any])
+        #expect(function["name"] as? String == RealtimeRig.tools.first?.name)
+        #expect(function["parameters"] != nil)
+
+        options.speak = true
+        let spoken = try #require(try Self.object(RealtimeClientEvent.sessionUpdate(instructions: "", tools: [], options: options))["session"] as? [String: Any])
+        #expect(spoken["modalities"] as? [String] == ["text", "audio"])
+        let out = try #require((spoken["audio"] as? [String: Any])?["output"] as? [String: Any])
+        #expect(out["voice"] as? String == "Tina")
+        #expect((out["format"] as? [String: Any])?["sample_rate"] as? Int == 24_000)
+    }
+
+    @Test func qwenTakesFramesThroughItsImageBuffer() throws {
+        let o = try Self.object(RealtimeClientEvent.bufferedImage(Data([0xFF, 0xD8, 0xFF])))
+        #expect(o["type"] as? String == "input_image_buffer.append")
+        #expect(o["image"] as? String == "/9j/")
+    }
+
+    @Test func qwensEventNamesAreRead() {
+        #expect(
+            RealtimeServerEvent(json: #"{"type":"response.audio.delta","response_id":"r1","delta":"AAAA"}"#)
+                == .audioDelta(responseID: "r1", Data([0, 0, 0])))
+        #expect(
+            RealtimeServerEvent(json: #"{"type":"response.text.delta","response_id":"r1","delta":"好"}"#)
+                == .textDelta(responseID: "r1", "好"))
+        #expect(
+            RealtimeServerEvent(json: #"{"type":"response.audio_transcript.delta","response_id":"r1","delta":"的"}"#)
+                == .textDelta(responseID: "r1", "的"))
+        // What the user says arrives as settled text and a part still changing.
+        #expect(
+            RealtimeServerEvent(json: #"{"type":"conversation.item.input_audio_transcription.delta","text":"今天","stash":"天气"}"#)
+                == .userTranscriptDelta("今天天气"))
+        let call = #"{"type":"response.output_item.done","item":{"type":"function_call","status":"completed","call_id":"c1","name":"act","arguments":" {\"lines\": [\"wait 1\"]}"}}"#
+        guard case .functionCall(let c) = RealtimeServerEvent(json: call) else {
+            Issue.record("not a function call")
+            return
+        }
+        #expect(c.id == "c1" && c.name == "act")
+        let done = #"{"type":"response.done","response":{"id":"r1","status":"completed","usage":{"input_tokens":336,"output_tokens":41,"input_tokens_details":{"text_tokens":228,"audio_tokens":108},"output_tokens_details":{"text_tokens":9,"audio_tokens":32}}}}"#
+        guard case .responseDone(_, _, let usage?) = RealtimeServerEvent(json: done) else {
+            Issue.record("no usage")
+            return
+        }
+        #expect(usage.inputText == 228 && usage.inputAudio == 108 && usage.outputText == 9 && usage.outputAudio == 32)
+    }
+
+    @Test func qwenListensAtSixteenKilohertzAndItsAddressFollowsTheHost() throws {
+        #expect(RealtimeDialect.qwen.limits.audioSampleRate == 16_000)
+        #expect(RealtimeDialect.qwen.limits.outputSampleRate == 24_000)
+        #expect(!RealtimeDialect.qwen.limits.prefersCrops)
+        #expect(RealtimeDialect.openAI.limits.audioSampleRate == 24_000)
+        let vendor = try #require(try VendorCatalog.bundled()["qwen-cn"])
+        #expect(vendor.qwenRealtime(address: nil)?.baseURL?.description == "https://dashscope.aliyuncs.com/api-ws/v1")
+        let own = vendor.qwenRealtime(address: "https://ws-example.cn-beijing.maas.aliyuncs.com/compatible-mode/v1")
+        #expect(own?.baseURL?.description == "https://ws-example.cn-beijing.maas.aliyuncs.com/api-ws/v1")
+        #expect(own?.id == "qwen-cn")
+        #expect(LiveModels.defaults["qwen-cn"] == "qwen3.8-omni-flash-realtime")
+    }
+
+    @Test func aLargeFrameIsMadeToFit() throws {
+        // Noise does not compress: a frame well over the limit.
+        let width = 1280, height = 800
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        var seed: UInt32 = 7
+        for i in pixels.indices {
+            seed = seed &* 1_664_525 &+ 1_013_904_223
+            pixels[i] = UInt8(truncatingIfNeeded: seed >> 16)
+        }
+        let space = CGColorSpaceCreateDeviceRGB()
+        let context = try #require(
+            CGContext(
+                data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+        let image = try #require(context.makeImage())
+        let out = NSMutableData()
+        let dest = try #require(CGImageDestinationCreateWithData(out, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.95] as CFDictionary)
+        #expect(CGImageDestinationFinalize(dest))
+        let big = out as Data
+        #expect(big.count > RealtimeClientEvent.qwenImageBytes)
+        let fitted = try #require(JPEGFit.fit(big, maxBytes: RealtimeClientEvent.qwenImageBytes))
+        #expect(fitted.count <= RealtimeClientEvent.qwenImageBytes)
+        #expect(fitted.prefix(2) == Data([0xFF, 0xD8]))
+        // One that fits is left alone; bytes that are no image give nothing.
+        let small = Data([0xFF, 0xD8, 0xFF, 0xD9])
+        #expect(JPEGFit.fit(small, maxBytes: 100) == small)
+        #expect(JPEGFit.fit(Data(repeating: 1, count: 500), maxBytes: 100) == nil)
     }
 
     @Test func sessionUpdateConfiguresVoiceInAndOutToolsAndTurnTaking() throws {

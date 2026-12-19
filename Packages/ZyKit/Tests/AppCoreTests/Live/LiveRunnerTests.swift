@@ -191,7 +191,8 @@ final class UpdateLog: Sendable {
         #expect(written.contains("shown as text on screen and are not spoken"))
         #expect(!spoken.contains("are not spoken"))
         for text in [spoken, written] {
-            #expect(text.contains(#"open "Google Chrome""#))
+            #expect(text.contains(#"open "Notes""#))
+            #expect(text.contains("Never open an app the user did not ask for"))
             #expect(text.contains("Never click the Dock"))
             #expect(text.contains("your reply starts with the tool call"))
             // Other voices in the room are not requests.

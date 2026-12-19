@@ -59,6 +59,10 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- Live conversations can use Alibaba Cloud's Qwen-Omni-Realtime models
+  with a Qwen (China) API key: choose one under Settings > Models. Audio
+  goes in at 16 kHz, screen frames are made to fit the service's 256 KB
+  limit, and replies follow "Speak replies" as with OpenAI.
 - Live conversations keep to the person at the computer in a noisy room:
   OpenAI's noise reduction runs before speech is detected, speech must be
   a little louder to start a turn, and the model is told to act only on

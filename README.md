@@ -57,10 +57,10 @@ See [What has been tested](#what-has-been-tested) before you rely on it.
 - **Drawing and answers.** It can mark things on the screen (boxes, arrows,
   numbered steps, labels), answer in the island, and read replies aloud with
   the system voices (off by default).
-- **Live conversation** (tested with OpenAI in a test app; Gemini not yet tested): talk with
-  an OpenAI or Gemini realtime model that sees the shared screen while you
-  talk, and can act, draw or hand a longer job to your task model. Needs an
-  OpenAI or Gemini API key. In a noisy room, choose Voice Isolation under
+- **Live conversation** (tested with OpenAI and Qwen in a test app; Gemini not yet tested): talk with
+  an OpenAI, Gemini or Qwen (Alibaba Cloud) realtime model that sees the
+  shared screen while you talk, and can act, draw or hand a longer job to
+  your task model. Needs an OpenAI, Gemini or Qwen (China) API key. In a noisy room, choose Voice Isolation under
   "Microphone Mode" in the menu bar while it runs, or mute the microphone
   there when others are talking.
 - **History and routines.** Finished tasks are listed with their steps.
@@ -261,8 +261,14 @@ Not tested yet:
   The first step starts about 1–2 s after you stop speaking, and a search
   with a click on a result is done after about 2 s; it answers questions
   while it works.
-  Names can be misheard (林夏 as 林下). Handing a job to the task model was
-  not tested with real services, and Gemini Live only with scripted fakes.
+  Names can be misheard (林夏 as 林下). Qwen-Omni-Realtime
+  (qwen3.8-omni-flash-realtime, with qwen3.8-flash as the task model) held
+  the same conversations: three of six passed. It starts as fast (about
+  1 s), but more often names a control wrongly, says it will do something
+  without doing it, or mishears a name; it has no noise reduction, and a
+  new connection starts without the earlier conversation. Handing a job to
+  the task model was not tested with real services, and Gemini Live only
+  with scripted fakes.
   Conversations use the system's default microphone, and no cost estimate
   is shown.
 - **Antigravity (agy).** Never run with the real agy. Setup shows it as

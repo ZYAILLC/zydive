@@ -8,6 +8,7 @@ public enum LiveModels {
     public static let known: [String: [String]] = [
         "openai": OpenAIRealtimeOptions.knownModels,
         "gemini": [GeminiLiveOptions.defaultModel],
+        "qwen-cn": OpenAIRealtimeOptions.knownQwenModels,
     ]
 
     /// Each vendor's model when the user has not chosen one.
