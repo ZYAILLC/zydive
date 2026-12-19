@@ -11,12 +11,29 @@ import Testing
     static let key = "sk-test-taskmodels-0000000000"
 
     func models(
-        _ wire: any NetworkWire, consents: ConsentStore, chatGPT: ChatGPTSession? = nil
+        _ wire: any NetworkWire, consents: ConsentStore, chatGPT: ChatGPTSession? = nil, fast: Bool = false
     ) -> TaskModels {
         TaskModels(
             catalog: bundledCatalog, consents: consents,
-            credentials: FakeCredentials(["openai": Self.key, "anthropic": Self.key, "gemini": Self.key, "deepseek": Self.key]),
-            wire: wire, chatGPT: chatGPT, refusedFields: StoredRefusedFields(backend: MemorySettingsBackend()))
+            credentials: FakeCredentials([
+                "openai": Self.key, "anthropic": Self.key, "gemini": Self.key, "deepseek": Self.key, "xai": Self.key,
+            ]),
+            wire: wire, chatGPT: chatGPT, refusedFields: StoredRefusedFields(backend: MemorySettingsBackend()),
+            fastReplies: { fast })
+    }
+
+    /// "Faster replies" asks OpenAI for its Fast mode; off, and for other
+    /// vendors on the same wire format, the field is never sent.
+    @Test(arguments: [("openai", true, "priority"), ("openai", false, nil), ("xai", true, nil)] as [(String, Bool, String?)])
+    func fastRepliesAskOpenAIForItsFastMode(vendor id: String, fast: Bool, tier: String?) async throws {
+        let consents = settingsConsents()
+        agree(consents, vendor(id))
+        let wire = ScriptedWire([.fail(URLError(.cannotConnectToHost)), .fail(URLError(.cannotConnectToHost))])
+        let planner = try models(wire, consents: consents, fast: fast).planner(ModelChoice(vendor: id, model: "m-1"))
+        _ = await firstAddress(planner, wire: wire)
+        let body = try #require(wire.requests.first?.urlRequest.httpBody)
+        let object = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect(object["service_tier"] as? String == tier)
     }
 
     static let request = PlanRequest(

@@ -62,6 +62,8 @@ import Testing
         #expect(try BenchOptions.parse(["--voice", "openai"]).voice == .openai)
         #expect(try BenchOptions.parse(["--voice", "system"]).voice == .system)
         #expect(try BenchOptions.parse([]).voice == nil)
+        #expect(try BenchOptions.parse(["--fast"]).fast)
+        #expect(try !BenchOptions.parse([]).fast)
         #expect(throws: BenchOptions.UsageError.self) { try BenchOptions.parse(["--voice", "siri"]) }
     }
 

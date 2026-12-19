@@ -58,6 +58,9 @@ public struct AppSettings: Hashable, Sendable {
     public var neverLookApps: [String]?
     /// Let other AI tools use this app through the MCP helper. Off by default.
     public var otherAIToolsEnabled = false
+    /// OpenAI's Fast mode for models used with an OpenAI API key: replies
+    /// come sooner and steadier at a higher price per token.
+    public var fastReplies = false
 
     // Shortcuts
     public var shortcuts = ShortcutSettings()
@@ -221,7 +224,7 @@ extension AppSettings {
         "taskModel", "judgeModel", "liveModel", "consents", "customEndpoints", "agyPath", "voice", "defaultMode",
         "allowTakeover",
         "takeoverSensitivity", "askMeFirst", "confirmWaitSeconds", "shareScope", "neverLookApps",
-        "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone",
+        "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone", "fastReplies",
     ]
 
     /// Reads settings from their JSON object. Never fails: a missing field
@@ -255,6 +258,7 @@ extension AppSettings {
         otherAIToolsEnabled = r.read("otherAIToolsEnabled", otherAIToolsEnabled)
         shortcuts = r.read("shortcuts", shortcuts)
         checkUpdatesAutomatically = r.read("checkUpdatesAutomatically", checkUpdatesAutomatically)
+        fastReplies = r.read("fastReplies", fastReplies)
         onboardingDone = r.read("onboardingDone", onboardingDone)
         for (key, value) in object where !Self.knownKeys.contains(key) {
             r.preserved[key] = value
@@ -289,6 +293,7 @@ extension AppSettings {
         w.write("otherAIToolsEnabled", otherAIToolsEnabled)
         w.write("shortcuts", shortcuts)
         w.write("checkUpdatesAutomatically", checkUpdatesAutomatically)
+        w.write("fastReplies", fastReplies)
         w.write("onboardingDone", onboardingDone)
         return w.object
     }

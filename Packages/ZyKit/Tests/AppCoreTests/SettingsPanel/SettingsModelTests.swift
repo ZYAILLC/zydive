@@ -230,6 +230,8 @@ struct SettingsHarness {
         h.model.setVoiceIdentifier("com.apple.voice.premium.en-US.Zoe")
         h.model.setSpokenLanguage("zh-Hans")
         h.model.setRecognizer(.openai)
+        h.model.setFastReplies(true)
+        #expect(h.saved.fastReplies)
         guard case .voice(let v) = h.sink.last(.voice) else {
             Issue.record("no voice effect")
             return

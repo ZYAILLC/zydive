@@ -35,6 +35,10 @@ tested against the real services are marked *not yet tested*; see
   tells Chinese from English by itself, shows this Mac's words while you
   speak, and falls back to them when OpenAI cannot be reached. Needs an
   OpenAI API key and your agreement.
+- "Faster replies (OpenAI)" in Settings > Models: OpenAI's Fast mode for
+  models on an OpenAI API key. Measured with GPT-6.1 Terra, the first reply
+  came in about 1 s instead of about 2 s, at a higher price per token. Off by
+  default.
 - With the speaking language on Automatic, a Chinese interface listens in
   Chinese even when the system lists English first.
 

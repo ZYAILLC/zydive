@@ -4051,6 +4051,42 @@
         }
       }
     },
+    "settings.models.fast" : {
+      "comment" : "Row title and switch: OpenAI's Fast mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faster replies (OpenAI)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更快的回复（OpenAI）"
+          }
+        }
+      }
+    },
+    "settings.models.fast.detail" : {
+      "comment" : "Row detail for the Fast mode switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses OpenAI’s Fast mode for models on your OpenAI API key: replies start sooner and more steadily, at a higher price per token. The ChatGPT plan and other providers are not affected."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用你的 OpenAI API key 时开启 OpenAI 的 Fast 模式：回复更快、更稳定，但每个 token 更贵。不影响 ChatGPT 订阅和其他厂商。"
+          }
+        }
+      }
+    },
     "settings.models.inUse" : {
       "comment" : "Section heading: which models are used now.",
       "extractionState" : "manual",
