@@ -59,6 +59,9 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- A live conversation goes to a website by opening its address, not by
+  typing it into the browser's address bar, where Return did not always
+  take effect in the background.
 - When a live model names a control that is not on screen, the result now
   lists the names that are, and the instructions tell it to pick one of
   them, never to say it did something without doing it, and to type names

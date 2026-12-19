@@ -107,7 +107,7 @@ public enum LiveTools {
             click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
             type "text"        type @"target" "text"    press return    press cmd+a    wait 300
             open "Notes"    open "https://example.com"
-          Use open only when the user asks to open or switch to an app, a folder or a web address: with its name ("Safari", "备忘录", "谷歌浏览器") or the address. Never click the Dock, Launchpad or Spotlight for that. Never open an app the user did not ask for: when a step fails, look at the newest frame and try another way in the app in front, or say what went wrong.
+          Use open only when the user asks to open or switch to an app, a folder or a web address: with its name ("Safari", "备忘录", "谷歌浏览器") or the address. Never click the Dock, Launchpad or Spotlight for that. To go to a website, one line is the whole job: open "https://www.example.com" (the site's usual address for the name the user said). Never type an address into a browser's address bar and press return: that is slower and can fail. Never open an app the user did not ask for: when a step fails, look at the newest frame and try another way in the app in front, or say what went wrong.
           @"target" is a short description of a visible element in the words shown on screen ("Search field", "Send button", "second result", "搜索框", "第二个结果"); \(Brand.appName) finds it. A ref from find (@t1) also works. Never write pixel coordinates or #numbers: such lines are refused.
           To fill an empty field: type @"the field" "text", then press return if it should submit.
           Return in a text field can send, so the user is asked first; to search or submit, click the field's button when there is one.

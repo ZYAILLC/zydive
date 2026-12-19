@@ -194,6 +194,7 @@ final class UpdateLog: Sendable {
             #expect(text.contains(#"open "Notes""#))
             #expect(text.contains("Never open an app the user did not ask for"))
             #expect(text.contains("Words do nothing by themselves"))
+            #expect(text.contains("Never type an address into a browser's address bar"))
             #expect(text.contains("on_screen"))
             #expect(text.contains("Never click the Dock"))
             #expect(text.contains("your reply starts with the tool call"))
