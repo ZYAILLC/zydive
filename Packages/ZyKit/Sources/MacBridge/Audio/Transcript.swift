@@ -6,10 +6,14 @@ import Foundation
 public struct TranscriptUpdate: Sendable, Equatable {
     public let text: String
     public let isFinal: Bool
+    /// The text is the whole transcript, replacing everything before it
+    /// (cloud recognition settling what the on-device guess showed).
+    public let replacesAll: Bool
 
-    public init(text: String, isFinal: Bool) {
+    public init(text: String, isFinal: Bool, replacesAll: Bool = false) {
         self.text = text
         self.isFinal = isFinal
+        self.replacesAll = replacesAll
     }
 }
 
@@ -21,7 +25,10 @@ public struct TranscriptAccumulator: Sendable, Equatable {
     public init() {}
 
     public mutating func apply(_ update: TranscriptUpdate) {
-        if update.isFinal {
+        if update.replacesAll {
+            settled = update.isFinal ? update.text : ""
+            volatile = update.isFinal ? "" : update.text
+        } else if update.isFinal {
             settled = Self.join(settled, update.text)
             volatile = ""
         } else {

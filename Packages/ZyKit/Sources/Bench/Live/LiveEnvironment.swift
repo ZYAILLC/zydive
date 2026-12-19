@@ -34,7 +34,9 @@ public struct LiveEnvironment: FixtureEnvironment {
         return nil
     }
 
-    public func run(_ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner) async -> TaskRunRecord {
+    public func run(
+        _ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner, request: String
+    ) async -> TaskRunRecord {
         if let reason = await unavailableReason() { return .notRun(task, language, run: run, reason: reason) }
         let island = BenchIsland(allows: task.allows)
         let rig: LiveRig
@@ -50,7 +52,7 @@ public struct LiveEnvironment: FixtureEnvironment {
                 elements: rig.feed, probe: rig.probe, clock: rig.clock, log: log))
         let told = TellCollector(engine.events)
         var result = await TaskDriver.run(
-            TaskRequest(task.request(language), mode: .background, language: language.rawValue), engine: engine,
+            TaskRequest(request, mode: .background, language: language.rawValue), engine: engine,
             island: island, told: told, log: log, clock: rig.clock, timeout: timeout)
         let endedAt = rig.clock.now()
         result = await Self.withReactions(result, frames: rig.frames)

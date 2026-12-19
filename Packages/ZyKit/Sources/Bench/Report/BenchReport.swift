@@ -115,6 +115,8 @@ public struct BenchReport: Sendable, Codable {
     public let date: String
     public let model: Model
     public let fixture: FixtureKind
+    /// With `--voice`: the recognizer that heard the spoken requests.
+    public var voice: VoiceSource?
     public let calibration: CalibrationResult?
     /// Why calibration did not run.
     public let calibrationSkipped: String?

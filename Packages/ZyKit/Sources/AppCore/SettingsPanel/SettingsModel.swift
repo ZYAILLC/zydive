@@ -192,6 +192,8 @@ public final class SettingsModel {
 
     public func setSpokenLanguage(_ language: String?) { update { $0.voice.spokenLanguage = language } }
 
+    public func setRecognizer(_ recognizer: VoiceSettings.Recognizer) { update { $0.voice.recognizer = recognizer } }
+
     /// nil: the system's default microphone.
     public func setMicrophone(_ uid: String?) { update { $0.voice.microphoneUID = uid } }
 

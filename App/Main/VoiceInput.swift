@@ -10,6 +10,12 @@ import Synchronization
 @MainActor
 final class VoiceInput {
     private let push: PushToTalk
+    private let system = SystemSpeechRecognizer()
+    private let chosen: ChosenRecognizer
+    /// OpenAI recognition when it can be used now (OpenAI chosen in
+    /// Settings, a key saved, the recording agreed to); nil otherwise, and
+    /// this Mac's recognition listens alone.
+    var cloudTranscriber: () -> CloudSpeechRecognizer.Transcribe? = { nil }
     private weak var model: AppModel?
     private weak var launcher: AgentLauncher?
     private let vocabulary: SpeechVocabularySource
@@ -37,10 +43,10 @@ final class VoiceInput {
         self.model = model
         self.launcher = launcher
         self.sounds = sounds
-        let chosen = microphone
+        let mic = microphone
+        chosen = ChosenRecognizer(system)
         push = PushToTalk(
-            microphone: MicrophoneCapture(selection: { chosen.uid }), recognizer: SystemSpeechRecognizer(),
-            observer: readAloud)
+            microphone: MicrophoneCapture(selection: { mic.uid }), recognizer: chosen, observer: readAloud)
         vocabulary = SpeechVocabularySource(commonWords: commonWords, neverLook: neverLook)
         let stream = push.events
         events = Task { [weak self] in
@@ -61,6 +67,11 @@ final class VoiceInput {
         guard !active else { return }
         active = true
         launcher?.prepare()
+        if settings.recognizer == .openai, let transcribe = cloudTranscriber() {
+            chosen.use(CloudSpeechRecognizer(local: system, transcribe: transcribe))
+        } else {
+            chosen.use(system)
+        }
         // "Follow system": a non-English interface language, else the system's.
         let locale = SpeechLanguage.recognitionLocale(setting: settings.spokenLanguage, interface: interfaceLanguage())
         let push = push

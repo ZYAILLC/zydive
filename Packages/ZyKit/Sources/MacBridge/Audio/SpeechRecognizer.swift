@@ -37,6 +37,15 @@ public protocol RecognitionSession: Sendable {
 
     /// Stops now and drops everything; `transcripts` ends.
     func cancel() async
+
+    /// After release, how long (seconds) to wait for the last words; nil
+    /// uses push-to-talk's own budget. Cloud recognition needs longer, as
+    /// it only starts once all the audio is in.
+    var settleBudget: Double? { get }
+}
+
+extension RecognitionSession {
+    public var settleBudget: Double? { nil }
 }
 
 /// Starts recognitions. `SystemSpeechRecognizer` is the real one; tests also

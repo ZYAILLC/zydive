@@ -10,7 +10,8 @@ import Testing
 /// checks catch a model that gets a task wrong.
 @Suite struct SimulatedTasksTests {
     static func run(_ id: TaskID, _ language: TaskLanguage = .en, _ planner: any Planner) async -> TaskRunRecord {
-        await SimEnvironment(timeout: 10).run(AcceptanceTask.task(id), language, run: 1, planner: planner)
+        await SimEnvironment(timeout: 10).run(
+            AcceptanceTask.task(id), language, run: 1, planner: planner, request: AcceptanceTask.task(id).request(language))
     }
 
     @Test(arguments: TaskID.allCases, TaskLanguage.allCases)

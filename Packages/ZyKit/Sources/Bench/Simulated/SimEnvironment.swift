@@ -192,7 +192,9 @@ public struct SimEnvironment: FixtureEnvironment {
         }
     }
 
-    public func run(_ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner) async -> TaskRunRecord {
+    public func run(
+        _ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner, request: String
+    ) async -> TaskRunRecord {
         let island = BenchIsland(allows: task.allows)
         let rig = await Rig(section: task.section, language: language, island: island, limits: limits)
         let log = TimingLog()
@@ -203,7 +205,7 @@ public struct SimEnvironment: FixtureEnvironment {
             limits: limits)
         let told = TellCollector(engine.events)
         let result = await TaskDriver.run(
-            TaskRequest(task.request(language), mode: .background, language: language.rawValue), engine: engine,
+            TaskRequest(request, mode: .background, language: language.rawValue), engine: engine,
             island: island, told: told, log: log, clock: rig.clock, timeout: timeout)
         let endedAt = rig.clock.now()
         await rig.frames.detach()

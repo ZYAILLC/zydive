@@ -35,8 +35,9 @@ See [What has been tested](#what-has-been-tested) before you rely on it.
 ## What it does
 
 - **Ask by voice or text, from any app.** Hold the talk shortcut and speak,
-  or open the text box and type. Speech is recognized on your Mac. Requests
-  can be in English or Chinese.
+  or open the text box and type. Speech is recognized on your Mac, or, if
+  you choose, by OpenAI, which tells Chinese from English by itself.
+  Requests can be in English or Chinese.
 - **The island.** A small panel at the top of the screen (around the notch
   on Macs that have one) shows what ZyDive heard, the steps it takes,
   questions for you and the result. ZyDive also has a menu bar icon.
@@ -218,7 +219,8 @@ In short:
 
 - Screenshots, window text and your request go only to the AI you chose,
   and only after you agree. ZyDive has no server and no analytics.
-- Voice from the talk shortcut is recognized on your Mac. Recordings and
+- Voice from the talk shortcut is recognized on your Mac, unless you turn
+  on OpenAI recognition and agree to send recordings there. Recordings and
   screenshots are never saved to disk.
 - Keys and sign-ins stay in your Keychain. Logs never contain your
   requests, typed text, window titles, web addresses, keys or tokens.

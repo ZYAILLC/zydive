@@ -30,6 +30,8 @@ public struct TaskRunRecord: Sendable, Codable {
     public let reactionMs: [Double]
     /// From each request to the model's first text, in milliseconds.
     public let firstTokenMs: [Double]
+    /// With `--voice`: how the spoken request was heard.
+    public var spoken: SpokenCheck?
 
     /// Builds the record from what a run on the task loop gave.
     static func make(
@@ -70,8 +72,10 @@ public protocol FixtureEnvironment: Sendable {
     var kind: FixtureKind { get }
     /// Why nothing can run here now, or nil.
     func unavailableReason() async -> String?
-    /// One run of `task` in `language` with `planner` on the task loop.
-    func run(_ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner) async -> TaskRunRecord
+    /// One run of `task` in `language` with `planner` on the task loop;
+    /// `request` is what the user asked (the task's text, or what was heard
+    /// when it was spoken).
+    func run(_ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner, request: String) async -> TaskRunRecord
     /// Times `count` instant commands from the matched text to the action,
     /// in milliseconds.
     func instantLatencies(count: Int) async -> [Double]

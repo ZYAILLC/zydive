@@ -175,6 +175,10 @@ public struct VoiceSettings: Hashable, Sendable, Codable {
     public enum Recognizer: String, Hashable, Sendable, Codable, CaseIterable {
         /// macOS speech recognition, on this Mac.
         case system
+        /// OpenAI turns the recording into text after release, detecting
+        /// the language itself; needs an OpenAI API key and the user's
+        /// agreement, and falls back to this Mac's recognition without them.
+        case openai
     }
 
     public var recognizer: Recognizer = .system

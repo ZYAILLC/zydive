@@ -16,6 +16,11 @@
 #   ZY_LIVE_TESTS=1 scripts/bench.sh --model chatgpt:<model>
 #                                            the ChatGPT plan, with the sign-in
 #                                            made in the app
+#   ZY_LIVE_TESTS=1 scripts/bench.sh --model chatgpt:<model> --voice openai
+#                                            each request said aloud by this
+#                                            Mac's voices (nothing is played)
+#                                            and heard by OpenAI, as with
+#                                            OpenAI recognition in the app
 #   scripts/bench.sh --help                  every option
 #
 # What is sent to a real model: the built-in 1280x800 calibration picture
@@ -58,5 +63,21 @@ if ! swift build --package-path "$ROOT/Packages/ZyKit" -c release --product zydi
   exit 2
 fi
 BIN="$(swift build --package-path "$ROOT/Packages/ZyKit" -c release --show-bin-path)/zydive-bench"
+
+# Signed like the app when this Mac signs it (Config/Local.xcconfig): the
+# keys and the ChatGPT sign-in the app saved then open without a keychain
+# prompt. Unsigned, macOS asks again after every build.
+IDENTITY="$(local_setting CODE_SIGN_IDENTITY)"
+if [ -n "$IDENTITY" ] && [ "$IDENTITY" != "-" ]; then
+  KEYCHAIN="$(local_setting ZY_SIGNING_KEYCHAIN)"
+  PASSFILE="$HOME/Library/Application Support/zydive-local-signing/signing-keychain.pass"
+  if [ -n "$KEYCHAIN" ] && [ -f "$PASSFILE" ]; then
+    security unlock-keychain -p "$(cat "$PASSFILE")" "$KEYCHAIN"
+  fi
+  APP_ID="$(sed -n 's/^[[:space:]]*PRODUCT_BUNDLE_IDENTIFIER:[[:space:]]*//p' "$ROOT/project.yml" | head -n 1)"
+  if ! codesign --force --sign "$IDENTITY" --identifier "$APP_ID" "$BIN" >"$LOGS/bench-sign.log" 2>&1; then
+    echo "warning: could not sign the bench tool; macOS may ask for keychain access (log: $LOGS/bench-sign.log)" >&2
+  fi
+fi
 
 exec "$BIN" "$@"
