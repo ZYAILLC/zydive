@@ -26,6 +26,9 @@ public struct BenchOptions: Sendable {
     /// OpenAI's Fast mode for models on an OpenAI API key, as the app's
     /// "Faster replies" switch.
     public var fast = false
+    /// An OpenAI realtime model: hold live conversations with it in
+    /// FixtureApp instead of running the tasks.
+    public var live: String?
     public var help = false
 
     public init() {}
@@ -105,6 +108,7 @@ public struct BenchOptions: Sendable {
                 let v = try value(arg)
                 guard let source = VoiceSource(rawValue: v) else { throw UsageError(.errorBadValue, arg, v) }
                 o.voice = source
+            case "--live": o.live = try value(arg)
             case "--help", "-h": o.help = true
             default: throw UsageError(.errorUnknownOption, arg)
             }

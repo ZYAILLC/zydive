@@ -154,7 +154,9 @@ final class LiveRig: Sendable {
         var description: String { "ZY_FIXTURE_APP is not set or FixtureApp is gone" }
     }
 
-    init(section: String, language: TaskLanguage, island: any UserGate) async throws {
+    /// `judge`: the safety gate's quick check, as the app has it; without
+    /// one, unclear steps are decided by the offline word list.
+    init(section: String, language: TaskLanguage, island: any UserGate, judge: (any Judge)? = nil) async throws {
         guard let app = FixtureAppSession.appURL else { throw NoFixture() }
         // Normal windows: one-app capture takes only an app with a window at
         // the normal level.
@@ -184,7 +186,7 @@ final class LiveRig: Sendable {
         probe = MacTargetProbe(reader: reader)
         await probe.setTarget(target)
         let input = MacInputBackend(environment: InputEnvironment(clock: clock, neverLook: neverLook))
-        let gate = SafetyGate(settings: SafetySettings(), judge: nil, clock: clock)
+        let gate = SafetyGate(settings: SafetySettings(), judge: judge, clock: clock)
         self.gate = gate
         runner = CommandRunner(gate: gate, input: input, userGate: island, clock: clock, frames: frames, probe: probe)
         do {

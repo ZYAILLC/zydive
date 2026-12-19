@@ -102,6 +102,15 @@ public enum BenchKey: String, Sendable, CaseIterable {
     case errorWriteFailed
     case consentQuestion
     case voiceConsentQuestion
+    case liveHeading
+    case liveConsentQuestion
+    case liveNotRun
+    case livePassed
+    case liveFailed
+    case liveTimes
+    case liveHeard
+    case liveSaid
+    case liveSteps
     case usage
 }
 
@@ -202,6 +211,16 @@ public struct BenchText: Sendable {
         .errorSimNeedsFake: "The simulated FixtureApp works with the fake model only; real models need --fixture live",
         .errorConsentRefused: "Nothing was sent: you did not agree",
         .errorWriteFailed: "Could not write %@: %@",
+        .liveHeading: "Live conversations with OpenAI %@",
+        .liveConsentQuestion:
+            "This sends spoken requests (this Mac's voices) and FixtureApp's screen (no other app) to OpenAI at %@ for live conversations. Type yes to agree:",
+        .liveNotRun: "Not run: %@",
+        .livePassed: "passed",
+        .liveFailed: "failed",
+        .liveTimes: "first action %@ s after speaking, first words %@ s, %@ s in all, %@ tokens",
+        .liveHeard: "heard",
+        .liveSaid: "model said",
+        .liveSteps: "steps",
         .voiceConsentQuestion:
             "This sends each request, spoken by this Mac's voices, as audio to OpenAI at %@ to turn it into text. Type yes to agree:",
         .consentQuestion:
@@ -220,6 +239,8 @@ public struct BenchText: Sendable {
               --lang LANG        output language: en (default) or zh-Hans
               --consent          agree to send to a real model without asking
               --fast             OpenAI's Fast mode for OpenAI API-key models (costs more)
+              --live MODEL       hold live conversations with an OpenAI realtime model
+                                 in FixtureApp (needs ZY_LIVE_TESTS=1) instead of the tasks
               --voice SOURCE     say each request aloud and run what was heard:
                                  system (this Mac) or openai (needs an OpenAI key)
             Live runs need ZY_LIVE_TESTS=1: they open FixtureApp and drive it.
@@ -300,6 +321,15 @@ public struct BenchText: Sendable {
         .errorSimNeedsFake: "模拟的测试应用只能配假模型；真实模型请用 --fixture live",
         .errorConsentRefused: "没有发送任何内容：你没有同意",
         .errorWriteFailed: "无法写入 %@：%@",
+        .liveHeading: "与 OpenAI %@ 的实时对话",
+        .liveConsentQuestion: "这会把念出来的请求（本机语音）和 FixtureApp 的画面（不含其他应用）发给 OpenAI（%@）做实时对话。同意请输入 yes：",
+        .liveNotRun: "没有运行：%@",
+        .livePassed: "通过",
+        .liveFailed: "未通过",
+        .liveTimes: "说完后 %@ 秒开始动作，%@ 秒开口，共 %@ 秒，%@ 个 token",
+        .liveHeard: "听到",
+        .liveSaid: "模型说",
+        .liveSteps: "步骤",
         .voiceConsentQuestion: "这会把每个请求用本机语音念出来，以音频形式发给 OpenAI（%@）转成文字。同意请输入 yes：",
         .consentQuestion: "这会把内置校准图、测试应用（不含其他应用）的截图和任务文字发给 %@（%@）。同意请输入 yes：",
         .usage: """
@@ -316,6 +346,8 @@ public struct BenchText: Sendable {
               --lang 语言        输出语言：en（默认）或 zh-Hans
               --consent          同意发给真实模型，不再询问
               --fast             OpenAI API key 的模型用 Fast 模式（更贵）
+              --live 模型        在 FixtureApp 里与 OpenAI 实时模型对话（需要 ZY_LIVE_TESTS=1），
+                                 代替验收任务
               --voice 来源       把每个请求念出来，按听到的内容执行：
                                  system（本机识别）或 openai（需要 OpenAI key）
             真实运行需要 ZY_LIVE_TESTS=1：会打开测试应用并操作它。

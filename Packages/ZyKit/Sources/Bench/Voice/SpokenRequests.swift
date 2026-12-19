@@ -166,7 +166,7 @@ enum Speaker {
         let description: String
     }
 
-    static func say(_ text: String) throws -> [Int16] {
+    static func say(_ text: String, rate: Int = Int(AudioChunk.captureSampleRate)) throws -> [Int16] {
         let dir = FileManager.default.temporaryDirectory.appending(path: "zy-bench-speech-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -174,14 +174,14 @@ enum Speaker {
         for (i, run) in runs(text).enumerated() {
             let url = dir.appending(path: "part\(i).wav")
             try run_("/usr/bin/say", [
-                "--file-format=WAVE", "--data-format=LEI16@\(Int(AudioChunk.captureSampleRate))", "-o", url.path,
+                "--file-format=WAVE", "--data-format=LEI16@\(rate)", "-o", url.path,
                 "-v", run.chinese ? chineseVoice : englishVoice, run.text,
             ])
-            if !out.isEmpty { out += Array(repeating: 0, count: Int(gap * AudioChunk.captureSampleRate)) }
+            if !out.isEmpty { out += Array(repeating: 0, count: Int(gap * Double(rate))) }
             out += try samples(Data(contentsOf: url))
         }
         guard !out.isEmpty else { throw Failure(description: "no speech") }
-        let silence = [Int16](repeating: 0, count: Int(edge * AudioChunk.captureSampleRate))
+        let silence = [Int16](repeating: 0, count: Int(edge * Double(rate)))
         return silence + out + silence
     }
 

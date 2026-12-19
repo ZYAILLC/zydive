@@ -63,8 +63,10 @@ public enum TargetMatcher {
     /// "The second result" where the results are push buttons rather than
     /// rows or links (a native list of buttons): the column of buttons right
     /// under a caption that says "results" (结果). Without such a caption
-    /// only a single column of buttons counts; when several could be meant,
-    /// nothing is found rather than a guess.
+    /// only a single column of buttons counts, and only for a plain "second
+    /// row" or "第二项": "result" names results, and a lone column of other
+    /// buttons (contacts in a chat, before any search ran) is not them. When
+    /// several could be meant, nothing is found rather than a guess.
     static func buttonList(_ query: TargetQuery, among elements: [UIElementInfo]) -> Match? {
         guard let ordinal = query.ordinal, query.words.isEmpty, let roles = query.roles,
             roles.isSubset(of: TargetWords.itemRoles)
@@ -99,7 +101,7 @@ public enum TargetMatcher {
         let column: [UIElementInfo]
         if withCaption.count == 1 {
             column = withCaption[0]
-        } else if withCaption.isEmpty, columns.count == 1 {
+        } else if withCaption.isEmpty, columns.count == 1, !query.soft.contains(where: Self.namesResults) {
             column = columns[0]
         } else {
             return nil
@@ -108,6 +110,9 @@ public enum TargetMatcher {
         guard column.indices.contains(i) else { return nil }
         return Match(element: column[i], score: threshold + 0.1)
     }
+
+    /// A role word that names search results.
+    static func namesResults(_ word: String) -> Bool { word == "result" || word.contains("结果") }
 
     /// The elements that form one list: the largest column of elements of
     /// about the same left edge and width (results, rows), or the largest

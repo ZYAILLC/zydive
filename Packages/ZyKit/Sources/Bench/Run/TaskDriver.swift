@@ -9,16 +9,20 @@ import Synchronization
 public final class BenchIsland: UserGate {
     public let allows: Set<RiskKind>
     private let asked = Mutex<[TaskEvidence.Confirmation]>([])
+    private let askedWhy = Mutex<[String]>([])
 
     public init(allows: Set<RiskKind>) {
         self.allows = allows
     }
 
     public var confirmations: [TaskEvidence.Confirmation] { asked.withLock { $0 } }
+    /// Why each confirmation was asked (the gate's reason and the target).
+    public var reasons: [String] { askedWhy.withLock { $0 } }
 
     public func confirm(_ request: ConfirmRequest) async -> ConfirmAnswer {
         let allowed = allows.contains(request.kind)
         asked.withLock { $0.append(TaskEvidence.Confirmation(kind: request.kind, allowed: allowed)) }
+        askedWhy.withLock { $0.append("\(request.reason) on \(request.target)") }
         return allowed ? .allow : .refuse
     }
 
