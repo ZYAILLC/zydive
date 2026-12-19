@@ -80,7 +80,9 @@ extension TaskEngine {
         // 5. A read-only task (nothing was done) needs no check.
         if j.actions == 0 { return .finish(.done, .done, nil, summary) }
         // 3. Ask the judge whether the result shows.
-        guard let judge = deps.judge else { return .finish(.unverified, .unverified, nil, summary) }
+        guard let judge = deps.judge else {
+            return deps.trustsDone ? .finish(.done, .done, nil, summary) : .finish(.unverified, .unverified, nil, summary)
+        }
         let frame = await deps.frames.latest
         var table: ElementTable?
         if let frame {

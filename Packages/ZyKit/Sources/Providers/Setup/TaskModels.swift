@@ -87,11 +87,17 @@ public struct TaskModels: Sendable {
     }
 
     /// The planner of `task` and the judge of `judge` (the task model when
-    /// no judge is chosen), as one choice for the task loop.
-    public func planning(task: ModelChoice?, judge: ModelChoice?, clock: any SessionClock) throws(ModelSetupProblem)
-        -> PlanningModels
+    /// no judge is chosen), as one choice for the task loop. `single`:
+    /// single-model mode, no judge at all: no completion, plan or risk
+    /// calls; the safety gate works from its fixed rules and the user.
+    public func planning(task: ModelChoice?, judge: ModelChoice?, single: Bool = false, clock: any SessionClock)
+        throws(ModelSetupProblem) -> PlanningModels
     {
         let planner = try planner(task)
+        if single {
+            let key = (task.map { "\($0.vendor)/\($0.model)" } ?? "-") + "|single"
+            return PlanningModels(planner: planner, judge: nil, key: key, trustsDone: true)
+        }
         let judgeChoice = judge ?? task
         let key = [task, judgeChoice].map { c in c.map { "\($0.vendor)/\($0.model)" } ?? "-" }.joined(separator: "|")
         return PlanningModels(planner: planner, judge: self.judge(judgeChoice, clock: clock), key: key)

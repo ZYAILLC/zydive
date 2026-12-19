@@ -15,12 +15,17 @@ public struct EngineDependencies: Sendable {
     public var clock: any SessionClock
     public var log: (any EngineLog)?
     public var stopSwitch: StopSwitch?
+    /// Single-model mode: with no judge, the task model's `done` is taken
+    /// as done once the local checks pass (the last action changed the
+    /// screen, the opened app is in front), not as unverified.
+    public var trustsDone = false
 
     public init(
         planner: any Planner, judge: (any Judge)?, runner: CommandRunner, userGate: any UserGate, frames: FrameStore,
         elements: ElementFeed? = nil, probe: (any TargetProbe)? = nil, clock: any SessionClock,
-        log: (any EngineLog)? = nil, stopSwitch: StopSwitch? = nil
+        log: (any EngineLog)? = nil, stopSwitch: StopSwitch? = nil, trustsDone: Bool = false
     ) {
+        self.trustsDone = trustsDone
         self.planner = planner
         self.judge = judge
         self.runner = runner

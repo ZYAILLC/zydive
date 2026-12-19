@@ -157,7 +157,8 @@ used by macOS or another app.
   not answer. Turn it off in Settings > Safety and privacy to be asked
   about every flagged step. If you don't answer in time (30 seconds by
   default), it doesn't happen. Only your own click or ⌘Return counts as an
-  answer.
+  answer. In single-model mode (Settings > Models) no judge model is
+  called: tasks run faster, and every flagged step asks you.
 - You can turn "Ask first" off in Settings > Safety and privacy. Then clear
   sends and deletes that can be undone run without asking; payments,
   passwords and sign-ins, permanent deletes, emptying the Trash, quitting,

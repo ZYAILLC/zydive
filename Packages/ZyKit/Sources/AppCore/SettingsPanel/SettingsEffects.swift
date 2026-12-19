@@ -30,14 +30,18 @@ public struct ModelSelection: Hashable, Sendable {
     public var task: ModelChoice?
     /// nil: the same as `task`.
     public var judge: ModelChoice?
+    /// Single-model mode: no judge is used, whatever `judge` says.
+    public var single: Bool
 
-    public init(task: ModelChoice?, judge: ModelChoice?) {
+    public init(task: ModelChoice?, judge: ModelChoice?, single: Bool = false) {
         self.task = task
         self.judge = judge
+        self.single = single
     }
 
-    /// The judge actually used: the chosen one, else the task model.
-    public var effectiveJudge: ModelChoice? { judge ?? task }
+    /// The judge actually used: none in single-model mode, else the
+    /// chosen one, else the task model.
+    public var effectiveJudge: ModelChoice? { single ? nil : judge ?? task }
 }
 
 /// One part of the settings as the rest of the app consumes it. Every
@@ -124,7 +128,7 @@ extension AppSettings {
             .capture(CaptureSettings(shareScope: shareScope, neverLookApps: neverLookApps)),
             .voice(voice),
             .shortcuts(shortcuts),
-            .models(ModelSelection(task: taskModel, judge: judgeModel)),
+            .models(ModelSelection(task: taskModel, judge: judgeModel, single: singleModel)),
             .otherAITools(enabled: otherAIToolsEnabled),
         ]
     }

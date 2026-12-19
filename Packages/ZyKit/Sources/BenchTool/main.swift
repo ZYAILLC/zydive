@@ -205,8 +205,11 @@ if let source = options.voice {
     }
 }
 
+let liveJudge: (@Sendable (any SessionClock) -> (any Judge)?)? =
+    if options.checks == "judge", let vendor = model as? VendorBenchModel { { vendor.judge(clock: $0) } } else { nil }
 let environment: any FixtureEnvironment =
-    options.fixtureKind == .simulated ? SimEnvironment() : LiveEnvironment()
+    options.fixtureKind == .simulated
+    ? SimEnvironment() : LiveEnvironment(judge: liveJudge, trustsDone: options.checks == "single")
 
 let report = await BenchRunner.run(options, model: model, environment: environment, voice: voice) { step in
     FileHandle.standardError.write(Data("… \(step)\n".utf8))

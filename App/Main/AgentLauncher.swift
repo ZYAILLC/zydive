@@ -442,7 +442,7 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
     private func planningModels(_ selection: ModelSelection) -> Result<PlanningModels, ModelSetupProblem> {
         guard let taskModels else { return .failure(.unknownVendor) }
         do {
-            return .success(try taskModels.planning(task: selection.task, judge: selection.judge, clock: clock))
+            return .success(try taskModels.planning(task: selection.task, judge: selection.judge, single: selection.single, clock: clock))
         } catch {
             return .failure(error)
         }

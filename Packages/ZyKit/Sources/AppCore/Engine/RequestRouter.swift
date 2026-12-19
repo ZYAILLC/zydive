@@ -46,8 +46,11 @@ public struct PlanningModels: Sendable {
     /// Identifies the choice (vendor and model of both): a task loop is
     /// kept while it stays the same.
     public var key: String
+    /// Single-model mode: no judge by choice, the planner's `done` is trusted.
+    public var trustsDone: Bool
 
-    public init(planner: any Planner, judge: (any Judge)?, key: String) {
+    public init(planner: any Planner, judge: (any Judge)?, key: String, trustsDone: Bool = false) {
+        self.trustsDone = trustsDone
         self.planner = planner
         self.judge = judge
         self.key = key

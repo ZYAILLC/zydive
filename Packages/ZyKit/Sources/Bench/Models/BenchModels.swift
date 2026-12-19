@@ -181,6 +181,12 @@ public struct VendorBenchModel: BenchModel {
         )
     }
 
+    /// The task model as the judge, which is what the app uses when no
+    /// judge model is chosen.
+    public func judge(clock: any SessionClock) -> (any Judge)? {
+        models.judge(model, clock: clock)
+    }
+
     public func taskPlanner(_ task: AcceptanceTask, _ language: TaskLanguage, coordinates: CoordinateSpace) -> any Planner {
         planner(coordinates)
     }
