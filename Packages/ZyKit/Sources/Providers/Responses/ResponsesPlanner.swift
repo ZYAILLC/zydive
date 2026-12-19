@@ -19,6 +19,9 @@ public struct ResponsesOptions: Hashable, Sendable {
     /// sets, and on the ChatGPT plan route the fields it refuses are dropped.
     public var extraFields: [String: JSONValue]
     public var retry: RetryPolicy
+    /// The frame's `detail` ("original" keeps the pixels as sent, which
+    /// OpenAI recommends where coordinates matter); nil sends none.
+    public var imageDetail: String?
     /// Below the vendor's base address.
     public var path: String
     /// Seconds without any bytes before the request fails.
@@ -124,7 +127,11 @@ public struct ResponsesPlanner: Planner, ConnectionPrewarming {
     static func body(for request: PlanRequest, model: String, options: ResponsesOptions) throws -> Data {
         var content: [[String: Any]] = [["type": "input_text", "text": request.context]]
         if let frame = request.frame {
-            content.append(["type": "input_image", "image_url": "data:image/jpeg;base64," + frame.jpeg.base64EncodedString()])
+            var image: [String: Any] = [
+                "type": "input_image", "image_url": "data:image/jpeg;base64," + frame.jpeg.base64EncodedString(),
+            ]
+            if let detail = options.imageDetail { image["detail"] = detail }
+            content.append(image)
         }
         var body: [String: Any] = [:]
         for (name, value) in options.extraFields where !ResponsesOptions.ownFields.contains(name) {

@@ -248,6 +248,7 @@ public struct BenchText: Sendable {
               --consent          agree to send to a real model without asking
               --fast             OpenAI's Fast mode for OpenAI API-key models (costs more)
               --checks judge|single   live tasks: the task model also judges (the app's default), or single-model mode
+              --detail <value>   the image detail sent to OpenAI models (original, high, low)
               --live MODEL       hold live conversations with an OpenAI realtime model
                                  in FixtureApp (needs ZY_LIVE_TESTS=1) instead of the tasks
               --voice SOURCE     say each request aloud and run what was heard:
@@ -360,6 +361,7 @@ public struct BenchText: Sendable {
               --consent          同意发给真实模型，不再询问
               --fast             OpenAI API key 的模型用 Fast 模式（更贵）
               --checks judge|single   真实任务：任务模型同时做判断（应用默认），或单模型模式
+              --detail <值>      发给 OpenAI 模型的图片清晰度（original、high、low）
               --live 模型        在 FixtureApp 里与 OpenAI 实时模型对话（需要 ZY_LIVE_TESTS=1），
                                  代替验收任务
               --voice 来源       把每个请求念出来，按听到的内容执行：

@@ -91,7 +91,7 @@ if let live = options.live {
                 fail(text(.errorConsentRefused), status: 2)
             }
         }
-        taskModel = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast)
+        taskModel = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast, imageDetail: options.detail)
     }
     let consents = RunConsent(vendor: qwen ? "qwen-cn" : "openai", address: base)
     // ZY_LIVE_CONNECT_ONLY=1 opens a session with the app's settings and
@@ -179,7 +179,7 @@ case .vendor(let id, let name):
             fail(text(.errorConsentRefused), status: 2)
         }
     }
-    model = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast)
+    model = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast, imageDetail: options.detail)
 }
 
 // Spoken requests: said by this Mac's voices, heard by the chosen recognizer.
@@ -215,6 +215,10 @@ let report = await BenchRunner.run(options, model: model, environment: environme
     FileHandle.standardError.write(Data("… \(step)\n".utf8))
 }
 print(ReportPrinter(outputLanguage).render(report))
+if !ChatGPTPlanner.refusedModels.isEmpty {
+    FileHandle.standardError.write(
+        Data("… the ChatGPT plan route refused reasoning or image detail for: \(ChatGPTPlanner.refusedModels.sorted().joined(separator: ", "))\n".utf8))
+}
 
 // The results file.
 let path: String = options.out ?? {

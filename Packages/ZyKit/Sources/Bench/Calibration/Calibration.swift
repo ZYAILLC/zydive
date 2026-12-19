@@ -1,5 +1,6 @@
 import AppCore
 import Foundation
+import Providers
 
 /// The coordinate space calibration settles on for a model.
 public enum CalibratedSpace: String, Sendable, Codable, Hashable {
@@ -143,7 +144,7 @@ public enum Calibration {
         case .some(.success(let text)):
             return score(points(in: text), seconds: seconds)
         case .some(.failure(let error)):
-            return score([], completed: false, failure: "model_error: \(type(of: error))", seconds: seconds)
+            return score([], completed: false, failure: "model_error: \(Self.name(of: error))", seconds: seconds)
         case .none:
             return score([], completed: false, failure: "timed_out", seconds: seconds)
         }
@@ -158,5 +159,13 @@ public enum Calibration {
         guard !s.isEmpty else { return .infinity }
         let mid = s.count / 2
         return s.count % 2 == 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2
+    }
+
+    /// The error's type, and for a ChatGPT plan error its reason, status
+    /// and code (machine words, no account details).
+    static func name(of error: any Error) -> String {
+        guard let chat = error as? ChatGPTError else { return "\(type(of: error))" }
+        return ["ChatGPTError", chat.reason.rawValue, chat.status.map(String.init), chat.code, chat.param]
+            .compactMap { $0 }.joined(separator: " ")
     }
 }

@@ -30,6 +30,8 @@ public struct BenchOptions: Sendable {
     /// completion, plans and risk too, as the app does by default;
     /// "single" is single-model mode (no judge, `done` trusted).
     public var checks: String?
+    /// The `detail` sent with frames to OpenAI models ("original", "high" ...).
+    public var detail: String?
     /// An OpenAI realtime model: hold live conversations with it in
     /// FixtureApp instead of running the tasks.
     public var live: String?
@@ -108,6 +110,7 @@ public struct BenchOptions: Sendable {
                 o.outputLanguage = l
             case "--consent": o.consent = true
             case "--fast": o.fast = true
+            case "--detail": o.detail = try value(arg)
             case "--checks":
                 let v = try value(arg)
                 guard ["judge", "single"].contains(v) else { throw UsageError(.errorMissingValue, arg) }

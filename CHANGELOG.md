@@ -59,6 +59,10 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- On the ChatGPT plan the model's lowest thinking setting is now sent, as
+  with an API key, so the first text does not wait for default thinking.
+  Whether the route takes it is not documented: a refusal sends the
+  request again without it and leaves it out from then on.
 - Single-model mode (Settings → Models, off by default): tasks use the
   task model alone. No judge calls check completion, the plan or risk; the
   model's `done` counts once its last action changed the screen. Risky

@@ -21,15 +21,19 @@ public struct TaskModels: Sendable {
     public let log: AppLog?
     /// Read for each planner: OpenAI's Fast mode is on (Settings > Models).
     public let fastReplies: @Sendable () -> Bool
+    /// The `detail` sent with frames to OpenAI Responses models; nil: none.
+    public let imageDetail: String?
     /// Vendors whose Responses API takes `service_tier` for Fast mode.
     static let fastModeVendors: Set<String> = ["openai"]
+    static let openAIVendorID = "openai"
 
     public init(
         catalog: VendorCatalog, consents: any ConsentChecking, credentials: any CredentialSource,
         wire: any NetworkWire, chatGPT: ChatGPTSession?, refusedFields: any RefusedFieldMemory, log: AppLog? = nil,
-        fastReplies: @escaping @Sendable () -> Bool = { false }
+        fastReplies: @escaping @Sendable () -> Bool = { false }, imageDetail: String? = nil
     ) {
         self.fastReplies = fastReplies
+        self.imageDetail = imageDetail
         self.catalog = catalog
         self.consents = consents
         self.credentials = credentials
@@ -52,12 +56,17 @@ public struct TaskModels: Sendable {
                 throw .consentNeeded
             }
             let plan = ChatGPTModel(slug: choice.model, displayName: choice.model).modelInfo
-            guard let coordinates else { return chatGPT.planner(for: ChatGPTModel(slug: choice.model, displayName: choice.model)) }
+            // The model's lowest thinking setting, as with an API key: without
+            // it the model thinks at its default before the first text. The
+            // route may refuse it; the planner then leaves it out.
+            var extra: [String: JSONValue] = [:]
+            if case .object(let fields)? = catalog[Self.openAIVendorID]?.thinking.minimum(for: choice.model) { extra = fields }
             return ChatGPTPlanner(
                 info: ModelInfo(
                     vendor: plan.vendor, model: plan.model, displayName: plan.displayName, seesImages: true,
-                    coordinates: coordinates),
-                session: chatGPT, sleep: { try await Task.sleep(for: .seconds($0)) })
+                    coordinates: coordinates ?? plan.coordinates),
+                session: chatGPT, extraFields: extra, imageDetail: imageDetail,
+                sleep: { try await Task.sleep(for: .seconds($0)) })
         }
         let vendor = try self.vendor(choice)
         let transport = ProviderTransport(consents: consents, credentials: credentials, wire: wire, log: log)
@@ -70,6 +79,7 @@ public struct TaskModels: Sendable {
             // Measured on GPT-6.1 Terra: the first text in about 1.1 s on
             // every request, against 1.2 to 2.5 s without.
             if Self.fastModeVendors.contains(vendor.id), fastReplies() { options.extraFields["service_tier"] = .string("priority") }
+            if vendor.id == Self.openAIVendorID { options.imageDetail = imageDetail }
             return ResponsesPlanner(info: info, vendor: vendor, transport: transport, options: options, log: log)
         case .chatCompletions:
             return ChatCompletionsPlanner(
