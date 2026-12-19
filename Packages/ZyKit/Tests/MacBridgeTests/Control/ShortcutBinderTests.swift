@@ -83,7 +83,7 @@ import Testing
         keys.fire(Shortcut.defaultOpenBox, pressed: true)
         keys.fire(Shortcut.defaultOpenBox, pressed: false)
         keys.fire(Shortcut(keyCode: 47, modifiers: [.control, .option, .cmd]), pressed: true)
-        #expect(events == [.talk(.start), .talk(.finish), .talk(.start), .talk(.finish), .openBox, .stop])
+        #expect(events == [.talk(.start), .talk(.finish), .talk(.start), .talk(.keepListening), .talk(.finish), .openBox, .stop])
     }
 
     /// Pressing our own hot keys while a takeover-mode task works is not a

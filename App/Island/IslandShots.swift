@@ -113,6 +113,12 @@ enum IslandShots {
             m.openTextBox()
         },
         Shot(name: "listening", notch: true) { m, s in
+            m.onTalk = {}
+            m.replay([.state(.listening), .heard(s.transcript, final: false)], task: nil, at: now)
+        },
+        Shot(name: "listening-tap", notch: true) { m, s in
+            m.onTalk = {}
+            m.listeningUntilPressed = true
             m.replay([.state(.listening), .heard(s.transcript, final: false)], task: nil, at: now)
         },
         Shot(name: "acting", notch: true) { m, s in

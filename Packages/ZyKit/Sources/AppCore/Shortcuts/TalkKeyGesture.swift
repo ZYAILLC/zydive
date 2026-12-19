@@ -9,6 +9,9 @@ public struct TalkKeyGesture: Sendable {
         case start
         /// Stop listening and use what was heard.
         case finish
+        /// The press was a tap: listening goes on until the next press
+        /// (the island says so).
+        case keepListening
     }
 
     public static let tapLimit = 0.25
@@ -55,7 +58,7 @@ public struct TalkKeyGesture: Sendable {
         case .holding(let since):
             if t - since < tapLimit {
                 phase = .latched
-                return nil
+                return .keepListening
             }
             phase = .idle
             return .finish

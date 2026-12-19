@@ -82,6 +82,11 @@ final class AppModel {
     @ObservationIgnored weak var live: (any LiveControl)?
     /// Starts listening (the microphone buttons); nil until voice input exists.
     @ObservationIgnored var onTalk: (() -> Void)?
+    /// Drops a recording in progress (Stop, the stop shortcut).
+    @ObservationIgnored var onCancelTalk: (() -> Void)?
+    /// Listening goes on until the talk key is pressed again or Done is
+    /// clicked (a tap, or the microphone button started it): the island says so.
+    var listeningUntilPressed = false
     /// Picks the mode a task really starts in (the first task after
     /// onboarding is a dry run, `FirstRunDryRun`).
     @ObservationIgnored var adjustMode: (RunMode) -> RunMode = { $0 }
@@ -257,6 +262,7 @@ final class AppModel {
     }
 
     func stop() {
+        onCancelTalk?()
         gate.cancelAll()
         launcher?.stop()
         if launcher == nil || externalTool != nil {
