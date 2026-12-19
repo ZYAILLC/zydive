@@ -45,6 +45,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static let talkMovedKey = "shortcuts.talkMoved"
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // `--diagnose-live-audio`: open the microphone and speaker as a live
+        // conversation does for two seconds, keep what happened (numbers
+        // only) in the app's defaults, and quit.
+        if CommandLine.arguments.contains("--diagnose-live-audio") {
+            DispatchQueue.global().async {
+                LiveAudioDiagnosis.runAndRemember()
+                exit(0)
+            }
+            return
+        }
         NSApp.setActivationPolicy(.accessory)
         let firstRun = FirstRunDryRun(progress: onboardingProgress)
         model.adjustMode = { firstRun.mode(for: $0) }

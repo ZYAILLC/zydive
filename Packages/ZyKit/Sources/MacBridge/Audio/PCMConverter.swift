@@ -14,12 +14,15 @@ public final class PCMConverter {
     public let output: AVAudioFormat
     private let converter: AVAudioConverter
 
-    public init?(from input: AVAudioFormat, to output: AVAudioFormat) {
+    /// - Parameter firstChannelOnly: take the first input channel and leave
+    ///   the others out (the input with voice processing carries the cleaned
+    ///   voice on the first of several channels).
+    public init?(from input: AVAudioFormat, to output: AVAudioFormat, firstChannelOnly: Bool = false) {
         guard let c = AVAudioConverter(from: input, to: output) else { return nil }
         // A discrete microphone layout has no speaker positions for a mono
         // downmix. Core Audio may return full buffers of zeros in that case.
         // Take the first input channel there; standard layouts are mixed.
-        if Self.needsFirstChannelOnly(input), output.channelCount == 1 {
+        if firstChannelOnly || Self.needsFirstChannelOnly(input), input.channelCount > 1, output.channelCount == 1 {
             c.channelMap = [0]
         } else if input.channelCount > 1, output.channelCount == 1 {
             // Without this the converter keeps only the first channel, and a
@@ -32,9 +35,11 @@ public final class PCMConverter {
     }
 
     /// To the microphone capture format (mono Int16 at `sampleRate`).
-    public convenience init?(toCaptureFrom input: AVAudioFormat, sampleRate: Double = AudioChunk.captureSampleRate) {
+    public convenience init?(
+        toCaptureFrom input: AVAudioFormat, sampleRate: Double = AudioChunk.captureSampleRate, firstChannelOnly: Bool = false
+    ) {
         guard let out = AudioChunk.format(sampleRate: sampleRate) else { return nil }
-        self.init(from: input, to: out)
+        self.init(from: input, to: out, firstChannelOnly: firstChannelOnly)
     }
 
     /// True for multichannel input whose layout is "discrete, in order": the
