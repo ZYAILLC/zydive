@@ -59,6 +59,13 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- Live conversations open the microphone again on Macs where echo
+  cancellation made the audio engine fail to start (error -10875): with
+  voice processing on, the speaker is now joined in its real format. If it
+  still fails, the microphone opens without echo cancellation a second
+  later (headphones keep the model's voice out of it), and the island no
+  longer blames the permission when the microphone is allowed but does not
+  open.
 - "Faster replies (OpenAI)" in Settings > Models: OpenAI's Fast mode for
   models on an OpenAI API key. Measured with GPT-6.1 Terra, the first reply
   came in about 1 s instead of about 2 s, at a higher price per token. Off by

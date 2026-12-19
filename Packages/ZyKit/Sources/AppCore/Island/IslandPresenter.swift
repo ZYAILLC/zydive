@@ -674,6 +674,7 @@ public struct IslandPresenter: Sendable {
         case .quiet: LocalizedText("island.live.ended.quiet", [recipient])
         case .lost: LocalizedText("island.live.ended.lost", [recipient])
         case .microphone: LocalizedText("island.live.ended.microphone")
+        case .microphoneFailed: LocalizedText("island.live.ended.microphoneFailed")
         case .unavailable: LocalizedText("island.live.ended.unavailable")
         case .refused: LocalizedText("island.live.ended.refused", [recipient])
         }

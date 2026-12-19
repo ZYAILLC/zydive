@@ -3,6 +3,7 @@ import AVFoundation
 import AppCore
 import Foundation
 import Synchronization
+import os
 
 public enum LiveAudioError: Error, Equatable, Sendable {
     /// A sample rate no audio format can be made for.
@@ -36,12 +37,21 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
     ///   - voiceProcessing: the system's echo cancellation on the input, so
     ///     the model's voice from the speakers is not taken for the user.
     ///   - graph: makes the graph for each start (the device by default).
+    ///   - plainRetryDelay: seconds to wait after a failed start with voice
+    ///     processing before the start without it; right after the failure
+    ///     the system still reports a wrong input format.
     public init(
-        voiceProcessing: Bool = true, graph: @escaping @Sendable () -> any LiveAudioGraph = { DeviceAudioGraph() }
+        voiceProcessing: Bool = true, plainRetryDelay: Double = 1.0,
+        graph: @escaping @Sendable () -> any LiveAudioGraph = { DeviceAudioGraph() }
     ) {
         self.voiceProcessing = voiceProcessing
+        self.plainRetryDelay = plainRetryDelay
         makeGraph = graph
     }
+
+    private let plainRetryDelay: Double
+    /// The graph of a failed try, kept until the next one replaces it.
+    private var failed: (any LiveAudioGraph)?
 
     public func start(inputRate: Int, outputRate: Int, onAudio: @escaping @Sendable (Data) -> Void) throws {
         lock.lock()
@@ -50,6 +60,64 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
         guard outputRate > 0, inputRate > 0,
             let player = AVAudioFormat(standardFormatWithSampleRate: Double(outputRate), channels: 1)
         else { throw LiveAudioError.badFormat }
+        do {
+            try attempt(player: player, inputRate: inputRate, voiceProcessing: voiceProcessing, onAudio: onAudio)
+        } catch let first {
+            Self.log.error("live microphone did not open (echo cancellation \(self.voiceProcessing ? "on" : "off", privacy: .public)): \(Self.describe(first), privacy: .public)")
+            // Echo cancellation fails on some devices and setups: the plain
+            // microphone still works there (headphones keep the model's
+            // voice out of it).
+            guard voiceProcessing else {
+                Self.remember(["with echo cancellation off: " + Self.describe(first)])
+                throw first
+            }
+            failed?.giveUpVoiceProcessing()
+            failed = nil
+            if plainRetryDelay > 0 { Thread.sleep(forTimeInterval: plainRetryDelay) }
+            do {
+                try attempt(player: player, inputRate: inputRate, voiceProcessing: false, onAudio: onAudio)
+            } catch {
+                Self.log.error("live microphone did not open without echo cancellation either: \(Self.describe(error), privacy: .public)")
+                Self.remember([
+                    "with echo cancellation: " + Self.describe(first), "without: " + Self.describe(error),
+                ])
+                throw first
+            }
+            Self.log.notice("live microphone opened without echo cancellation")
+            Self.remember(["with echo cancellation: " + Self.describe(first), "without: opened"])
+        }
+    }
+
+    /// Whether the open microphone has the system's echo cancellation.
+    public var echoCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return running && cancelsEcho
+    }
+    private var cancelsEcho = false
+
+    static let log = Logger(subsystem: Brand.bundleID, category: "live-audio")
+
+    /// The latest failure to open the microphone, kept in the app's own
+    /// defaults for the diagnostics report: error domains, codes and the
+    /// system's wording only, never audio.
+    public static let failureDefaultsKey = "diagnostics.liveMicrophoneFailure"
+
+    static func remember(_ lines: [String]) {
+        let stamp = ISO8601DateFormatter().string(from: Date())
+        UserDefaults.standard.set(([stamp] + lines).joined(separator: "\n"), forKey: failureDefaultsKey)
+    }
+
+    /// The error's domain and code (and what it says), for the log.
+    static func describe(_ error: any Error) -> String {
+        let e = error as NSError
+        return "\(e.domain) \(e.code): \(e.localizedDescription)"
+    }
+
+    /// One try at opening the graph; on failure nothing is left running.
+    private func attempt(
+        player: AVAudioFormat, inputRate: Int, voiceProcessing: Bool, onAudio: @escaping @Sendable (Data) -> Void
+    ) throws {
         let graph = makeGraph()
         self.graph = graph
         let micFormat: AVAudioFormat?
@@ -57,12 +125,22 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
             micFormat = try graph.prepare(playerFormat: player, voiceProcessing: voiceProcessing)
         } catch {
             graph.stop()
+            self.graph = nil
+            failed = graph
             throw error
         }
         var tap: TapProcessor?
         if let micFormat {
-            guard let converter = PCMConverter(toCaptureFrom: micFormat, sampleRate: Double(inputRate)) else {
+            // With voice processing the input has several channels and the
+            // cleaned voice is the first.
+            guard
+                let converter = PCMConverter(
+                    toCaptureFrom: micFormat, sampleRate: Double(inputRate), firstChannelOnly: voiceProcessing)
+            else {
                 graph.stop()
+                self.graph = nil
+                failed = graph
+                Self.log.error("live microphone format cannot be converted: \(micFormat.description, privacy: .public)")
                 throw MicrophoneError.unsupportedFormat
             }
             let t = TapProcessor(converter: converter) { chunk in onAudio(PCM16.data(chunk.samples)) }
@@ -77,10 +155,13 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
             graph.removeInputTap()
             graph.stop()
             tap?.close()
+            self.graph = nil
+            failed = graph
             throw error
         }
         self.tap = tap
         playerFormat = player
+        cancelsEcho = voiceProcessing
         queue.withLock { $0.count = 0 }
         running = true
     }

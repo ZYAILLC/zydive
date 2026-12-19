@@ -27,12 +27,18 @@ final class RecordingGraph: LiveAudioGraph, @unchecked Sendable {
     private var s = State()
     let micFormat: AVAudioFormat?
     let failStart: Bool
+    let failVoiceProcessing: Bool
 
     struct StartFailed: Error {}
+    struct VoiceProcessingFailed: Error {}
 
-    init(micFormat: AVAudioFormat? = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1), failStart: Bool = false) {
+    init(
+        micFormat: AVAudioFormat? = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1), failStart: Bool = false,
+        failVoiceProcessing: Bool = false
+    ) {
         self.micFormat = micFormat
         self.failStart = failStart
+        self.failVoiceProcessing = failVoiceProcessing
     }
 
     func read<R>(_ body: (State) -> R) -> R {
@@ -43,6 +49,7 @@ final class RecordingGraph: LiveAudioGraph, @unchecked Sendable {
 
     func prepare(playerFormat: AVAudioFormat, voiceProcessing: Bool) throws -> AVAudioFormat? {
         lock.withLock { s.voiceProcessing = voiceProcessing }
+        if voiceProcessing, failVoiceProcessing { throw VoiceProcessingFailed() }
         return micFormat
     }
 
@@ -180,13 +187,52 @@ func voice(seconds: Double, rate: Double) -> Data {
 
     @Test func anEngineThatDoesNotStartLeavesNoTapBehind() throws {
         let graph = RecordingGraph(failStart: true)
-        let engine = LiveAudioEngine(graph: { graph })
+        let engine = LiveAudioEngine(plainRetryDelay: 0, graph: { graph })
         #expect(throws: RecordingGraph.StartFailed.self) {
             try engine.start(inputRate: 24_000, outputRate: 24_000) { _ in }
         }
         #expect(!graph.inputTapInstalled)
         #expect(!graph.isRunning)
         #expect(!engine.microphoneOpen)
+    }
+
+    @Test func withoutEchoCancellationTheMicrophoneStillOpens() throws {
+        let graph = RecordingGraph(failVoiceProcessing: true)
+        let engine = LiveAudioEngine(plainRetryDelay: 0, graph: { graph })
+        try engine.start(inputRate: 24_000, outputRate: 24_000) { _ in }
+        #expect(engine.microphoneOpen)
+        #expect(!engine.echoCancelled)
+        #expect(graph.read { $0.voiceProcessing } == false)
+        #expect(graph.isRunning)
+        engine.stop()
+    }
+
+    @Test func theFirstChannelAloneIsTakenWhenAsked() throws {
+        // Voice processing delivers several channels; the voice is the first.
+        let layout = try #require(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_Quadraphonic))
+        let many = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32, sampleRate: 48_000, interleaved: false, channelLayout: layout)
+        let converter = try #require(PCMConverter(toCaptureFrom: many, sampleRate: 24_000, firstChannelOnly: true))
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: many, frameCapacity: 4800))
+        buffer.frameLength = 4800
+        let channels = try #require(buffer.floatChannelData)
+        for i in 0..<4800 {
+            channels[0][i] = 0.5
+            for c in 1..<4 { channels[c][i] = -0.5 }
+        }
+        let out = converter.samples(buffer)
+        #expect(out.count > 2000)
+        // Mixed with the others it would cancel out or go negative.
+        #expect(out.dropFirst(200).allSatisfy { $0 > 12_000 })
+    }
+
+    @Test func withEchoCancellationItSaysSo() throws {
+        let graph = RecordingGraph()
+        let engine = LiveAudioEngine(graph: { graph })
+        try engine.start(inputRate: 24_000, outputRate: 24_000) { _ in }
+        #expect(engine.echoCancelled)
+        engine.stop()
+        #expect(!engine.echoCancelled)
     }
 
     @Test func interruptDropsEverythingQueuedAndLaterVoiceStillPlays() throws {

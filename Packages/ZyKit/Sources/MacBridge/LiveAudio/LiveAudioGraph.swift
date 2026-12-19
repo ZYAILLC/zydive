@@ -31,6 +31,14 @@ public protocol LiveAudioGraph: AnyObject, Sendable {
     /// Drops everything queued on the voice player at once; it stays ready
     /// for what comes next.
     func flushPlayer()
+
+    /// After a start with voice processing failed: turns it off again, so a
+    /// new graph without it can open the microphone.
+    func giveUpVoiceProcessing()
+}
+
+extension LiveAudioGraph {
+    public func giveUpVoiceProcessing() {}
 }
 
 /// `AVAudioEngine` on the system's default microphone and speaker, with
@@ -51,6 +59,14 @@ public final class DeviceAudioGraph: LiveAudioGraph, @unchecked Sendable {
             // Other apps' sound stays as loud as it can.
             input.voiceProcessingOtherAudioDuckingConfiguration = AVAudioVoiceProcessingOtherAudioDuckingConfiguration(
                 enableAdvancedDucking: false, duckingLevel: .min)
+            // With voice processing on, the output node reports no format on
+            // its output side, and the engine's own link from the mixer to
+            // it then fails to start (-10875). Its input side has the real
+            // format: join the mixer to it with that.
+            let out = engine.outputNode.inputFormat(forBus: 0)
+            if out.sampleRate > 0, out.channelCount > 0 {
+                engine.connect(engine.mainMixerNode, to: engine.outputNode, format: out)
+            }
         }
         engine.attach(voice.node)
         engine.connect(voice.node, to: engine.mainMixerNode, format: playerFormat)
@@ -80,6 +96,11 @@ public final class DeviceAudioGraph: LiveAudioGraph, @unchecked Sendable {
     public func stop() {
         voice.stop()
         engine.stop()
+    }
+
+    public func giveUpVoiceProcessing() {
+        try? engine.inputNode.setVoiceProcessingEnabled(false)
+        engine.reset()
     }
 
     public var isRunning: Bool { engine.isRunning }
