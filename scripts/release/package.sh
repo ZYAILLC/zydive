@@ -23,7 +23,7 @@
 #                         full release also writes ZyDive-<version>.zip and the
 #                         signed update manifest latest.json for the in-app update.
 #   ZY_RELEASE_REPO       owner/name of the GitHub repository the release is
-#                         published to (default zyaiteamofficial/zydive)
+#                         published to (default ZYAILLC/zydive)
 #
 # The first Developer ID signature may make macOS ask whether codesign may use
 # the key; choose "Always Allow". Output goes to build/release/out/:
@@ -268,7 +268,7 @@ if [ "$MODE" = notarize ] && [ -n "${ZY_UPDATE_SIGNING_KEY:-}" ]; then
   UPDATE_ZIP="$OUT/ZyDive-$VERSION.zip"
   python3 "$HERE/update_manifest.py" zip --app "$APP" --out "$UPDATE_ZIP" >/dev/null
   python3 "$HERE/update_manifest.py" make --archive "$UPDATE_ZIP" --app "$APP" --team "$TEAM" \
-    --repo "${ZY_RELEASE_REPO:-zyaiteamofficial/zydive}" --out "$OUT/latest.json"
+    --repo "${ZY_RELEASE_REPO:-ZYAILLC/zydive}" --out "$OUT/latest.json"
   echo "    upload $(basename "$UPDATE_ZIP") and latest.json to the release with the DMG"
 elif [ -n "${ZY_UPDATE_SIGNING_KEY:-}" ]; then
   step "Update manifest: SKIPPED (only notarized releases are offered as updates)"

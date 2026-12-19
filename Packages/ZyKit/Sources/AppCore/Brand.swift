@@ -36,14 +36,14 @@ public enum Brand {
 
     /// Source code and release downloads. Planned address: the repository is
     /// not public yet, so nothing may depend on it resolving.
-    public static let repositoryURL = URL(string: "https://github.com/zyaiteamofficial/zydive")!
+    public static let repositoryURL = URL(string: "https://github.com/ZYAILLC/zydive")!
 
     /// Release metadata for the update check.
-    public static let releasesURL = URL(string: "https://github.com/zyaiteamofficial/zydive/releases")!
+    public static let releasesURL = URL(string: "https://github.com/ZYAILLC/zydive/releases")!
 
     /// The signed update manifest of the newest release (`UpdateFeed.github`).
     public static let updateManifestURL = URL(
-        string: "https://github.com/zyaiteamofficial/zydive/releases/latest/download/latest.json")!
+        string: "https://github.com/ZYAILLC/zydive/releases/latest/download/latest.json")!
 
     /// `~/Library/Application Support/<dataDirectoryName>/`.
     public static func dataDirectory(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
