@@ -157,6 +157,10 @@ enum Speaker {
     static let chineseVoice = "Tingting"
     /// Silence between the pieces of a mixed sentence, in seconds.
     static let gap = 0.08
+    /// Silence before and after the sentence, as a real recording has from
+    /// the key going down to the first word (without it, recognizers tend
+    /// to drop the first word).
+    static let edge = 0.3
 
     struct Failure: Error, CustomStringConvertible {
         let description: String
@@ -177,7 +181,8 @@ enum Speaker {
             out += try samples(Data(contentsOf: url))
         }
         guard !out.isEmpty else { throw Failure(description: "no speech") }
-        return out
+        let silence = [Int16](repeating: 0, count: Int(edge * AudioChunk.captureSampleRate))
+        return silence + out + silence
     }
 
     /// The sentence in runs for one voice each: Chinese characters go to the

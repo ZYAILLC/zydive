@@ -219,6 +219,7 @@ public struct BenchText: Sendable {
               --out FILE         where to write the results JSON
               --lang LANG        output language: en (default) or zh-Hans
               --consent          agree to send to a real model without asking
+              --fast             OpenAI's Fast mode for OpenAI API-key models (costs more)
               --voice SOURCE     say each request aloud and run what was heard:
                                  system (this Mac) or openai (needs an OpenAI key)
             Live runs need ZY_LIVE_TESTS=1: they open FixtureApp and drive it.
@@ -314,6 +315,7 @@ public struct BenchText: Sendable {
               --out 文件         结果 JSON 写到哪里
               --lang 语言        输出语言：en（默认）或 zh-Hans
               --consent          同意发给真实模型，不再询问
+              --fast             OpenAI API key 的模型用 Fast 模式（更贵）
               --voice 来源       把每个请求念出来，按听到的内容执行：
                                  system（本机识别）或 openai（需要 OpenAI key）
             真实运行需要 ZY_LIVE_TESTS=1：会打开测试应用并操作它。

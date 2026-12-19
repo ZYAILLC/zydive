@@ -23,6 +23,9 @@ public struct BenchOptions: Sendable {
     public var consent = false
     /// Say each request aloud and give the task what this recognizer heard.
     public var voice: VoiceSource?
+    /// OpenAI's Fast mode for models on an OpenAI API key, as the app's
+    /// "Faster replies" switch.
+    public var fast = false
     public var help = false
 
     public init() {}
@@ -97,6 +100,7 @@ public struct BenchOptions: Sendable {
                 guard let l = BenchLanguage(argument: v) else { throw UsageError(.errorBadValue, arg, v) }
                 o.outputLanguage = l
             case "--consent": o.consent = true
+            case "--fast": o.fast = true
             case "--voice":
                 let v = try value(arg)
                 guard let source = VoiceSource(rawValue: v) else { throw UsageError(.errorBadValue, arg, v) }

@@ -19,11 +19,17 @@ public struct TaskModels: Sendable {
     /// Fields servers refused before (chat completions), kept between tasks.
     public let refusedFields: any RefusedFieldMemory
     public let log: AppLog?
+    /// Read for each planner: OpenAI's Fast mode is on (Settings > Models).
+    public let fastReplies: @Sendable () -> Bool
+    /// Vendors whose Responses API takes `service_tier` for Fast mode.
+    static let fastModeVendors: Set<String> = ["openai"]
 
     public init(
         catalog: VendorCatalog, consents: any ConsentChecking, credentials: any CredentialSource,
-        wire: any NetworkWire, chatGPT: ChatGPTSession?, refusedFields: any RefusedFieldMemory, log: AppLog? = nil
+        wire: any NetworkWire, chatGPT: ChatGPTSession?, refusedFields: any RefusedFieldMemory, log: AppLog? = nil,
+        fastReplies: @escaping @Sendable () -> Bool = { false }
     ) {
+        self.fastReplies = fastReplies
         self.catalog = catalog
         self.consents = consents
         self.credentials = credentials
@@ -60,9 +66,11 @@ public struct TaskModels: Sendable {
             seesImages: true, coordinates: coordinates ?? Self.coordinates(vendor, model: choice.model))
         switch vendor.wireProtocol {
         case .responses:
-            return ResponsesPlanner(
-                info: info, vendor: vendor, transport: transport,
-                options: .apiKey(vendor: vendor, model: choice.model), log: log)
+            var options = ResponsesOptions.apiKey(vendor: vendor, model: choice.model)
+            // Measured on GPT-6.1 Terra: the first text in about 1.1 s on
+            // every request, against 1.2 to 2.5 s without.
+            if Self.fastModeVendors.contains(vendor.id), fastReplies() { options.extraFields["service_tier"] = .string("priority") }
+            return ResponsesPlanner(info: info, vendor: vendor, transport: transport, options: options, log: log)
         case .chatCompletions:
             return ChatCompletionsPlanner(
                 info: info, vendor: vendor, transport: transport,

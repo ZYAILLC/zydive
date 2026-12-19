@@ -167,7 +167,8 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         taskModels = (try? VendorCatalog.bundled()).map { catalog in
             TaskModels(
                 catalog: catalog, consents: consents, credentials: KeychainStore(), wire: wire, chatGPT: chatGPT,
-                refusedFields: StoredRefusedFields(backend: UserDefaultsSettingsBackend()))
+                refusedFields: StoredRefusedFields(backend: UserDefaultsSettingsBackend()),
+                fastReplies: { [settings] in settings.current.fastReplies })
         }
         Task { await frames.attach(screen) }
         names.load()

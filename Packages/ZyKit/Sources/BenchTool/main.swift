@@ -64,7 +64,7 @@ case .vendor(let id, let name):
             fail(text(.errorConsentRefused), status: 2)
         }
     }
-    model = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses))
+    model = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast)
 }
 
 // Spoken requests: said by this Mac's voices, heard by the chosen recognizer.
