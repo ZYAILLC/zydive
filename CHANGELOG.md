@@ -59,6 +59,10 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- With "Let the judge model decide" on, a slow judge model no longer
+  turns into a question after 2.5 s (its own limit cut the 5 s wait
+  short), and a website's front page with nothing else in the address
+  opens without asking: nothing can leave through it.
 - Live conversations can use Alibaba Cloud's Qwen-Omni-Realtime models
   with a Qwen (China) API key: choose one under Settings > Models. Audio
   goes in at 16 kHz, screen frames are made to fit the service's 256 KB

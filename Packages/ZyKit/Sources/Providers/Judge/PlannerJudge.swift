@@ -5,14 +5,17 @@ import Synchronization
 
 /// How long each kind of judge question may take, in session-clock seconds.
 public struct JudgeTimeouts: Hashable, Sendable {
-    /// Risk of one action; no answer in time means the user is asked.
+    /// Risk of one action; no answer in time means the user is asked. The
+    /// safety gate has its own, shorter wait (2.5 s, or 5 s when the judge
+    /// decides) and stops listening first; this one only ends a call that
+    /// hangs. It was 2.5 s, which cut the gate's longer wait short.
     public var risk: Double
     /// Whether the task is finished; no answer leaves the task unverified.
     public var done: Double
     /// Whether the plan still fits; no answer means planning again.
     public var plan: Double
 
-    public init(risk: Double = 2.5, done: Double = 5, plan: Double = 2) {
+    public init(risk: Double = 6, done: Double = 5, plan: Double = 2) {
         self.risk = risk
         self.done = done
         self.plan = plan
