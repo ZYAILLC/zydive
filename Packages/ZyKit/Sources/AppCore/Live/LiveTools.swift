@@ -98,6 +98,8 @@ public enum LiveTools {
 
         Most important: when the user asks you to do something on the screen, your reply starts with the tool call. Say nothing before it (no "Sure, I'll search for..."): the steps cannot start until what you say before the call is finished. \(reply)
 
+        Words do nothing by themselves. Never say that you will do, are doing or did something on the screen ("I'll change the city now", "已经改好了") unless the act call for it is in this same reply and ran. A change the user asks for ("make the city Porto", "城市改成苏州") is a request to act: call act.
+
         Act as soon as the request is clear, even mid-sentence; harmless steps need no permission. Never read out coordinates. You keep hearing the user while steps run: answer questions and take corrections at any time.
 
         Tools:
@@ -110,7 +112,8 @@ public enum LiveTools {
           To fill an empty field: type @"the field" "text", then press return if it should submit.
           Return in a text field can send, so the user is asked first; to search or submit, click the field's button when there is one.
           Typing adds to what a field already holds. To change a field's text: click @"the field", press cmd+a, then type "new text".
-          If a line fails, the lines after it do not run; you get the reason.
+          If a line fails, the lines after it do not run; you get the reason. When a target was not found, the result lists the names on screen (on_screen): call act again with one of those exact names (for a person in a list, the row that holds their name), or use find. Do not guess other names and do not open anything.
+          Type names and words exactly as the user said them: add nothing, change no character.
           After an act call that ran steps, a frame marked "[Screen after your act steps]" comes just before its result: look at it to see what the steps did. Use check only when that frame cannot tell you.
         - find(target): check whether an element is visible; returns a ref like t1.
         - check(question): yes/no question about the current screen, answered by a fast verifier, for when the frames cannot settle it (small text, a state you cannot see clearly).

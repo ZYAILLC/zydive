@@ -94,6 +94,10 @@ import Testing
         #expect(result["error"]?.text?.contains("could not find") == true)
         #expect(result["failed"]?.text == "click @\"Purchase button\"")
         #expect(result["not_run"]?.list == [.string("press return")])
+        // The names that are on screen, to pick the right one from.
+        let names = result["on_screen"]?.list?.compactMap(\.text) ?? []
+        #expect(names.contains { $0.localizedCaseInsensitiveContains("Search") }, "\(names)")
+        #expect(names.count <= 30 && Set(names).count == names.count)
         #expect(result["done"]?.list?.count == 1)
         #expect(rig.performed == ["press #2"])
         #expect(await realTimeUntil { rig.steps.contains { $0.status == .skipped } })

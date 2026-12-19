@@ -125,6 +125,28 @@ public struct TargetResolver: Sendable {
         return .success((frame, table.map(Self.withoutSecureFields)))
     }
 
+    /// Names of the controls on screen now (buttons, fields, links, rows,
+    /// menu items ...), in reading order, each once: what a model that
+    /// named a target wrongly can pick from. App text, cut to 40 characters.
+    public func visibleNames(limit: Int = 30) async -> [String] {
+        guard case .success(let (_, table?)) = await current() else { return [] }
+        var seen: Set<String> = []
+        var out: [String] = []
+        for e in table.ordered {
+            guard Self.namedRoles.contains(e.role) else { continue }
+            let name = PlainText.line(RuleElement(e).name, limit: 40)
+            guard !name.isEmpty, seen.insert(name.lowercased()).inserted else { continue }
+            out.append(name)
+            if out.count >= limit { break }
+        }
+        return out
+    }
+
+    static let namedRoles: Set<String> = [
+        "AXButton", "AXTextField", "AXTextArea", "AXSearchField", "AXLink", "AXCheckBox", "AXRadioButton", "AXPopUpButton",
+        "AXMenuButton", "AXMenuItem", "AXRow", "AXCell", "AXTab", "AXStaticText", "AXComboBox", "AXDisclosureTriangle",
+    ]
+
     /// Finds `description` on screen. `wait` overrides `options.wait`;
     /// `hint` chooses between equally good matches.
     public func resolve(_ description: String, wait: Double? = nil, hint: TargetMatcher.Hint = .none) async

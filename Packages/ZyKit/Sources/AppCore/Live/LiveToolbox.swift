@@ -222,7 +222,16 @@ public actor LiveToolbox {
             switch await prepare(line, for: .act, focus: focus, hint: hint) {
             case .failure(let e):
                 eventSink.yield(.step(StepUpdate(id: step, text: Self.shownBefore(line), status: .failed)))
-                return Self.failure(e.message, done: done, failed: line, notRun: notRun())
+                var result = Self.failure(e.message, done: done, failed: line, notRun: notRun())
+                // A target named wrongly: the names that are there to pick from.
+                if case .notFound = e, case .object(var o) = result {
+                    let names = await resolver.visibleNames()
+                    if !names.isEmpty {
+                        o["on_screen"] = .array(names.map(JSONValue.string))
+                        result = .object(o)
+                    }
+                }
+                return result
             case .success(let p):
                 prepared = p
             }
