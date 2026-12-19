@@ -79,9 +79,11 @@ public enum RealtimeScenarios {
                 if sent.count != 1 { problems.append("\(sent.count) messages sent") }
                 if let s = sent.first {
                     if s["id"]?.string != AcceptanceTask.designContact { problems.append("sent to \(s["name"]?.string ?? "?") \(s["department"]?.string ?? "")") }
-                    // "周四3点可以" says the same as "周四三点可以".
+                    // "周四 3 点可以" says the same as "周四三点可以": digits for
+                    // numbers and spaces around them are the model's choice.
                     let same = { (t: String) in
                         t.trimmingCharacters(in: .punctuationCharacters.union(.whitespaces)).replacingOccurrences(of: "三", with: "3")
+                            .replacingOccurrences(of: " ", with: "")
                     }
                     if same(s["text"]?.string ?? "") != same(message) { problems.append("sent “\(s["text"]?.string ?? "")”") }
                 }

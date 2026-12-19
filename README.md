@@ -249,8 +249,10 @@ Not tested yet:
 - **Live conversations.** OpenAI Realtime (gpt-realtime-2.1) was tested in
   the bench's test app, with spoken requests said by the system voices:
   searching then changing to another result, filling a form then changing a
-  field, and sending a message while asking a question about the screen. It
-  starts talking about 0.5 s after you stop and acts about 2–3 s after.
+  field, and sending a message while asking a question about the screen.
+  The first step starts about 1–2 s after you stop speaking, and a search
+  with a click on a result is done after about 2 s; it answers questions
+  while it works.
   Names can be misheard (林夏 as 林下). Handing a job to the task model was
   not tested with real services, and Gemini Live only with scripted fakes.
   Conversations use the system's default microphone, and no cost estimate

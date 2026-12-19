@@ -80,23 +80,26 @@ import Testing
         let field = UIElementInfo(
             id: 2, role: "AXSearchField", placeholder: "Search", identifier: "search-field",
             rect: PixelRect(x: 0, y: 0, width: 100, height: 20))
-        let same = RuleElement(field)
-        #expect(SafetyGate.sameElement(same, field))
-        // Another placeholder or id, another role, or a titled element: not it.
-        var other = RuleElement(field)
-        other.placeholder = "Filter"
-        #expect(!SafetyGate.sameElement(other, field))
-        other = RuleElement(field)
-        other.identifier = "chat-input"
-        #expect(!SafetyGate.sameElement(other, field))
-        other = RuleElement(field)
-        other.role = "AXTextField"
-        #expect(!SafetyGate.sameElement(other, field))
-        other = RuleElement(field)
-        other.title = "Search"
-        #expect(!SafetyGate.sameElement(other, field))
+        // The focus reader reports one name, the placeholder here, as title.
+        let read = RuleElement(role: "AXSearchField", title: "Search", identifier: "search-field")
+        #expect(SafetyGate.sameElement(read, field))
+        #expect(SafetyGate.sameElement(RuleElement(role: "AXSearchField", title: "Search"), field))
+        // Another name, id or role: not it.
+        #expect(!SafetyGate.sameElement(RuleElement(role: "AXSearchField", title: "Filter", identifier: "search-field"), field))
+        #expect(!SafetyGate.sameElement(RuleElement(role: "AXSearchField", title: "Search", identifier: "chat-input"), field))
+        #expect(!SafetyGate.sameElement(RuleElement(role: "AXTextField", title: "Search", identifier: "search-field"), field))
         // Nothing to go by: never the same.
         let bare = UIElementInfo(id: 3, role: "AXTextField", rect: PixelRect(x: 0, y: 0, width: 100, height: 20))
-        #expect(!SafetyGate.sameElement(RuleElement(bare), bare))
+        #expect(!SafetyGate.sameElement(RuleElement(role: "AXTextField"), bare))
+    }
+
+    @Test func aClickInTheNextCallStillPicksTheButtonBesideTheField() async throws {
+        let rig = LiveRig()
+        let screen = TargetButtonListTests.screen(caption: nil)
+        await rig.show(screen)
+        rig.focus(screen, 10)
+        _ = await rig.act(["click @\"Search\"", "type \"Jev\""])
+        _ = await rig.act(["click @\"Search\""])
+        #expect(rig.performed == ["press #10", "type \"Jev\"", "press #11"])
     }
 }

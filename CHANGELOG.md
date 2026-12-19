@@ -55,7 +55,10 @@ tested against the real services are marked *not yet tested*; see
   a field just clicked (also after Select All) no longer waits for the
   quick judge when the field is known by its placeholder only. Measured in
   the test app, the first step now starts about 1–2 seconds after you stop
-  speaking instead of 2–3.
+  speaking instead of 2–3, and a search with a click on a result is done
+  about 2 seconds after you stop. The focus check knows a field by the one
+  name the focus reader reports, and a click on a button right after a
+  field in the previous call still picks the button beside that field.
 - "Faster replies (OpenAI)" in Settings > Models: OpenAI's Fast mode for
   models on an OpenAI API key. Measured with GPT-6.1 Terra, the first reply
   came in about 1 s instead of about 2 s, at a higher price per token. Off by

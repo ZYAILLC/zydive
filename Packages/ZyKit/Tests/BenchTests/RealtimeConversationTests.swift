@@ -65,6 +65,13 @@ import Testing
         #expect(message.check([sent], [:], ["Done."]) == ["the question was not answered"])
         #expect(!message.check([sent, sent], [:], ["two"]).isEmpty)
         #expect(message.allows == [.send])
+        if l == .zh {
+            // Digits and the spaces around them say the same.
+            let spaced = Self.entry("chat.sent", ["id": AcceptanceTask.designContact, "text": "周四 3 点可以"])
+            #expect(message.check([spaced], [:], ["有两个。"]).isEmpty)
+            let other = Self.entry("chat.sent", ["id": AcceptanceTask.designContact, "text": "周五 3 点可以"])
+            #expect(!message.check([other], [:], ["有两个。"]).isEmpty)
+        }
     }
 
     @Test func theLiveOptionNamesTheRealtimeModel() throws {

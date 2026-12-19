@@ -74,6 +74,9 @@ public actor LiveToolbox {
     private var lastActAt: Double?
     /// When the latest `act` sent input, until its frame is taken.
     private var actAwaitingFrame: Double?
+    /// Where the latest line with an element target acted, across calls
+    /// (the model often clicks a field's button in the next call).
+    private var lastTarget: PixelRect?
 
     struct Found {
         let description: String
@@ -195,7 +198,6 @@ public actor LiveToolbox {
         var done: [JSONValue] = []
         var focus: FocusMark?
         var previous: (seq: UInt32, at: Double)?
-        var lastTarget: PixelRect?
         for (i, line) in lines.enumerated() {
             let step = first + i + 1
             func notRun() -> [JSONValue] {
@@ -761,9 +763,9 @@ struct FocusMark {
         case .focusElement(let e), .pressElement(let e): number = e.number
         default: return command.mayLeaveFocus ? nil : previous
         }
-        guard let table, let el = table[number], let focus = await probe?.focus() else { return nil }
-        let f = focus.element
-        guard f.role == el.role, (f.title ?? f.label) == (el.title ?? el.label) else { return nil }
+        guard let table, let el = table[number], let focus = await probe?.focus(),
+            SafetyGate.sameElement(focus.element, el)
+        else { return nil }
         return FocusMark(number: number, table: table, frame: frame)
     }
 }
