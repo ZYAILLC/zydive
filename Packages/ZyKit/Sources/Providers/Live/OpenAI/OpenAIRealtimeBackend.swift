@@ -14,6 +14,14 @@ public struct OpenAIRealtimeOptions: Hashable, Sendable {
     public var transcriptionModel: String? = "gpt-live-transcribe"
     /// Quiet that ends the user's turn.
     public var silenceMilliseconds = 300
+    /// The service's noise reduction, applied before it detects speech and
+    /// before the model hears the audio: `far_field` for a laptop's or a
+    /// room microphone, `near_field` for a headset; nil leaves it off.
+    public var noiseReduction: String? = "far_field"
+    /// How loud audio must be to count as speech, 0 to 1 (the service's
+    /// default is 0.5). Higher keeps quieter voices further from the
+    /// microphone from starting a turn.
+    public var speechThreshold = 0.6
     /// What goes over the connection; the user agrees to exactly these.
     public var carries: Set<ConsentCategory> = OpenAIRealtimeOptions.liveContent
     /// Screen images kept in the conversation; older ones are deleted

@@ -121,6 +121,17 @@ enum RealtimeSamples {
         let turns = try #require(input["turn_detection"] as? [String: Any])
         #expect(turns["type"] as? String == "server_vad")
         #expect(turns["silence_duration_ms"] as? Int == 300)
+        // Louder than the service's 0.5 before a turn starts, and the
+        // service's noise reduction for a laptop microphone before that.
+        #expect(turns["threshold"] as? Double == 0.6)
+        #expect((input["noise_reduction"] as? [String: Any])?["type"] as? String == "far_field")
+        var plain = options
+        plain.noiseReduction = nil
+        plain.speechThreshold = 0.5
+        let bare = try Self.object(RealtimeClientEvent.sessionUpdate(instructions: "", tools: [], options: plain))
+        let bareInput = try #require(((bare["session"] as? [String: Any])?["audio"] as? [String: Any])?["input"] as? [String: Any])
+        #expect(bareInput["noise_reduction"] == nil)
+        #expect((bareInput["turn_detection"] as? [String: Any])?["threshold"] as? Double == 0.5)
         #expect(turns["interrupt_response"] as? Bool == true)
         #expect(turns["create_response"] as? Bool == true)
         #expect((input["transcription"] as? [String: Any])?["model"] as? String == "gpt-live-transcribe")

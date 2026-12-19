@@ -102,6 +102,8 @@ final class LiveController: LiveControl {
         Task { await runner.end() }
     }
 
+    func setMuted(_ muted: Bool) { audio?.isMuted = muted }
+
     /// Quitting: the microphone goes now, the connection with the process.
     func shutdown() {
         audio?.stop()
@@ -134,6 +136,7 @@ final class LiveController: LiveControl {
             options: LiveRunner.Options(playVoice: prepared.speaks))
         self.runner = runner
         self.audio = audio
+        model.setLiveMuted(false)
         ticket = launcher.liveBegan()
         let updates = runner.updates
         pump = Task { @MainActor [weak self] in

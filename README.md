@@ -60,7 +60,9 @@ See [What has been tested](#what-has-been-tested) before you rely on it.
 - **Live conversation** (tested with OpenAI in a test app; Gemini not yet tested): talk with
   an OpenAI or Gemini realtime model that sees the shared screen while you
   talk, and can act, draw or hand a longer job to your task model. Needs an
-  OpenAI or Gemini API key.
+  OpenAI or Gemini API key. In a noisy room, choose Voice Isolation under
+  "Microphone Mode" in the menu bar while it runs, or mute the microphone
+  there when others are talking.
 - **History and routines.** Finished tasks are listed with their steps.
   Run one again, or save it as a routine and start it later by its name.
 - **Personal context.** Custom instructions, memory of what you asked and

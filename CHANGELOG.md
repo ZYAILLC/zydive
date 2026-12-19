@@ -59,6 +59,13 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- Live conversations keep to the person at the computer in a noisy room:
+  OpenAI's noise reduction runs before speech is detected, speech must be
+  a little louder to start a turn, and the model is told to act only on
+  the voice closest to the microphone and to ignore other people, calls,
+  videos and music. The menu bar gains "Mute Microphone" and "Microphone
+  Mode (Voice Isolation)…", which opens the system picker where Voice
+  Isolation turns the room down further.
 - "Let the judge model decide" (Settings > Safety and privacy, on by
   default): where a fixed rule used to ask you (Return that may send, a
   button with a risky name, a key combination, an unknown focus, text with

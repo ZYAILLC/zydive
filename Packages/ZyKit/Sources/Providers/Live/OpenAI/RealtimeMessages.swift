@@ -15,6 +15,7 @@ enum RealtimeClientEvent {
             "format": pcmFormat,
             "turn_detection": .object([
                 "type": .string("server_vad"),
+                "threshold": .number(options.speechThreshold),
                 "silence_duration_ms": .number(Double(options.silenceMilliseconds)),
                 "create_response": .bool(true),
                 "interrupt_response": .bool(true),
@@ -22,6 +23,9 @@ enum RealtimeClientEvent {
         ]
         if let model = options.transcriptionModel {
             input["transcription"] = .object(["model": .string(model)])
+        }
+        if let kind = options.noiseReduction {
+            input["noise_reduction"] = .object(["type": .string(kind)])
         }
         var audio: [String: JSONValue] = ["input": .object(input)]
         if options.speak {

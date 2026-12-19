@@ -109,6 +109,42 @@
         }
       }
     },
+    "common.menu.microphoneMode" : {
+      "comment" : "Menu bar item that opens the system's microphone mode picker (Voice Isolation).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone Mode (Voice Isolation)…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风模式（语音突显）…"
+          }
+        }
+      }
+    },
+    "common.menu.muteLive" : {
+      "comment" : "Menu bar item that mutes the microphone of a running live conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute Microphone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风静音"
+          }
+        }
+      }
+    },
     "common.menu.quit" : {
       "comment" : "Menu bar menu item that quits the app. %@ is the app name.",
       "extractionState" : "manual",
@@ -177,6 +213,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "说话或打字"
+          }
+        }
+      }
+    },
+    "common.menu.unmuteLive" : {
+      "comment" : "Menu bar item that unmutes the microphone of a running live conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmute Microphone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消麦克风静音"
           }
         }
       }
