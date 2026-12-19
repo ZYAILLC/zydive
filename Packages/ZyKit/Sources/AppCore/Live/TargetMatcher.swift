@@ -20,18 +20,48 @@ public enum TargetMatcher {
         match(TargetQuery(description), among: table.ordered, threshold: threshold)
     }
 
-    public static func match(_ query: TargetQuery, among elements: [UIElementInfo], threshold: Double = threshold)
-        -> Match?
-    {
+    /// What the lines around a target say about it. Used only to choose
+    /// between elements that fit the description equally well, as when a
+    /// sidebar button, a field and a button all say "Search".
+    public struct Hint: Sendable, Equatable {
+        /// The next line types into it: a text field wins.
+        public var typedInto: Bool
+        /// The previous line's target: the element nearest to it (other
+        /// than that target) wins.
+        public var near: PixelRect?
+
+        public init(typedInto: Bool = false, near: PixelRect? = nil) {
+            self.typedInto = typedInto
+            self.near = near
+        }
+
+        public static let none = Hint()
+    }
+
+    public static func match(
+        _ query: TargetQuery, among elements: [UIElementInfo], threshold: Double = threshold, hint: Hint = .none
+    ) -> Match? {
         let scored = elements.map { (rawScore(query, $0), $0) }.filter { $0.0 > 0 }
         guard let best = scored.map(\.0).max(), best >= threshold else { return buttonList(query, among: elements) }
         guard let ordinal = query.ordinal else {
             // Equal matches: what sits in an open menu, popover, sheet or
             // dialog wins (it is on top; the one behind may be covered),
-            // then an enabled one, then the higher one, then the left one.
+            // then a text field when the next line types into it, then the
+            // one nearest the previous line's target, then an enabled one,
+            // then the higher one, then the left one.
             let top = scored.max { a, b in
                 if a.0 != b.0 { return a.0 < b.0 }
                 if (a.1.layer != nil) != (b.1.layer != nil) { return a.1.layer == nil }
+                if hint.typedInto {
+                    let ta = TargetWords.textRoles.contains(a.1.role)
+                    let tb = TargetWords.textRoles.contains(b.1.role)
+                    if ta != tb { return !ta }
+                }
+                if let near = hint.near {
+                    let da = distance(a.1.rect, near)
+                    let db = distance(b.1.rect, near)
+                    if da != db { return da > db }
+                }
                 if a.1.enabled != b.1.enabled { return !a.1.enabled }
                 if a.1.rect.y != b.1.rect.y { return a.1.rect.y > b.1.rect.y }
                 return a.1.rect.x > b.1.rect.x
@@ -147,6 +177,17 @@ public enum TargetMatcher {
         let by = Int((Double(b.rect.y) / 8).rounded())
         if ay != by { return ay < by }
         return a.rect.x < b.rect.x
+    }
+
+    /// Squared gap between two rectangles' edges (0 when they touch or
+    /// overlap); the previous target itself counts as farthest (a click
+    /// after typing into a field means the button beside it, not the field
+    /// again).
+    static func distance(_ a: PixelRect, _ b: PixelRect) -> Int {
+        if a == b { return Int.max }
+        let dx = max(0, max(a.x - (b.x + b.width), b.x - (a.x + a.width)))
+        let dy = max(0, max(a.y - (b.y + b.height), b.y - (a.y + a.height)))
+        return dx * dx + dy * dy
     }
 
     /// How well `element` fits `query`, 0...1.

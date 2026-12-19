@@ -42,6 +42,13 @@ tested against the real services are marked *not yet tested*; see
   such as sending, itself, so ZyDive can ask you, rather than asking you to
   do it. "The first result" no longer picks some other list (for example
   the contacts of a chat) when no search results are on screen.
+- A live conversation now gives the safety check its quick judge from the
+  start, as a task does; before, a conversation opened on its own had none
+  and asked you about steps the judge would have let through. The judge is
+  warmed up when the conversation starts, so its first answer comes in time.
+- When several things on screen have the same name (a sidebar button, a
+  field and its button all called "Search"), a click followed by typing
+  goes to the field, and a click after typing goes to the one beside it.
 - "Faster replies (OpenAI)" in Settings > Models: OpenAI's Fast mode for
   models on an OpenAI API key. Measured with GPT-6.1 Terra, the first reply
   came in about 1 s instead of about 2 s, at a higher price per token. Off by

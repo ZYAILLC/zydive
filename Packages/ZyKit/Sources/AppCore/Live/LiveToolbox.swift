@@ -191,6 +191,7 @@ public actor LiveToolbox {
         var done: [JSONValue] = []
         var focus: FocusMark?
         var previous: (seq: UInt32, at: Double)?
+        var lastTarget: PixelRect?
         for (i, line) in lines.enumerated() {
             let step = first + i + 1
             func notRun() -> [JSONValue] {
@@ -211,7 +212,8 @@ public actor LiveToolbox {
                 _ = await wiring.frames.waitForChange(afterSeq: previous.seq, since: previous.at, timeout: options.settle)
             }
             let prepared: Prepared
-            switch await prepare(line, for: .act, focus: focus) {
+            let hint = TargetMatcher.Hint(typedInto: Self.typesNext(lines, after: i), near: lastTarget)
+            switch await prepare(line, for: .act, focus: focus, hint: hint) {
             case .failure(let e):
                 eventSink.yield(.step(StepUpdate(id: step, text: Self.shownBefore(line), status: .failed)))
                 return Self.failure(e.message, done: done, failed: line, notRun: notRun())
@@ -220,6 +222,7 @@ public actor LiveToolbox {
             }
             let shown = prepared.shown
             let parsed = prepared.line
+            if let r = prepared.target { lastTarget = r }
             let context = RunContext(
                 origin: .liveModel, mode: mode, target: await target(for: prepared.frame), app: prepared.frame.frontApp,
                 frame: prepared.frame, table: prepared.table, taskText: heardWords.joined(separator: "\n"),
@@ -275,6 +278,27 @@ public actor LiveToolbox {
         let table: ElementTable?
         /// The line for the island: as the model wrote it, typed text left out.
         let shown: String
+        /// Where the line's element target is, when it has one.
+        var target: PixelRect? = nil
+    }
+
+    /// Whether `lines[i]` is followed by typing into what it clicks: a `type`
+    /// with no target of its own, after any keys or waits (`press cmd+a`).
+    /// A `type @"…"` line types into its own target.
+    static func typesNext(_ lines: [String], after i: Int) -> Bool {
+        let line = LiveLines.clean(lines[i])
+        guard let verb = LiveLines.verb(line) else { return false }
+        if verb.verb == "type" { return !LiveLines.refs(line).isEmpty }
+        for next in lines.dropFirst(i + 1) {
+            let n = LiveLines.clean(next)
+            guard let v = LiveLines.verb(n) else { return false }
+            switch v.verb {
+            case "press", "wait": continue
+            case "type": return LiveLines.refs(n).isEmpty
+            default: return false
+            }
+        }
+        return false
     }
 
     /// Commands the realtime model may send in `act`.
@@ -290,7 +314,9 @@ public actor LiveToolbox {
 
     /// Finds the line's targets, rewrites it into an ordinary line and parses
     /// it against the frame and table the targets were found in.
-    func prepare(_ raw: String, for purpose: Purpose, focus: FocusMark?) async -> Result<Prepared, LiveLineError> {
+    func prepare(_ raw: String, for purpose: Purpose, focus: FocusMark?, hint: TargetMatcher.Hint = .none) async
+        -> Result<Prepared, LiveLineError>
+    {
         if raw.contains(where: \.isNewline) { return .failure(.multiline) }
         let line = LiveLines.clean(raw)
         guard let verb = LiveLines.verb(line) else { return .failure(.notACommand) }
@@ -310,15 +336,17 @@ public actor LiveToolbox {
         var frame: Frame?
         var table: ElementTable?
         var whole: String?
+        var placed: PixelRect?
         for ref in refs {
             let target: ResolvedTarget
-            switch await resolve(ref.ref) {
+            switch await resolve(ref.ref, hint: hint) {
             case .failure(let e): return .failure(e)
             case .success(let t): target = t
             }
             frame = target.frame
             if byElement {
                 if let e = target.element, let t = target.table {
+                    placed = e.rect
                     texts.append("#\(e.id)")
                     numbers.insert(e.id)
                     table = t
@@ -370,7 +398,7 @@ public actor LiveToolbox {
         case .draw:
             guard parsed.command.isShow, !Self.isPointText(parsed.command) else { return .failure(.notADrawing) }
         }
-        return .success(Prepared(line: parsed, frame: frame, table: table, shown: Self.shown(line, parsed)))
+        return .success(Prepared(line: parsed, frame: frame, table: table, shown: Self.shown(line, parsed), target: placed))
     }
 
     static func isPointText(_ c: Command) -> Bool {
@@ -404,12 +432,12 @@ public actor LiveToolbox {
     // MARK: targets
 
     /// A description or a find ref, found on the screen now.
-    func resolve(_ ref: LiveRef) async -> Result<ResolvedTarget, LiveLineError> {
+    func resolve(_ ref: LiveRef, hint: TargetMatcher.Hint = .none) async -> Result<ResolvedTarget, LiveLineError> {
         switch ref {
         case .described(let d):
             let text = d.trimmingCharacters(in: .whitespaces)
             guard !text.isEmpty else { return .failure(.rejected("empty target")) }
-            return await resolver.resolve(text).mapError { LiveLineError($0, text) }
+            return await resolver.resolve(text, hint: hint).mapError { LiveLineError($0, text) }
         case .found(let id):
             guard let f = found[id] else { return .failure(.unknownRef(id)) }
             return await again(f, id: id)

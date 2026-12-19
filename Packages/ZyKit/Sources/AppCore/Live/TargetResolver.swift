@@ -125,8 +125,11 @@ public struct TargetResolver: Sendable {
         return .success((frame, table.map(Self.withoutSecureFields)))
     }
 
-    /// Finds `description` on screen. `wait` overrides `options.wait`.
-    public func resolve(_ description: String, wait: Double? = nil) async -> Result<ResolvedTarget, ResolveFailure> {
+    /// Finds `description` on screen. `wait` overrides `options.wait`;
+    /// `hint` chooses between equally good matches.
+    public func resolve(_ description: String, wait: Double? = nil, hint: TargetMatcher.Hint = .none) async
+        -> Result<ResolvedTarget, ResolveFailure>
+    {
         let query = TargetQuery(description)
         let end = clock.now() + (wait ?? options.wait)
         var version = await frames.version
@@ -136,7 +139,7 @@ public struct TargetResolver: Sendable {
             case .failure(let f): return .failure(f)
             case .success(let (frame, table)):
                 lastFrame = frame
-                if let table, let m = TargetMatcher.match(query, among: table.ordered) {
+                if let table, let m = TargetMatcher.match(query, among: table.ordered, hint: hint) {
                     return .success(
                         ResolvedTarget(
                             place: .element(m.element), frame: frame, table: table, via: .elements, score: m.score))

@@ -147,7 +147,11 @@ final class LiveController: LiveControl {
         }
         // A refusal or a microphone that does not open ends the runner
         // with its reason, which the island then shows.
-        Task { try? await runner.start() }
+        let judge = pieces.judge
+        Task {
+            await launcher.prepareLiveGate(judge: judge)
+            try? await runner.start()
+        }
     }
 
     private func finished() {

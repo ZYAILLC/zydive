@@ -137,6 +137,18 @@ public final class PlannerJudge: Judge {
         return try result.get()
     }
 
+    /// Opens the connection and fills the vendor's prompt cache before the
+    /// first real question, so that one is not slowed past its time limit:
+    /// a risk question about a harmless wait, with no frame, no table and
+    /// nothing from the screen or the user. The answer is dropped and not
+    /// kept in `timings`; a failure changes nothing.
+    public func warmUp() async {
+        let request = Self.request(
+            for: .risk(action: "wait 1"), context: JudgeContext(frame: nil, table: nil, targetPoint: nil),
+            seesImages: false)
+        _ = try? await Self.collect(planner, request, limit: max(timeouts.risk * 4, 10), clock: clock)
+    }
+
     /// The planning request for a question.
     static func request(for question: JudgeQuestion, context: JudgeContext, seesImages: Bool) -> PlanRequest {
         var frame = seesImages ? context.frame : nil

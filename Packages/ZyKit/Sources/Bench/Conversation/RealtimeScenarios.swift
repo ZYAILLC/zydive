@@ -114,6 +114,8 @@ public enum RealtimeScenarios {
             // As in the app: the task model finds targets and checks the
             // screen for the live model, and its judge is the gate's quick check.
             let pieces = taskModel?.livePieces(clock: SystemSessionClock())
+            // As the app does when a conversation starts.
+            if let warm = pieces?.judge as? PlannerJudge { Task { await warm.warmUp() } }
             let rig: LiveRig
             do {
                 rig = try await LiveRig(
@@ -121,9 +123,14 @@ public enum RealtimeScenarios {
             } catch {
                 return .failure(ConversationNotRun(reason: "FixtureApp did not start: \(error)"))
             }
-            records.append(
-                await RealtimeConversation.run(
-                    scenario, backend: model, rig: rig, island: island, grounder: pieces?.grounder, checker: pieces?.checker))
+            var record = await RealtimeConversation.run(
+                scenario, backend: model, rig: rig, island: island, grounder: pieces?.grounder, checker: pieces?.checker)
+            if let judge = pieces?.judge as? PlannerJudge {
+                record.judgeCalls = judge.timings.map {
+                    "\($0.question.rawValue) \(String(format: "%.2f", $0.seconds))s \($0.result)"
+                }
+            }
+            records.append(record)
             await rig.close()
         }
         return .success(records)
