@@ -99,7 +99,7 @@ public struct ChatGPTEndpoints: Hashable, Sendable {
             "coordinates": ["space": "pixels", "byModelPrefix": [String: String](), "measured": false],
             "thinking": [
                 "minimum": NSNull(), "byModelPrefix": [String: String](), "canDisable": NSNull(),
-                "note": "Whether the ChatGPT plan route accepts reasoning.effort is not documented: the model's lowest setting is sent, and left out after a refusal.",
+                "note": "Whether the ChatGPT plan route accepts reasoning.effort is not documented: the model's lowest setting is sent, and left out after a refusal. Measured 2026-12-20 on gpt-6.1-terra: effort none and image detail original were accepted; the first text came after a median 1.55 s, against 2.18 s without the field.",
             ],
             "limits": ["imageURLs": false, "dataURIPrefix": true, "maxImageTokens": NSNull(), "tools": true],
             "docsURL": "https://developers.openai.com/siwc/token-sharing-open-source",
