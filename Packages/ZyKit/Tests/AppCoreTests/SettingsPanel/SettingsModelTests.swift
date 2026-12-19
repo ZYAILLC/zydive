@@ -253,6 +253,12 @@ struct SettingsHarness {
         h.model.forgetModels(of: "gemini")
         #expect(h.sink.last(.models) == .models(ModelSelection(task: task, judge: nil)))
         #expect(ModelSelection(task: task, judge: nil).effectiveJudge == task)
+        // Single-model mode: no judge, whatever is chosen.
+        h.model.setJudgeModel(judge)
+        h.model.setSingleModel(true)
+        #expect(h.sink.last(.models) == .models(ModelSelection(task: task, judge: judge, single: true)))
+        #expect(ModelSelection(task: task, judge: judge, single: true).effectiveJudge == nil)
+        #expect(AppSettings().singleModel == false)
     }
 
     @Test func aRefreshAppliesChangesMadeElsewhere() {

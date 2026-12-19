@@ -154,12 +154,16 @@ public struct VendorBenchModel: BenchModel {
         return [(vendor.id, base)]
     }
 
-    public init(id: String, model: String, catalog: VendorCatalog, consents: any ConsentChecking, fast: Bool = false) {
+    public init(
+        id: String, model: String, catalog: VendorCatalog, consents: any ConsentChecking, fast: Bool = false,
+        imageDetail: String? = nil
+    ) {
         let wire = URLSessionWire()
         let chatGPT = id == ChatGPTEndpoints.apiVendorID ? ChatGPTSession.shared(consents: consents, wire: wire) : nil
         models = TaskModels(
             catalog: catalog, consents: consents, credentials: KeychainStore(), wire: wire, chatGPT: chatGPT,
-            refusedFields: StoredRefusedFields(backend: MemorySettingsBackend()), fastReplies: { fast })
+            refusedFields: StoredRefusedFields(backend: MemorySettingsBackend()), fastReplies: { fast },
+            imageDetail: imageDetail)
         self.model = ModelChoice(vendor: id, model: model)
         choice = .vendor(id: id, model: model)
         let names = catalog[id]?.names.en ?? "ChatGPT"
@@ -179,6 +183,12 @@ public struct VendorBenchModel: BenchModel {
             planning.map { PlannerGrounder(planner: $0.planner) }, planning?.judge.map { JudgeChecker(judge: $0) },
             planning?.judge
         )
+    }
+
+    /// The task model as the judge, which is what the app uses when no
+    /// judge model is chosen.
+    public func judge(clock: any SessionClock) -> (any Judge)? {
+        models.judge(model, clock: clock)
     }
 
     public func taskPlanner(_ task: AcceptanceTask, _ language: TaskLanguage, coordinates: CoordinateSpace) -> any Planner {

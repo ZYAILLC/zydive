@@ -26,6 +26,12 @@ public struct BenchOptions: Sendable {
     /// OpenAI's Fast mode for models on an OpenAI API key, as the app's
     /// "Faster replies" switch.
     public var fast = false
+    /// Task runs on a live fixture: "judge" has the task model check
+    /// completion, plans and risk too, as the app does by default;
+    /// "single" is single-model mode (no judge, `done` trusted).
+    public var checks: String?
+    /// The `detail` sent with frames to OpenAI models ("original", "high" ...).
+    public var detail: String?
     /// An OpenAI realtime model: hold live conversations with it in
     /// FixtureApp instead of running the tasks.
     public var live: String?
@@ -104,6 +110,11 @@ public struct BenchOptions: Sendable {
                 o.outputLanguage = l
             case "--consent": o.consent = true
             case "--fast": o.fast = true
+            case "--detail": o.detail = try value(arg)
+            case "--checks":
+                let v = try value(arg)
+                guard ["judge", "single"].contains(v) else { throw UsageError(.errorMissingValue, arg) }
+                o.checks = v
             case "--voice":
                 let v = try value(arg)
                 guard let source = VoiceSource(rawValue: v) else { throw UsageError(.errorBadValue, arg, v) }

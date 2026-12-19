@@ -197,6 +197,33 @@ import Testing
         #expect(rig.sleeper.recorded == [2])
     }
 
+    @Test func refusedOptionalFieldsAreLeftOutFromThenOn() async throws {
+        // The route's answer to `reasoning` is not documented: a 400 sends
+        // the request once more without it, and later requests leave it out.
+        let (mock, rig) = try await Self.signedIn([Self.structured(400, "unsupported_parameter", param: "reasoning")])
+        defer { mock.stop() }
+        let model = ModelInfo(vendor: "chatgpt", model: "gpt-optional", displayName: "m", seesImages: true, coordinates: .pixels)
+        let planner = ChatGPTPlanner(
+            info: model, session: rig.session, extraFields: ["reasoning": .object(["effort": .string("none")])],
+            imageDetail: "original", sleep: { _ in })
+        let first = await Collected.of(planner.stream(planRequest()))
+        #expect(first.error == nil && first.text == "click 10 20\n", "\(String(describing: first.error))")
+        _ = await Collected.of(planner.stream(planRequest()))
+        let bodies = try mock.requests("/v1/responses").map {
+            try #require(try JSONSerialization.jsonObject(with: $0.body) as? [String: Any])
+        }
+        #expect(bodies.map { $0["reasoning"] != nil } == [true, false, false])
+        #expect(ChatGPTPlanner.refusedModels.contains("gpt-optional"))
+    }
+
+    @Test func aRefusalWithoutOptionalFieldsIsNotSentAgain() async throws {
+        let (mock, rig) = try await Self.signedIn([Self.structured(400, "unsupported_parameter", param: "x")])
+        defer { mock.stop() }
+        let result = await run(rig)
+        #expect(result.error != nil)
+        #expect(mock.requests("/v1/responses").count == 1)
+    }
+
     @Test func nothingIsRetriedOnceTextArrived() async throws {
         let (mock, rig) = try await Self.signedIn([Self.failedEvent("subscription_sharing_usage_unavailable", after: "click 1 2\\n")])
         defer { mock.stop() }

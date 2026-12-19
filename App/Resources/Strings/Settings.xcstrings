@@ -4537,6 +4537,42 @@
         }
       }
     },
+    "settings.models.single" : {
+      "comment" : "Row title: tasks use the task model alone, no judge model.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single-model mode"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单模型模式"
+          }
+        }
+      }
+    },
+    "settings.models.single.detail" : {
+      "comment" : "Row detail for single-model mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks use the task model alone: no extra model calls to check that a task is finished, that the plan still fits, or how risky a step is. Faster and cheaper. Risky steps are caught by fixed rules, so you are asked more often where a model would have decided."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务只用任务模型：不再额外调用模型来检查任务是否完成、计划是否还适用、某一步有多大风险。更快、更省。有风险的步骤改由固定规则拦截，所以原本由模型判断的地方会更常问你。"
+          }
+        }
+      }
+    },
     "settings.models.unavailable" : {
       "comment" : "Shown when the built-in vendor list cannot be read.",
       "extractionState" : "manual",

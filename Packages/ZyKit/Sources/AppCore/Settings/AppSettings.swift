@@ -65,6 +65,10 @@ public struct AppSettings: Hashable, Sendable {
     /// OpenAI's Fast mode for models used with an OpenAI API key: replies
     /// come sooner and steadier at a higher price per token.
     public var fastReplies = false
+    /// Single-model mode: tasks use the task model alone. No judge model
+    /// is called (completion, plan and risk checks); the safety gate works
+    /// from its fixed rules and asks the user where it is unsure.
+    public var singleModel = false
 
     // Shortcuts
     public var shortcuts = ShortcutSettings()
@@ -228,7 +232,7 @@ extension AppSettings {
         "taskModel", "judgeModel", "liveModel", "consents", "customEndpoints", "agyPath", "voice", "defaultMode",
         "allowTakeover",
         "takeoverSensitivity", "askMeFirst", "judgeDecides", "confirmWaitSeconds", "shareScope", "neverLookApps",
-        "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone", "fastReplies",
+        "otherAIToolsEnabled", "shortcuts", "checkUpdatesAutomatically", "onboardingDone", "fastReplies", "singleModel",
     ]
 
     /// Reads settings from their JSON object. Never fails: a missing field
@@ -264,6 +268,7 @@ extension AppSettings {
         shortcuts = r.read("shortcuts", shortcuts)
         checkUpdatesAutomatically = r.read("checkUpdatesAutomatically", checkUpdatesAutomatically)
         fastReplies = r.read("fastReplies", fastReplies)
+        singleModel = r.read("singleModel", singleModel)
         onboardingDone = r.read("onboardingDone", onboardingDone)
         for (key, value) in object where !Self.knownKeys.contains(key) {
             r.preserved[key] = value
@@ -300,6 +305,7 @@ extension AppSettings {
         w.write("shortcuts", shortcuts)
         w.write("checkUpdatesAutomatically", checkUpdatesAutomatically)
         w.write("fastReplies", fastReplies)
+        w.write("singleModel", singleModel)
         w.write("onboardingDone", onboardingDone)
         return w.object
     }

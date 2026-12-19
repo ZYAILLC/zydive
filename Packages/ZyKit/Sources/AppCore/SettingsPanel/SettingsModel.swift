@@ -197,6 +197,7 @@ public final class SettingsModel {
     public func setRecognizer(_ recognizer: VoiceSettings.Recognizer) { update { $0.voice.recognizer = recognizer } }
 
     public func setFastReplies(_ on: Bool) { update { $0.fastReplies = on } }
+    public func setSingleModel(_ on: Bool) { update { $0.singleModel = on } }
 
     /// nil: the system's default microphone.
     public func setMicrophone(_ uid: String?) { update { $0.voice.microphoneUID = uid } }

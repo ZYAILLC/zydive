@@ -267,7 +267,8 @@ struct Harness {
     init(
         planner makePlanner: (any SessionClock) -> any Planner, judge: EngineJudge? = nil,
         users: ScriptedUsers = ScriptedUsers(), inputDuration: Double = 0, limits: EngineLimits = EngineLimits(),
-        front: AppRef? = Harness.finder, earlyDone: Bool = false, stopSwitch: StopSwitch? = nil
+        front: AppRef? = Harness.finder, earlyDone: Bool = false, stopSwitch: StopSwitch? = nil,
+        trustsDone: Bool = false
     ) async throws {
         screen = FakeScreen(clock: clock)
         frames = FrameStore(clock: clock)
@@ -287,7 +288,7 @@ struct Harness {
         engine = TaskEngine(
             EngineDependencies(
                 planner: planner, judge: judge, runner: runner, userGate: users, frames: frames, elements: elements,
-                probe: probe, clock: clock, stopSwitch: stopSwitch),
+                probe: probe, clock: clock, stopSwitch: stopSwitch, trustsDone: trustsDone),
             limits: limits)
         log = EventLog(engine.events, clock: clock)
         try await screen.start(.display(id: nil))
@@ -299,11 +300,11 @@ struct Harness {
     init(
         _ replies: [FakeReply], judge: EngineJudge? = nil, users: ScriptedUsers = ScriptedUsers(),
         inputDuration: Double = 0, limits: EngineLimits = EngineLimits(), front: AppRef? = Harness.finder,
-        earlyDone: Bool = false, stopSwitch: StopSwitch? = nil
+        earlyDone: Bool = false, stopSwitch: StopSwitch? = nil, trustsDone: Bool = false
     ) async throws {
         try await self.init(
             planner: { FakePlanner(replies, clock: $0) }, judge: judge, users: users, inputDuration: inputDuration,
-            limits: limits, front: front, earlyDone: earlyDone, stopSwitch: stopSwitch)
+            limits: limits, front: front, earlyDone: earlyDone, stopSwitch: stopSwitch, trustsDone: trustsDone)
     }
 
     var fake: FakePlanner { planner as! FakePlanner }

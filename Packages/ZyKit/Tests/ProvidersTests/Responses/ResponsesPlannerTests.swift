@@ -34,6 +34,14 @@ import TestSupport
         #expect(content[0]["text"] as? String == "Task: open the file menu.")
         let expectedImage = "data:image/jpeg;base64," + FakeScreen.placeholderBytes(seq: 7).base64EncodedString()
         #expect(content[1]["image_url"] as? String == expectedImage)
+        #expect(content[1]["detail"] == nil)
+        // The frame's detail is sent only when set.
+        var detailed = ResponsesOptions.chatGPTPlan()
+        detailed.imageDetail = "original"
+        let data = try ResponsesPlanner.body(for: planRequest(), model: "gpt-test", options: detailed)
+        let again = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let parts = try #require((again["input"] as? [[String: Any]])?.first?["content"] as? [[String: Any]])
+        #expect(parts[1]["detail"] as? String == "original")
         #expect(body["tools"] == nil)
         #expect(!input.contains { $0["role"] as? String == "system" })
     }

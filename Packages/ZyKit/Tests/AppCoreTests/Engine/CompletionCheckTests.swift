@@ -63,6 +63,31 @@ import Testing
         #expect(h.fake.requests.count == 2)
     }
 
+    // MARK: single-model mode
+
+    @Test(arguments: [true, false])
+    func withoutAJudgeDoneIsTrustedOnlyInSingleModelMode(single: Bool) async throws {
+        let h = try await Harness([.lines("scroll 640 400 0 3"), .lines("done \"scrolled\"")], trustsDone: single)
+        Self.reacting(h)
+        await h.show()
+        await h.start("scroll down")
+        let end = await h.finish()
+        #expect(end?.outcome.state == (single ? .done : .unverified))
+        #expect(h.recording.performedLines == ["scroll 640 400 0 3"])
+        #expect(h.fake.requests.count == 2)
+    }
+
+    @Test func singleModelModeStillWantsAScreenChangeBeforeDone() async throws {
+        // The last action changed nothing: `done` is not taken, the model is told.
+        let h = try await Harness(
+            [.lines("click 100 100", "done \"clicked\""), .lines("done \"nothing to do\"")], trustsDone: true)
+        await h.show()
+        await h.start("click it")
+        #expect(await h.drive { h.fake.requests.count == 2 })
+        #expect(h.context(1).contains("changed nothing on screen"), "\(h.context(1))")
+        _ = await h.finish()
+    }
+
     @Test func aCompletionCheckWithinFiveSecondsCounts() async throws {
         let judge = EngineJudge(done: 0.9)
         judge.state.withLock { $0.doneDelay = 4.5 }

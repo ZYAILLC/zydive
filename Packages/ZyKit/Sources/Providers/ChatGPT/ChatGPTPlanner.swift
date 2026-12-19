@@ -1,5 +1,6 @@
 import AppCore
 import Foundation
+import Synchronization
 
 /// A planner on the ChatGPT plan: OpenAI Responses at the model API with
 /// the signed-in account's access token.
@@ -13,6 +14,10 @@ import Foundation
 ///   admission 503): up to two more tries after a wait;
 /// - `subscription_sharing_invalid_user`: one forced refresh, then one more try;
 ///
+/// - a 400 or an unsupported-capability answer to a request that carried
+///   optional fields (`reasoning`, the image `detail`): once more without
+///   them, and they are left out for that model from then on;
+///
 /// and only while no text has arrived (a second reply could repeat
 /// commands already run). Errors with a ChatGPT meaning become
 /// `ChatGPTError`; the rest stay `ProviderError`.
@@ -20,14 +25,37 @@ public struct ChatGPTPlanner: Planner {
     public let info: ModelInfo
     public let session: ChatGPTSession
     let sleep: @Sendable (Double) async throws -> Void
+    /// Optional request fields (the model's lowest `reasoning` effort).
+    /// The route's documentation does not say it takes them, so a refusal
+    /// drops them.
+    public var extraFields: [String: JSONValue]
+    /// The frame's `detail`, optional in the same way.
+    public var imageDetail: String?
 
     /// Waits before the second and third try.
     public static let backoff: [Double] = [2, 6]
 
-    public init(info: ModelInfo, session: ChatGPTSession, sleep: @escaping @Sendable (Double) async throws -> Void) {
+    /// Models (by slug) whose optional fields the route refused, for as
+    /// long as the process runs.
+    static let refused = Mutex<Set<String>>([])
+    /// The slugs whose optional fields were refused so far.
+    public static var refusedModels: Set<String> { refused.withLock { $0 } }
+
+    public init(
+        info: ModelInfo, session: ChatGPTSession, extraFields: [String: JSONValue] = [:], imageDetail: String? = nil,
+        sleep: @escaping @Sendable (Double) async throws -> Void
+    ) {
         self.info = info
         self.session = session
+        self.extraFields = extraFields
+        self.imageDetail = imageDetail
         self.sleep = sleep
+    }
+
+    /// Whether `error` says the request itself was not acceptable.
+    static func refusesRequest(_ error: any Error) -> Bool {
+        if let chat = error as? ChatGPTError { return chat.reason == .unsupportedCapability || chat.status == 400 }
+        return (error as? ProviderError)?.status == 400
     }
 
     public func stream(_ request: PlanRequest) -> AsyncThrowingStream<PlanEvent, any Error> {
@@ -40,9 +68,16 @@ public struct ChatGPTPlanner: Planner {
     }
 
     private func run(_ request: PlanRequest, into out: AsyncThrowingStream<PlanEvent, any Error>.Continuation) async {
-        let inner = ResponsesPlanner(
-            info: info, vendor: session.endpoints.apiVendor, transport: session.apiTransport, options: .chatGPTPlan(),
-            log: session.log, sleep: sleep)
+        let hasOptional = !extraFields.isEmpty || imageDetail != nil
+        var plain = !hasOptional || Self.refused.withLock { $0.contains(info.model) }
+        func planner() -> ResponsesPlanner {
+            var options = ResponsesOptions.chatGPTPlan(extraFields: plain ? [:] : extraFields)
+            options.imageDetail = plain ? nil : imageDetail
+            return ResponsesPlanner(
+                info: info, vendor: session.endpoints.apiVendor, transport: session.apiTransport, options: options,
+                log: session.log, sleep: sleep)
+        }
+        var inner = planner()
         var waits = 0
         var refreshed = false
         var sawText = false
@@ -62,6 +97,13 @@ public struct ChatGPTPlanner: Planner {
                     return
                 }
                 let failure = ChatGPTSession.planError(error)
+                if !plain, !sawText, Self.refusesRequest(failure) {
+                    plain = true
+                    Self.refused.withLock { _ = $0.insert(info.model) }
+                    if let log = session.log { await log.event("chatgpt_optional_fields_refused", [:]) }
+                    inner = planner()
+                    continue
+                }
                 if let chat = failure as? ChatGPTError, !sawText {
                     if chat.waitsAndRetries, waits < Self.backoff.count {
                         await note("chatgpt_retry", chat)

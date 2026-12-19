@@ -430,7 +430,8 @@ public actor AgentSession {
         let engine = TaskEngine(
             EngineDependencies(
                 planner: models.planner, judge: models.judge, runner: w.runner, userGate: w.userGate, frames: w.frames,
-                elements: w.elements, probe: w.probe, clock: w.clock, log: w.log, stopSwitch: w.stopSwitch),
+                elements: w.elements, probe: w.probe, clock: w.clock, log: w.log, stopSwitch: w.stopSwitch,
+                trustsDone: models.trustsDone),
             limits: w.limits)
         await engine.attachStopSwitch()
         self.engine = engine

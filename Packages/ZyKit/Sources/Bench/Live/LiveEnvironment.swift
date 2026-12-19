@@ -4,6 +4,7 @@ import ApplicationServices
 import CoreGraphics
 import Foundation
 import MacBridge
+import Providers
 import TestSupport
 
 /// The acceptance tasks against the real FixtureApp: the task loop with
@@ -18,9 +19,18 @@ public struct LiveEnvironment: FixtureEnvironment {
     public var kind: FixtureKind { .live }
     /// Seconds a task may take before it counts as not ended.
     public var timeout: Double
+    /// The judge of a task run, as the app has one by default (the task
+    /// model); nil runs without, as before.
+    public var judge: (@Sendable (any SessionClock) -> (any Judge)?)?
+    /// Single-model mode: no judge, the model's `done` is trusted.
+    public var trustsDone: Bool
 
-    public init(timeout: Double = 120) {
+    public init(
+        timeout: Double = 120, judge: (@Sendable (any SessionClock) -> (any Judge)?)? = nil, trustsDone: Bool = false
+    ) {
         self.timeout = timeout
+        self.judge = judge
+        self.trustsDone = trustsDone
     }
 
     public func unavailableReason() async -> String? {
@@ -41,15 +51,25 @@ public struct LiveEnvironment: FixtureEnvironment {
         let island = BenchIsland(allows: task.allows)
         let rig: LiveRig
         do {
-            rig = try await LiveRig(section: task.section, language: language, island: island)
+            rig = try await LiveRig(section: task.section, language: language, island: island, judge: nil)
         } catch {
             return .notRun(task, language, run: run, reason: "FixtureApp did not start: \(error)")
         }
         let log = TimingLog()
+        let taskJudge = judge?(rig.clock)
+        await rig.gate.setJudge(taskJudge)
+        defer {
+            if let counted = taskJudge as? PlannerJudge {
+                let calls = counted.timings
+                let seconds = calls.reduce(0) { $0 + $1.seconds }
+                FileHandle.standardError.write(
+                    Data("… \(task.id.rawValue) \(language.rawValue): \(calls.count) judge calls, \(String(format: "%.1f", seconds)) s\n".utf8))
+            }
+        }
         let engine = TaskEngine(
             EngineDependencies(
-                planner: planner, judge: nil, runner: rig.runner, userGate: island, frames: rig.frames,
-                elements: rig.feed, probe: rig.probe, clock: rig.clock, log: log))
+                planner: planner, judge: taskJudge, runner: rig.runner, userGate: island, frames: rig.frames,
+                elements: rig.feed, probe: rig.probe, clock: rig.clock, log: log, trustsDone: trustsDone))
         let told = TellCollector(engine.events)
         var result = await TaskDriver.run(
             TaskRequest(request, mode: .background, language: language.rawValue), engine: engine,

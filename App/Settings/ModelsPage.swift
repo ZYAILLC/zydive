@@ -78,6 +78,11 @@ struct ModelsPage: View {
                 liveCard(models)
             }
             .padding(.top, 10)
+            SettingsRow(title: l10n("settings.models.single"), detail: l10n("settings.models.single.detail")) {
+                SettingsSwitch(title: l10n("settings.models.single"), isOn: s.singleModel) {
+                    services.settings.setSingleModel($0)
+                }
+            }
             SettingsRow(title: l10n("settings.models.fast"), detail: l10n("settings.models.fast.detail"), showsDivider: false) {
                 SettingsSwitch(title: l10n("settings.models.fast"), isOn: s.fastReplies) {
                     services.settings.setFastReplies($0)
