@@ -226,6 +226,22 @@ func voice(seconds: Double, rate: Double) -> Data {
         #expect(out.dropFirst(200).allSatisfy { $0 > 12_000 })
     }
 
+    @Test func whileMutedNothingTheMicrophoneHearsGoesOut() throws {
+        let graph = RecordingGraph()
+        let engine = LiveAudioEngine(graph: { graph })
+        let sink = Sink()
+        try engine.start(inputRate: 24_000, outputRate: 24_000) { d in sink.pieces.withLock { $0.append(d) } }
+        engine.isMuted = true
+        for _ in 0..<5 { graph.hear(tone(graph.micFormat!, seconds: 0.1)) }
+        #expect(sink.bytes == 0)
+        // The microphone stays open, so the voice still plays and unmuting is instant.
+        #expect(graph.read { $0.running })
+        engine.isMuted = false
+        for _ in 0..<5 { graph.hear(tone(graph.micFormat!, seconds: 0.1)) }
+        #expect(sink.bytes > 10_000)
+        engine.stop()
+    }
+
     @Test func withEchoCancellationItSaysSo() throws {
         let graph = RecordingGraph()
         let engine = LiveAudioEngine(graph: { graph })

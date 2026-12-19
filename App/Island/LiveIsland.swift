@@ -148,6 +148,7 @@ struct LiveWho: View {
         case .offer, .ended: return ("", IslandColors.tertiaryText)
         case .on: break
         }
+        if model.liveMuted { return (model.l10n("island.live.who.muted"), IslandColors.waitingTitle) }
         switch live.speaker(at: model.now()) {
         case .user: return (model.l10n("island.live.who.you"), IslandColors.titleBlue)
         case .model: return (model.l10n("island.live.who.model", live.recipient), IslandColors.doneTitle)

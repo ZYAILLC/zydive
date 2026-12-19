@@ -5,6 +5,7 @@
 // Exit status: 0 every run passed; 1 some run failed; 2 bad command line or
 // a model that cannot be used; 3 the tasks could not run here (for example
 // live runs without ZY_LIVE_TESTS=1).
+import AppCore
 import Bench
 import Foundation
 import Providers
@@ -70,6 +71,23 @@ if let live = options.live {
         taskModel = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast)
     }
     let consents = RunConsent(vendor: "openai", address: base)
+    // ZY_LIVE_CONNECT_ONLY=1 opens a session with the app's settings and
+    // instructions and closes it: no audio, no screen, no window. It says
+    // whether the vendor accepts the configuration.
+    if ProcessInfo.processInfo.environment["ZY_LIVE_CONNECT_ONLY"] == "1" {
+        guard let backend = RealtimeScenarios.openAI(model: live, catalog: catalog, consents: consents) else {
+            fail(text(.errorUnknownModel, live), status: 2)
+        }
+        do {
+            try await backend.connect(instructions: LiveTools.instructions(spoken: false), tools: LiveTools.specs)
+            await backend.close()
+            print(text(.liveSessionAccepted))
+            exit(0)
+        } catch {
+            print(text(.liveSessionRefused, "\(error)"))
+            exit(1)
+        }
+    }
     let languages = options.languages
     // ZY_LIVE_SCENARIO=<name> holds that conversation only (while fixing one).
     let only = ProcessInfo.processInfo.environment["ZY_LIVE_SCENARIO"]

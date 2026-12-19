@@ -37,6 +37,8 @@ protocol LiveControl: AnyObject {
     func cancel()
     /// End: the microphone is released at once.
     func end()
+    /// Mute or unmute the microphone of the running conversation.
+    func setMuted(_ muted: Bool)
 }
 
 /// What the interface shows, for the island and the menu bar.
@@ -365,6 +367,15 @@ final class AppModel {
     }
 
     func startLive() { live?.start() }
+
+    /// The live conversation's microphone is muted: nothing it hears is sent.
+    private(set) var liveMuted = false
+
+    func setLiveMuted(_ muted: Bool) {
+        guard liveActive || !muted else { return }
+        live?.setMuted(muted)
+        liveMuted = muted
+    }
 
     func cancelLive() {
         if let live { live.cancel() } else { showLiveEnd(.byUser) }

@@ -3151,6 +3151,24 @@
         }
       }
     },
+    "island.live.who.muted" : {
+      "comment" : "Status line of a live conversation while the microphone is muted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone muted"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "麦克风已静音"
+          }
+        }
+      }
+    },
     "island.live.who.you" : {
       "comment" : "In a live conversation the user is talking.",
       "extractionState" : "manual",

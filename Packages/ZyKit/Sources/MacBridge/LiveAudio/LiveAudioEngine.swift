@@ -28,6 +28,15 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
     private var running = false
     private var tap: TapProcessor?
     private var playerFormat: AVAudioFormat?
+    /// Muted: the microphone stays open (echo cancellation keeps working)
+    /// and what it hears goes nowhere.
+    private let mute = MuteSwitch()
+
+    /// Whether the microphone's audio is being dropped.
+    public var isMuted: Bool {
+        get { mute.isOn }
+        set { mute.isOn = newValue }
+    }
     /// Voice pieces queued and not played yet, and the player generation
     /// they belong to. Separate from `lock`: the player's completion
     /// handlers may run while `lock` is held (during a flush).
@@ -143,7 +152,10 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
                 Self.log.error("live microphone format cannot be converted: \(micFormat.description, privacy: .public)")
                 throw MicrophoneError.unsupportedFormat
             }
-            let t = TapProcessor(converter: converter) { chunk in onAudio(PCM16.data(chunk.samples)) }
+            let mute = self.mute
+            let t = TapProcessor(converter: converter) { chunk in
+                if !mute.isOn { onAudio(PCM16.data(chunk.samples)) }
+            }
             graph.installInputTap(format: micFormat) { t.handle($0) }
             tap = t
         }
@@ -262,5 +274,17 @@ public enum PCM16 {
         buffer.frameLength = AVAudioFrameCount(samples.count)
         for (i, s) in samples.enumerated() { out[0][i] = Float(s) / 32768 }
         return buffer
+    }
+}
+
+/// The mute flag, read on the microphone's thread.
+final class MuteSwitch: @unchecked Sendable {
+    // @unchecked: `on` is under `lock`.
+    private let lock = NSLock()
+    private var on = false
+
+    var isOn: Bool {
+        get { lock.withLock { on } }
+        set { lock.withLock { on = newValue } }
     }
 }

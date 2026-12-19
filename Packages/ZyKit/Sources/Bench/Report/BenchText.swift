@@ -105,6 +105,8 @@ public enum BenchKey: String, Sendable, CaseIterable {
     case liveHeading
     case liveConsentQuestion
     case liveNotRun
+    case liveSessionAccepted
+    case liveSessionRefused
     case livePassed
     case liveFailed
     case liveTimes
@@ -215,6 +217,8 @@ public struct BenchText: Sendable {
         .liveConsentQuestion:
             "This sends spoken requests (this Mac's voices) and FixtureApp's screen (no other app) to OpenAI at %@ for live conversations. Type yes to agree:",
         .liveNotRun: "Not run: %@",
+        .liveSessionAccepted: "The session was accepted with the app's settings and instructions.",
+        .liveSessionRefused: "The session was refused: %@",
         .livePassed: "passed",
         .liveFailed: "failed",
         .liveTimes: "first action %@ s after speaking, first words %@ s, %@ s in all, %@ tokens",
@@ -324,6 +328,8 @@ public struct BenchText: Sendable {
         .liveHeading: "与 OpenAI %@ 的实时对话",
         .liveConsentQuestion: "这会把念出来的请求（本机语音）和 FixtureApp 的画面（不含其他应用）发给 OpenAI（%@）做实时对话。同意请输入 yes：",
         .liveNotRun: "没有运行：%@",
+        .liveSessionAccepted: "会话已按应用的设置和指令建立。",
+        .liveSessionRefused: "会话被拒绝：%@",
         .livePassed: "通过",
         .liveFailed: "未通过",
         .liveTimes: "说完后 %@ 秒开始动作，%@ 秒开口，共 %@ 秒，%@ 个 token",

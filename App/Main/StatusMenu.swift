@@ -1,5 +1,6 @@
 import AppCore
 import AppKit
+import MacBridge
 import Observation
 
 /// The menu bar entry. Without a Dock icon it is the one fixed way in (and
@@ -42,6 +43,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         }
         if model.liveActive || model.island.live?.stage.isOffer == true {
             menu.addItem(entry(l10n("common.menu.endLive"), #selector(toggleLive)))
+            if model.liveActive {
+                menu.addItem(
+                    entry(l10n(model.liveMuted ? "common.menu.unmuteLive" : "common.menu.muteLive"), #selector(toggleMute)))
+                menu.addItem(entry(l10n("common.menu.microphoneMode"), #selector(showMicrophoneModes)))
+            }
         } else {
             menu.addItem(entry(l10n("common.menu.live"), model.taskRunning ? nil : #selector(toggleLive)))
         }
@@ -72,6 +78,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func stopTask() { model.stop() }
 
     @objc private func toggleLive() { model.toggleLive() }
+
+    @objc private func toggleMute() { model.setLiveMuted(!model.liveMuted) }
+
+    /// The system's picker, where Voice Isolation keeps other voices out.
+    @objc private func showMicrophoneModes() { MicrophoneModes.showPicker() }
 
     @objc private func showHistory() { openHistory() }
 

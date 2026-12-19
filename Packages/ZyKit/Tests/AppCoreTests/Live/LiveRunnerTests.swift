@@ -194,6 +194,9 @@ final class UpdateLog: Sendable {
             #expect(text.contains(#"open "Google Chrome""#))
             #expect(text.contains("Never click the Dock"))
             #expect(text.contains("your reply starts with the tool call"))
+            // Other voices in the room are not requests.
+            #expect(text.contains("the clear voice closest to the microphone"))
+            #expect(text.contains("Other voices in the room"))
         }
     }
 
