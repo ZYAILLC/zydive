@@ -231,6 +231,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The model the text box row names, as the settings change.
     private func watchModelName() {
         let catalog = try? VendorCatalog.bundled()
+        model.vendorName = { id in
+            if id == ChatGPTEndpoints.apiVendorID { return "ChatGPT" }
+            return catalog?[id]?.names.name(for: L10n.shared.language) ?? id
+        }
         let changes = store.changes()
         let l10n = L10n.shared
         modelNameWatch = Task { [weak self] in

@@ -178,6 +178,13 @@ enum IslandShots {
                 [.state(.working), .finished(TaskOutcome(state: .failed, summary: nil, failure: .notFound))], task: s.task,
                 at: now)
         },
+        Shot(name: "failed-signin", notch: true) { m, s in
+            m.vendorName = { $0 == "chatgpt" ? "ChatGPT" : $0 }
+            m.replay(
+                [.state(.working), .notice(.modelFailed(vendor: "chatgpt", .fatal)),
+                 .finished(TaskOutcome(state: .failed, summary: nil, failure: nil, reason: .modelFailed))], task: s.task,
+                at: now)
+        },
         Shot(name: "dry-run", notch: true) { m, s in
             m.replay(
                 [.state(.working),
