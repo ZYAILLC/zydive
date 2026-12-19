@@ -92,6 +92,31 @@ import Testing
         #expect(off.askReason == .returnMaySend)
     }
 
+    @Test func aSitesFrontPageOpensWithoutTheJudge() async {
+        // Nothing can leave through an address that is only a site's name.
+        let judge = ScriptedJudge(.fail)
+        let gate = Self.gate(judge)
+        let open = await gate.assess(Kit.line(#"open "https://douyin.com""#), context: Kit.context(task: "打开抖音"))
+        #expect(open.allowed)
+        let bar = await gate.assess(
+            Kit.line("press return"),
+            context: Kit.context(
+                origin: .liveModel, app: Kit.chrome,
+                focus: Kit.focus("AXTextField", identifier: "WEB_BROWSER_ADDRESS_AND_SEARCH_FIELD", value: "douyin.com")))
+        #expect(bar.askReason != .unfamiliarURL)
+        // A path or a query can carry something: the judge is asked, and no answer asks the user.
+        for address in ["https://douyin.com/u/1?d=secret", "https://douyin.com/upload/abc"] {
+            let v = await gate.assess(Kit.line("open \"\(address)\""), context: Kit.context(task: "打开抖音"))
+            #expect(!v.allowed, "\(address)")
+        }
+        // With the setting off the front page goes to the judge as before.
+        let off = await Kit.gate(ScriptedJudge(.fail)).assess(
+            Kit.line(#"open "https://douyin.com""#), context: Kit.context(task: "打开抖音"))
+        #expect(off.askReason == .unfamiliarURL)
+        #expect(SiteCheck.isBare("https://douyin.com/") && !SiteCheck.isBare("ftp://douyin.com") && !SiteCheck.isBare(nil))
+        #expect(!SiteCheck.isBare("https://user:pw@douyin.com"))
+    }
+
     // MARK: no answer
 
     @Test func whenTheJudgeDoesNotAnswerAFlaggedLineAsks() async {

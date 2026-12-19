@@ -292,7 +292,9 @@ public actor SafetyGate {
         // A web address the user did not name, or one with a long query: the
         // judge decides whether opening it is a risk. When it says so, or
         // does not answer, the user is asked with the address shown.
-        if judge != nil, let site = siteQuestion(facts, context: context) {
+        if judge != nil, let site = siteQuestion(facts, context: context),
+            !(settings.judgeDecides && JudgeDecides.applies(to: context.origin) && SiteCheck.isBare(site.url))
+        {
             let v = await judgeStep(facts, canonical: canonical, context: context, note: site.note)
             guard case .ask = v.decision else { return v }
             return GateVerdict(

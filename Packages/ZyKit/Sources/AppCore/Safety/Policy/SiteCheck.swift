@@ -58,6 +58,17 @@ public enum SiteCheck {
         }
     }
 
+    /// An address that is a site's front page and nothing else: http(s),
+    /// no user name or password, no path, query or fragment. It carries
+    /// nothing but the site's name, so nothing can leave through it.
+    public static func isBare(_ address: String?) -> Bool {
+        guard let address, let parts = URLComponents(string: address), let scheme = parts.scheme?.lowercased(),
+            scheme == "http" || scheme == "https", let host = parts.host, !host.isEmpty
+        else { return false }
+        return parts.user == nil && parts.password == nil && (parts.path.isEmpty || parts.path == "/")
+            && parts.query == nil && parts.fragment == nil
+    }
+
     public enum Result: Hashable, Sendable {
         /// Fine to open.
         case pass

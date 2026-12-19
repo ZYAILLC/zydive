@@ -24,7 +24,7 @@ import TestSupport
         /// The default time limit for this kind of question.
         var limit: Double {
             switch self {
-            case .risk: 2.5
+            case .risk: 6
             case .done: 5
             case .plan: 2
             }

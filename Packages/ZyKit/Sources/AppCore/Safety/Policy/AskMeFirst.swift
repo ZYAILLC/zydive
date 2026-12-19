@@ -52,7 +52,10 @@ public enum AskMeFirst {
 ///
 /// Unchanged by it: refusals; typing into a password field, which always
 /// asks; what the judge itself found risky; and lines from other AI tools
-/// and Antigravity, which ask as before. When the judge does not answer
+/// and Antigravity, which ask as before. A web address the user did not
+/// name runs without the judge when it is a site's front page and nothing
+/// else (`SiteCheck.isBare`): nothing can leave through it. When the judge
+/// does not answer
 /// about a line no rule flagged, the local word list decides, as it does
 /// without a judge.
 public enum JudgeDecides {
