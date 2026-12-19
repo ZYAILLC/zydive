@@ -238,6 +238,10 @@ struct QuotaError: PlannerFailureReporting {
     var plannerFailure: PlannerFailure { .quota }
 }
 
+struct SignInError: PlannerFailureReporting {
+    var plannerFailure: PlannerFailure { .fatal }
+}
+
 /// One engine wired to fakes: a manual clock, a fake screen feeding a frame
 /// store, a scripted planner, the real safety gate and runner, recording input.
 struct Harness {

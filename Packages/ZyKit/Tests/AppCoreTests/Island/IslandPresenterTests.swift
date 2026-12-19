@@ -202,6 +202,21 @@ import Testing
         #expect(r10)
     }
 
+    /// A task model that cannot be used says which and why on the failed
+    /// card; the next task starts without it.
+    @Test func aModelProblemNamesTheVendorUntilTheNextTask() {
+        var p = working()
+        p.apply(.notice(.modelFailed(vendor: "chatgpt", .fatal)), at: 12)
+        p.apply(.finished(TaskOutcome(state: .failed, summary: nil, failure: nil, reason: .modelFailed)), at: 12)
+        #expect(p.phase == .failed)
+        #expect(p.modelProblem == ModelProblem(vendor: "chatgpt", signIn: true))
+        p.beginTask("again", mode: .background, at: 20)
+        #expect(p.modelProblem == nil)
+        var q = working()
+        q.apply(.notice(.modelFailed(vendor: "openai", .network)), at: 12)
+        #expect(q.modelProblem == ModelProblem(vendor: "openai", signIn: false))
+    }
+
     /// A limit (rounds, time, no progress) ends the task as failed with
     /// Continue offered; Continue shows the task working again with its
     /// steps kept. Other failures offer only Try again.

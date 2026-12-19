@@ -157,6 +157,9 @@ public struct IslandPresenter: Sendable {
     public private(set) var answer: AnswerCard?
     public private(set) var outcome: TaskOutcome?
     public private(set) var quotaVendor: String?
+    /// The task model that could not be used, and why, when the task stopped
+    /// for that.
+    public private(set) var modelProblem: ModelProblem?
     public private(set) var live: LiveSession?
     public private(set) var taskStartedAt: Double?
     public private(set) var pointerInside = false
@@ -358,6 +361,7 @@ public struct IslandPresenter: Sendable {
         if canContinueAfterLimit {
             outcome = nil
             quotaVendor = nil
+            modelProblem = nil
             taskRunning = true
             set(taskPhase)
             return true
@@ -559,6 +563,8 @@ public struct IslandPresenter: Sendable {
             }
         case .quotaExhausted(let vendor):
             quotaVendor = vendor
+        case .modelFailed(let vendor, let failure):
+            modelProblem = ModelProblem(vendor: vendor, signIn: failure == .fatal)
         case .noVisibleChange, .tracingEnabled:
             break
         }
@@ -639,6 +645,7 @@ public struct IslandPresenter: Sendable {
         answer = nil
         outcome = nil
         quotaVendor = nil
+        modelProblem = nil
         live = nil
         taskStartedAt = nil
         taskRunning = false
@@ -675,5 +682,17 @@ public struct IslandPresenter: Sendable {
     /// The sentence shown while capture is paused.
     public static func captureKey(_ pause: CapturePause) -> String {
         "island.capturePaused.\(pause.rawValue)"
+    }
+}
+
+/// The task model a task stopped on: a sign-in or key problem, or a
+/// connection that kept failing.
+public struct ModelProblem: Hashable, Sendable {
+    public let vendor: String
+    public let signIn: Bool
+
+    public init(vendor: String, signIn: Bool) {
+        self.vendor = vendor
+        self.signIn = signIn
     }
 }

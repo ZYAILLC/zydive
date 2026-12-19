@@ -30,11 +30,13 @@ extension TaskEngine {
                 emit(.notice(.quotaExhausted(vendor: deps.planner.info.vendor)))
                 return .finish(.failed, .quota, nil, nil)
             case .fatal:
+                emit(.notice(.modelFailed(vendor: deps.planner.info.vendor, .fatal)))
                 return .finish(.failed, .modelFailed, nil, nil)
             case .network:
                 if executed {
                     job?.feedback.append(LoopText.modelDropped)
                     if (job?.modelErrorsInRow ?? 0) > limits.modelErrorStops {
+                        emit(.notice(.modelFailed(vendor: deps.planner.info.vendor, .network)))
                         return .finish(.failed, .modelFailed, nil, nil)
                     }
                     return .next
@@ -43,6 +45,7 @@ extension TaskEngine {
                     attempt += 1
                     continue
                 }
+                emit(.notice(.modelFailed(vendor: deps.planner.info.vendor, .network)))
                 return .finish(.failed, .modelFailed, nil, nil)
             }
         }

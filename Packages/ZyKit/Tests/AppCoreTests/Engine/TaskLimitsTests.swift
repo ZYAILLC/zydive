@@ -125,6 +125,16 @@ import Testing
         #expect(h.log.notices.contains(.quotaExhausted(vendor: "fake")))
     }
 
+    @Test func aSignInProblemStopsAtOnceAndSaysWhichModel() async throws {
+        let h = try await Harness([FakeReply([.fail(SignInError())]), .lines("done \"never\"")])
+        await h.show()
+        await h.start("anything")
+        let end = await h.finish()
+        #expect(end?.reason == .modelFailed)
+        #expect(h.fake.requests.count == 1)
+        #expect(h.log.notices.contains(.modelFailed(vendor: "fake", .fatal)))
+    }
+
     @Test func aDroppedConnectionIsRetriedOnceWhenNothingRan() async throws {
         let h = try await Harness([.disconnect(after: 5, of: "click 100 200\n"), .lines("done \"looked\"")])
         await h.show()

@@ -541,7 +541,11 @@ struct ProblemIsland: View {
         let p = model.island
         guard p.phase == .failed else { return model.l10n("island.unverified.title") }
         if model.setupMissing { return model.l10n("island.failed.noModel") }
-        if let vendor = p.quotaVendor { return model.l10n("island.failed.quota", vendor) }
+        if let vendor = p.quotaVendor { return model.l10n("island.failed.quota", model.vendorName(vendor)) }
+        if let problem = p.modelProblem {
+            let name = model.vendorName(problem.vendor)
+            return model.l10n(problem.signIn ? "island.failed.modelSignIn" : "island.failed.modelUnreachable", name)
+        }
         if let o = p.outcome, o.canContinue, let key = IslandText.limitKey(o.reason) {
             return model.l10n(key, o.actionsDone ?? 0)
         }

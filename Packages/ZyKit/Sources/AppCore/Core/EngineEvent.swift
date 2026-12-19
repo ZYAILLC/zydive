@@ -74,6 +74,9 @@ public enum Notice: Hashable, Sendable {
     case captureHeld(HoldReason)
     case captureResumed
     case quotaExhausted(vendor: String)
+    /// The task model could not be used and the task stopped: `.fatal` is a
+    /// sign-in or key problem, `.network` a connection that kept failing.
+    case modelFailed(vendor: String, PlannerFailure)
     case permissionMissing
     case noVisibleChange
     case tracingEnabled

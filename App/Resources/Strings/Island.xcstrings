@@ -1855,6 +1855,42 @@
         }
       }
     },
+    "island.failed.modelSignIn" : {
+      "comment" : "Failed card: the task model's sign-in or key does not work. %@: the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t use %@. Sign in again or check its key in Settings > Models."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用不了 %@。请在“设置 > 模型”里重新登录，或检查 key。"
+          }
+        }
+      }
+    },
+    "island.failed.modelUnreachable" : {
+      "comment" : "Failed card: the task model could not be reached. %@: the vendor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t reach %@. Check your connection and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连不上 %@。请检查网络后重试。"
+          }
+        }
+      }
+    },
     "island.failed.noModel" : {
       "comment" : "A task was started before any model was set up.",
       "extractionState" : "manual",

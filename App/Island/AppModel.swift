@@ -84,6 +84,8 @@ final class AppModel {
     @ObservationIgnored var onTalk: (() -> Void)?
     /// Drops a recording in progress (Stop, the stop shortcut).
     @ObservationIgnored var onCancelTalk: (() -> Void)?
+    /// A vendor's name for the interface, from its id.
+    @ObservationIgnored var vendorName: (String) -> String = { $0 }
     /// Listening goes on until the talk key is pressed again or Done is
     /// clicked (a tap, or the microphone button started it): the island says so.
     var listeningUntilPressed = false
