@@ -58,6 +58,7 @@ public enum DiagnosticsReport {
             "appearance: \(s.appearance.rawValue)",
             "default mode: \(s.defaultMode.rawValue)",
             "ask me first: \(s.askMeFirst ? "on" : "off")",
+            "judge decides: \(s.judgeDecides ? "on" : "off")",
             "confirmation wait: \(s.confirmWaitSeconds) s",
             "takeover allowed: \(s.allowTakeover ? "yes" : "no")",
             "takeover sensitivity: \(s.takeoverSensitivity.rawValue)",

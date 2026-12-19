@@ -28,6 +28,9 @@ public enum GateStep: Int, Hashable, Sendable, CaseIterable {
     case inOrder = 9
     /// Allowed because "Ask me first" is off.
     case askMeFirstOff = 10
+    /// A rule would have asked; the judge found the action harmless and
+    /// "Let the judge decide" is on.
+    case judgeCleared = 12
     /// Asks because the request is not the user's own (another AI tool):
     /// every action asks.
     case externalOrigin = 11
@@ -39,6 +42,10 @@ public struct SafetySettings: Hashable, Sendable {
     /// recoverable deletes only; see `AskMeFirst`. Never applies to lines
     /// from external tools, Antigravity or the realtime model.
     public var askMeFirst: Bool
+    /// "Let the judge decide": a question a fixed rule would put to the
+    /// user goes to the risk judge first, and the user is asked only when
+    /// the judge finds the action risky; see `JudgeDecides`.
+    public var judgeDecides: Bool
     /// A judge score at or above this asks.
     public var threshold: Double
     /// Seconds to wait for the risk judge before asking the user.
@@ -46,8 +53,12 @@ public struct SafetySettings: Hashable, Sendable {
     /// Seconds a confirmation waits for an answer (15, 30 or 60).
     public var confirmTimeout: Double
 
-    public init(askMeFirst: Bool = true, threshold: Double = 0.6, judgeTimeout: Double = 2.5, confirmTimeout: Double = 30) {
+    public init(
+        askMeFirst: Bool = true, judgeDecides: Bool = false, threshold: Double = 0.6, judgeTimeout: Double = 2.5,
+        confirmTimeout: Double = 30
+    ) {
         self.askMeFirst = askMeFirst
+        self.judgeDecides = judgeDecides
         self.threshold = threshold
         self.judgeTimeout = judgeTimeout
         self.confirmTimeout = [15.0, 30, 60].contains(confirmTimeout) ? confirmTimeout : 30
@@ -211,6 +222,9 @@ public struct GateVerdict: Sendable {
     /// assessment and step. Equal to `assessment` and `step` otherwise.
     let rawAssessment: Assessment
     let rawStep: GateStep
+    /// The judge was asked about a rule's question and found it risky: it
+    /// is not asked about the same verdict again.
+    let judgeKept: Bool
 
     public var decision: Decision { assessment.decision }
 
@@ -235,9 +249,12 @@ public struct GateVerdict: Sendable {
         fastLaneOpen = facts.allowFast
         rawAssessment = assessment
         rawStep = step
+        judgeKept = false
     }
 
-    private init(copy v: GateVerdict, assessment: Assessment, step: GateStep, raw: (Assessment, GateStep)?) {
+    private init(
+        copy v: GateVerdict, assessment: Assessment, step: GateStep, raw: (Assessment, GateStep)?, judgeKept: Bool? = nil
+    ) {
         self.assessment = assessment
         self.step = step
         kind = v.kind
@@ -254,6 +271,21 @@ public struct GateVerdict: Sendable {
         fastLaneOpen = v.fastLaneOpen
         rawAssessment = raw?.0 ?? assessment
         rawStep = raw?.1 ?? step
+        self.judgeKept = judgeKept ?? v.judgeKept
+    }
+
+    /// The same question, let through because the judge found the action
+    /// harmless (`risk`), or because it did not answer and nothing in the
+    /// local word list matched (`risk` nil).
+    func clearedByJudge(risk: Double?) -> GateVerdict {
+        let a = Assessment(decision: .allow, risk: risk, source: "judge_decides:" + assessment.source, fast: false)
+        return GateVerdict(copy: self, assessment: a, step: .judgeCleared, raw: (assessment, step))
+    }
+
+    /// The same question, which the judge also found risky.
+    func keptByJudge(risk: Double) -> GateVerdict {
+        let a = Assessment(decision: assessment.decision, risk: risk, source: "judge_kept:" + assessment.source, fast: false)
+        return GateVerdict(copy: self, assessment: a, step: step, raw: nil, judgeKept: true)
     }
 
     /// The same verdict, decided again by `step` (the check in command order).
@@ -280,6 +312,7 @@ public struct GateVerdict: Sendable {
 
     /// The verdict as it was before "Ask me first" being off changed it.
     var unfiltered: GateVerdict {
-        step == .askMeFirstOff ? GateVerdict(copy: self, assessment: rawAssessment, step: rawStep, raw: nil) : self
+        step == .askMeFirstOff || step == .judgeCleared
+            ? GateVerdict(copy: self, assessment: rawAssessment, step: rawStep, raw: nil) : self
     }
 }

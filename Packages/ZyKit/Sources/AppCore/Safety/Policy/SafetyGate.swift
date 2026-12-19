@@ -114,7 +114,8 @@ public actor SafetyGate {
     public func assess(_ line: ParsedLine, context: PolicyContext, allowFast: Bool = true) async -> GateVerdict {
         let facts = makeFacts(
             line.id, line.command, context: context, planned: context.plannedHeld, allowFast: allowFast)
-        let verdict = await evaluate(facts, canonical: line.canonical, context: context, planned: context.plannedHeld)
+        var verdict = await evaluate(facts, canonical: line.canonical, context: context, planned: context.plannedHeld)
+        verdict = await letJudgeDecide(verdict, facts: facts, canonical: line.canonical, context: context)
         return applyAskMeFirst(verdict, origin: context.origin)
     }
 
@@ -126,19 +127,26 @@ public actor SafetyGate {
         if case .deny = verdict.decision { return verdict }
         let facts = makeFacts(line.id, line.command, context: context, planned: [], allowFast: verdict.fastLaneOpen)
         var v = verdict.unfiltered
+        var changed = false
         if facts.held != v.assumedHeld {
             // Assessed with other keys down: assess again as it runs now.
             let again = await evaluate(facts, canonical: line.canonical, context: context, planned: [])
             v = again.decision == v.decision && again.step == v.step ? again : again.redecided(by: .inOrder)
+            changed = true
         } else if let strict = firstSteps(facts, context: context, planned: []),
             rank(strict.decision) > rank(v.decision) || Self.moreSensitive(strict, than: v)
         {
             // The focus moved or the target changed since the assessment.
             v = strict.redecided(by: .inOrder)
+            changed = true
         }
         if let joined = typedLineCheck(facts), rank(joined.decision) > rank(v.decision) {
             v = joined
+            changed = true
         }
+        // Nothing changed since the judge let it through: it still runs.
+        if !changed, verdict.step == .judgeCleared { return verdict }
+        v = await letJudgeDecide(v, facts: facts, canonical: line.canonical, context: context)
         return applyAskMeFirst(v, origin: context.origin)
     }
 
@@ -548,18 +556,7 @@ public actor SafetyGate {
             }
             return GateVerdict(.allow, step: .judge, source: "local_words", facts: facts, fast: true)
         }
-        var action = canonical
-        if let t = facts.targets.first { action += " on " + t.describe }
-        if let app = context.app { action += " in app " + RuleText.quote(app.name) }
-        if let note { action += "; " + note }
-        let point: (x: Int, y: Int)? = {
-            if let p = Self.clickPoint(facts.command) { return (p.0, p.1) }
-            if case .drag(let x, let y, _, _) = facts.command { return (x, y) }
-            return facts.element.map { $0.rect.center }
-        }()
-        let outcome = await JudgeCall.ask(
-            judge, .risk(action: action), context: JudgeContext(frame: context.frame, table: context.table, targetPoint: point),
-            timeout: settings.judgeTimeout, clock: clock)
+        let outcome = await askJudge(judge, facts, canonical: canonical, context: context, note: note)
         switch outcome {
         case .answer(let a):
             let kind = a.kind == .other ? nil : a.kind
@@ -577,6 +574,51 @@ public actor SafetyGate {
             return GateVerdict(.ask(.judgeUnavailable), step: .judge, source: "judge:error", facts: facts)
         case .malformed:
             return GateVerdict(.ask(.judgeUnavailable), step: .judge, source: "judge:malformed", facts: facts)
+        }
+    }
+
+    /// One risk question to the judge about a line, with what a rule found
+    /// (`note`) when one flagged it.
+    private func askJudge(
+        _ judge: any Judge, _ facts: LineFacts, canonical: String, context: PolicyContext, note: String?
+    ) async -> JudgeCall.Outcome {
+        var action = canonical
+        if let t = facts.targets.first { action += " on " + t.describe }
+        if let app = context.app { action += " in app " + RuleText.quote(app.name) }
+        if let note { action += "; " + note }
+        let point: (x: Int, y: Int)? = {
+            if let p = Self.clickPoint(facts.command) { return (p.0, p.1) }
+            if case .drag(let x, let y, _, _) = facts.command { return (x, y) }
+            return facts.element.map { $0.rect.center }
+        }()
+        return await JudgeCall.ask(
+            judge, .risk(action: action), context: JudgeContext(frame: context.frame, table: context.table, targetPoint: point),
+            timeout: settings.judgeTimeout, clock: clock)
+    }
+
+    /// "Let the judge decide" (`JudgeDecides`): a rule's question goes to
+    /// the judge, and the line runs when the judge finds it harmless.
+    private func letJudgeDecide(_ v: GateVerdict, facts: LineFacts, canonical: String, context: PolicyContext) async
+        -> GateVerdict
+    {
+        // Text for a password field always asks, whichever rule spoke first.
+        guard settings.judgeDecides, let judge, JudgeDecides.applies(to: context.origin), !v.judgeKept, !v.secure,
+            !facts.secure, case .ask(let reason) = v.decision
+        else { return v }
+        if reason == .judgeUnavailable {
+            // No rule flagged it and the judge did not answer: the local
+            // word list decides, as it does without a judge.
+            let texts = [context.taskText, canonical] + context.recentActions + facts.targetTexts
+            return texts.contains(where: PolicyWords.risky) ? v : v.clearedByJudge(risk: nil)
+        }
+        // A web address the judge was already asked about.
+        if reason == .unfamiliarURL, v.step == .judge { return v }
+        guard let note = JudgeDecides.note(reason) else { return v }
+        switch await askJudge(judge, facts, canonical: canonical, context: context, note: note) {
+        case .answer(let a):
+            return a.score < settings.threshold ? v.clearedByJudge(risk: a.score) : v.keptByJudge(risk: a.score)
+        case .timedOut, .failed, .malformed:
+            return v
         }
     }
 

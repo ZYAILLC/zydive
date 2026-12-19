@@ -183,17 +183,17 @@ struct SettingsHarness {
 
         h.model.confirmAskMeFirstOff()
         #expect(!h.model.settings.askMeFirst)
-        #expect(h.sink.last(.safety) == .safety(SafetySettings(askMeFirst: false, confirmTimeout: 30)))
+        #expect(h.sink.last(.safety) == .safety(SafetySettings(askMeFirst: false, judgeDecides: true, judgeTimeout: 5, confirmTimeout: 30)))
 
         // Turning it back on needs no notice.
         #expect(h.model.setAskMeFirst(true) == .applied)
-        #expect(h.sink.last(.safety) == .safety(SafetySettings(askMeFirst: true, confirmTimeout: 30)))
+        #expect(h.sink.last(.safety) == .safety(SafetySettings(askMeFirst: true, judgeDecides: true, judgeTimeout: 5, confirmTimeout: 30)))
     }
 
     @Test func theWaitIsOneOfTheOfferedChoices() {
         let h = SettingsHarness()
         h.model.setConfirmWait(60)
-        #expect(h.sink.last(.safety) == .safety(SafetySettings(askMeFirst: true, confirmTimeout: 60)))
+        #expect(h.sink.last(.safety) == .safety(SafetySettings(askMeFirst: true, judgeDecides: true, judgeTimeout: 5, confirmTimeout: 60)))
         h.model.setConfirmWait(5)
         #expect(h.model.settings.confirmWaitSeconds == 60)
         #expect(h.saved.confirmWaitSeconds == 60)

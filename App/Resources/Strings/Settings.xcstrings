@@ -5221,6 +5221,42 @@
         }
       }
     },
+    "settings.safety.judgeDecides" : {
+      "comment" : "Row title of the switch that lets the judge model decide instead of asking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let the judge model decide"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由判断模型决定"
+          }
+        }
+      }
+    },
+    "settings.safety.judgeDecides.detail" : {
+      "comment" : "Detail under the Let the judge model decide switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps a fixed rule would ask about go to the judge model first. You are asked only when it finds a real risk, and before typing a password."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原本要问你的步骤先交给判断模型，它认为确有风险时才问你；往密码框输入前仍会询问。"
+          }
+        }
+      }
+    },
     "settings.safety.mode.background" : {
       "comment" : "Mode: act inside the app without the pointer.",
       "extractionState" : "manual",

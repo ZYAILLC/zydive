@@ -147,7 +147,7 @@ final class StaticSystem: SettingsSystem {
         #expect(rig.router.engine.safety.askMeFirst)
         rig.model.confirmAskMeFirstOff()
         rig.model.setConfirmWait(15)
-        #expect(rig.router.engine.safety == SafetySettings(askMeFirst: false, confirmTimeout: 15))
+        #expect(rig.router.engine.safety == SafetySettings(askMeFirst: false, judgeDecides: true, judgeTimeout: 5, confirmTimeout: 15))
         rig.model.setAllowTakeover(true)
         rig.model.setTakeoverSensitivity(.high)
         #expect(rig.router.engine.takeover == TakeoverPermission(allowed: true, tolerance: .sensitive))

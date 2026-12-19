@@ -209,6 +209,11 @@ struct SafetyPage: View {
                         if case .needsConfirmation(let lines) = s.setAskMeFirst(on) { askOffNotice = lines }
                     }
                 }
+                SettingsRow(title: l10n("settings.safety.judgeDecides"), detail: l10n("settings.safety.judgeDecides.detail")) {
+                    SettingsSwitch(title: l10n("settings.safety.judgeDecides"), isOn: s.settings.judgeDecides) {
+                        s.setJudgeDecides($0)
+                    }
+                }
                 SettingsRow(title: l10n("settings.safety.wait"), detail: l10n("settings.safety.wait.detail"), showsDivider: false) {
                     PopUpChoice(
                         label: l10n("settings.safety.wait"),
