@@ -25,6 +25,9 @@ final class VoiceInput {
     var settings = VoiceSettings() {
         didSet { microphone.set(settings.microphoneUID) }
     }
+    /// The interface language, read at each start: with "Follow system", a
+    /// Chinese interface listens in Chinese.
+    var interfaceLanguage: () -> String = { AppLanguage.default.rawValue }
 
     /// `commonWords`: the user's own words, read on every recording.
     init(
@@ -58,8 +61,8 @@ final class VoiceInput {
         guard !active else { return }
         active = true
         launcher?.prepare()
-        // "Follow system" is the system's language, never the interface language.
-        let locale = SpeechLanguage.recognitionLocale(setting: settings.spokenLanguage)
+        // "Follow system": a non-English interface language, else the system's.
+        let locale = SpeechLanguage.recognitionLocale(setting: settings.spokenLanguage, interface: interfaceLanguage())
         let push = push
         let vocabulary = vocabulary
         Task { await push.keyDown(locale: locale, context: { await vocabulary.words() }) }

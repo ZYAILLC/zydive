@@ -53,6 +53,24 @@ import Testing
         #expect(SpeechLanguage.locale(setting: nil, preferredLanguages: []).identifier == "en-US")
     }
 
+    /// A Chinese interface listens in Chinese even when the system lists
+    /// English first; English (everyone's default) leaves it to the system.
+    @Test func automaticFollowsANonEnglishInterfaceLanguage() {
+        let englishFirst = ["en-SG", "en", "zh-Hans-SG"]
+        #expect(SpeechLanguage.locale(setting: nil, interface: "zh-Hans", preferredLanguages: englishFirst).identifier == "zh-Hans-SG")
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, interface: "zh-Hans", preferredLanguages: englishFirst).identifier == "zh-SG")
+        // The system lists no Chinese: the interface language itself.
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, interface: "zh-Hans", preferredLanguages: ["en-US"]).identifier == "zh-CN")
+        // Traditional Chinese in the system list is not Simplified Chinese.
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, interface: "zh-Hans", preferredLanguages: ["zh-Hant-TW", "en-US"]).identifier == "zh-CN")
+        // An English interface: the system's first language, Chinese included.
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, interface: "en", preferredLanguages: ["zh-Hans-CN", "en-US"]).identifier == "zh-CN")
+        #expect(SpeechLanguage.recognitionLocale(setting: nil, interface: "en", preferredLanguages: englishFirst).identifier == "en-SG")
+        // A chosen speaking language wins over both.
+        #expect(SpeechLanguage.recognitionLocale(setting: "en-GB", interface: "zh-Hans", preferredLanguages: englishFirst).identifier == "en-GB")
+        #expect(SpeechLanguage.recognitionLocale(setting: "  ", interface: "zh-Hans", preferredLanguages: ["en-US"]).identifier == "zh-CN")
+    }
+
     /// "Follow system" listens in the system's language even when the app's
     /// own language list (`AppleLanguages` of the app's domain, which the
     /// interface language sets) says English: a Chinese system gets Chinese

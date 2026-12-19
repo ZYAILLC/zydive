@@ -198,6 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model: model, launcher: launcher, readAloud: effects.readAloud, neverLook: neverLook,
             sounds: effects.promptSounds, commonWords: { words.words })
         voice.settings = store.current.voice
+        voice.interfaceLanguage = { [store] in store.current.language.rawValue }
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
         model.onTalk = { [weak voice, weak model] in
             guard let voice else { return }

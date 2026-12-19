@@ -16,10 +16,10 @@ struct VoicePage: View {
 
     private var spoken: String? { services.settings.settings.voice.spokenLanguage }
 
-    /// The language recognition uses: the chosen one, else the system's
-    /// (not the interface language), as hold-to-talk resolves it.
+    /// The language recognition uses: the chosen one, else a non-English
+    /// interface language, else the system's, as hold-to-talk resolves it.
     private var effectiveSpoken: Locale {
-        SpeechLanguage.recognitionLocale(setting: spoken)
+        SpeechLanguage.recognitionLocale(setting: spoken, interface: services.settings.settings.language.rawValue)
     }
 
     var body: some View {
