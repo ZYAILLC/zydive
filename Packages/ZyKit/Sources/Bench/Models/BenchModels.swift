@@ -168,6 +168,19 @@ public struct VendorBenchModel: BenchModel {
 
     public func calibrationPlanner() -> any Planner { planner(.pixels) }
 
+    /// What a live conversation takes from the task model, as in the app:
+    /// the planner finds what the element table lacks, the judge checks the
+    /// screen.
+    public func livePieces(clock: any SessionClock) -> (
+        grounder: (any LiveGrounder)?, checker: (any LiveChecker)?, judge: (any Judge)?
+    ) {
+        let planning = try? models.planning(task: model, judge: nil, clock: clock)
+        return (
+            planning.map { PlannerGrounder(planner: $0.planner) }, planning?.judge.map { JudgeChecker(judge: $0) },
+            planning?.judge
+        )
+    }
+
     public func taskPlanner(_ task: AcceptanceTask, _ language: TaskLanguage, coordinates: CoordinateSpace) -> any Planner {
         planner(coordinates)
     }

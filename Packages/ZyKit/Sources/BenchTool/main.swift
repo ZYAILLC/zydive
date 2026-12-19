@@ -35,6 +35,80 @@ if options.help {
     exit(0)
 }
 
+// Live conversations with a realtime model, instead of the tasks.
+if let live = options.live {
+    let catalog: VendorCatalog
+    do {
+        catalog = try VendorCatalog.bundled()
+    } catch {
+        fail(text(.errorModelUnavailable, live, "\(error)"), status: 2)
+    }
+    guard let base = catalog["openai"]?.baseURL else { fail(text(.errorUnknownModel, live), status: 2) }
+    if !options.consent {
+        print(text(.liveConsentQuestion, base.description), terminator: " ")
+        fflush(stdout)
+        guard readLine()?.trimmingCharacters(in: .whitespaces).lowercased() == "yes" else {
+            fail(text(.errorConsentRefused), status: 2)
+        }
+    }
+    // The task model, when one is named, finds targets and checks the screen
+    // for the live model, as in the app.
+    var taskModel: VendorBenchModel?
+    if case .vendor(let id, let name) = options.model {
+        let addresses = VendorBenchModel.addresses(id, catalog: catalog)
+        if let reason = VendorBenchModel.unavailable(id, catalog: catalog) {
+            fail(text(.errorModelUnavailable, options.model.label, reason), status: 2)
+        }
+        if !options.consent {
+            let shown = addresses.map(\.address.description).joined(separator: ", ")
+            print(text(.consentQuestion, catalog[id]?.names.en ?? "ChatGPT", shown), terminator: " ")
+            fflush(stdout)
+            guard readLine()?.trimmingCharacters(in: .whitespaces).lowercased() == "yes" else {
+                fail(text(.errorConsentRefused), status: 2)
+            }
+        }
+        taskModel = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses), fast: options.fast)
+    }
+    let consents = RunConsent(vendor: "openai", address: base)
+    let languages = options.languages
+    // ZY_LIVE_SCENARIO=<name> holds that conversation only (while fixing one).
+    let only = ProcessInfo.processInfo.environment["ZY_LIVE_SCENARIO"]
+    let scenarios = languages.flatMap { RealtimeScenarios.all($0) }.filter { only == nil || $0.name == only }
+    let result = await RealtimeScenarios.run(
+        scenarios, backend: { RealtimeScenarios.openAI(model: live, catalog: catalog, consents: consents) },
+        taskModel: taskModel,
+        progress: { FileHandle.standardError.write(Data("… \($0)\n".utf8)) })
+    let records: [RealtimeConversation.Record]
+    switch result {
+    case .success(let r): records = r
+    case .failure(let notRun):
+        print(text(.liveNotRun, notRun.reason))
+        exit(3)
+    }
+    print(text(.liveHeading, live))
+    for r in records {
+        let f = { (v: [Double]) in v.map { String(format: "%.1f", $0) }.joined(separator: "/") }
+        print("\n\(r.name)  \(r.language.rawValue)  \(r.passed ? text(.livePassed) : text(.liveFailed))")
+        print("  " + text(.liveTimes, f(r.firstStepAfterSpeech), f(r.firstWordsAfterSpeech), String(format: "%.0f", r.seconds), "\(r.tokens)"))
+        print("  \(text(.liveHeard)): \(r.heard.joined(separator: " | "))")
+        print("  \(text(.liveSaid)): \(r.modelSaid.joined(separator: " | "))")
+        print("  \(text(.liveSteps)): \(r.steps.joined(separator: "; "))")
+        for p in r.problems { print("  - \(p)") }
+    }
+    let path = options.out ?? "build/bench/live-\(live).json"
+    do {
+        let url = URL(filePath: path)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try encoder.encode(records).write(to: url, options: .atomic)
+        print("\n" + text(.resultsWritten, path))
+    } catch {
+        fail(text(.errorWriteFailed, path, "\(error)"), status: 1)
+    }
+    exit(records.allSatisfy(\.passed) ? 0 : 1)
+}
+
 // The model.
 let model: any BenchModel
 switch options.model {

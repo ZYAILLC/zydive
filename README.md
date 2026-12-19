@@ -57,7 +57,7 @@ See [What has been tested](#what-has-been-tested) before you rely on it.
 - **Drawing and answers.** It can mark things on the screen (boxes, arrows,
   numbered steps, labels), answer in the island, and read replies aloud with
   the system voices (off by default).
-- **Live conversation** (not yet tested with the real services): talk with
+- **Live conversation** (tested with OpenAI in a test app; Gemini not yet tested): talk with
   an OpenAI or Gemini realtime model that sees the shared screen while you
   talk, and can act, draw or hand a longer job to your task model. Needs an
   OpenAI or Gemini API key.
@@ -246,9 +246,15 @@ Not tested yet:
 - **Sign in with ChatGPT.** Tested only against a local stand-in for
   OpenAI's sign-in and model servers, not with a real account. How fast it
   answers is not known yet.
-- **Live conversations.** The OpenAI Realtime and Gemini Live connections
-  have been tested only with scripted fakes. They use the system's default
-  microphone, and no cost estimate is shown.
+- **Live conversations.** OpenAI Realtime (gpt-realtime-2.1) was tested in
+  the bench's test app, with spoken requests said by the system voices:
+  searching then changing to another result, filling a form then changing a
+  field, and sending a message while asking a question about the screen. It
+  starts talking about 0.5 s after you stop and acts about 2–3 s after.
+  Names can be misheard (林夏 as 林下). Handing a job to the task model was
+  not tested with real services, and Gemini Live only with scripted fakes.
+  Conversations use the system's default microphone, and no cost estimate
+  is shown.
 - **Antigravity (agy).** Never run with the real agy. Setup shows it as
   not available yet; Settings lets you choose it, marked "Unverified".
   Whether agy's model can see the screenshots ZyDive gives it is not known.

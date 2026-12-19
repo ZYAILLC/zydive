@@ -35,6 +35,13 @@ tested against the real services are marked *not yet tested*; see
   tells Chinese from English by itself, shows this Mac's words while you
   speak, and falls back to them when OpenAI cannot be reached. Needs an
   OpenAI API key and your agreement.
+- Live conversations were tested with OpenAI's realtime model in the test
+  app, and what that found is fixed: the live model now clicks a search or
+  submit button rather than pressing Return (which asks you first), changes
+  a field's text instead of adding to it, and does a step you asked for,
+  such as sending, itself, so ZyDive can ask you, rather than asking you to
+  do it. "The first result" no longer picks some other list (for example
+  the contacts of a chat) when no search results are on screen.
 - "Faster replies (OpenAI)" in Settings > Models: OpenAI's Fast mode for
   models on an OpenAI API key. Measured with GPT-6.1 Terra, the first reply
   came in about 1 s instead of about 2 s, at a higher price per token. Off by

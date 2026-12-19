@@ -43,6 +43,18 @@ import Testing
         #expect(TargetMatcher.match("ninth result", in: Self.screen(caption: "Results for “Jev”: 4")) == nil)
     }
 
+    @Test func aLoneColumnOfOtherButtonsIsNotTheResults() {
+        // Before any search ran: the only column is a chat's contacts.
+        let contacts = F.table(
+            "contacts", (0..<3).map { F.el($0 + 1, "AXButton", title: "张伟 \($0)", 850, 60 + $0 * 34, 150, 28) })
+        #expect(TargetMatcher.match("first result", in: contacts) == nil)
+        #expect(TargetMatcher.match("第一个结果", in: contacts) == nil)
+        #expect(TargetMatcher.match("第一个搜索结果", in: contacts) == nil)
+        // A plain position in the one list still finds it.
+        #expect(TargetMatcher.match("second entry", in: contacts)?.element.id == 2)
+        #expect(TargetMatcher.match("第二项", in: contacts)?.element.id == 2)
+    }
+
     @Test func aRowOfTabsIsNeverTakenForResults() {
         let tabsOnly = F.table(
             "tabs", (0..<4).map { F.el($0 + 1, "AXButton", title: "Tab \($0)", 20 + $0 * 110, 20, 100, 28) })
