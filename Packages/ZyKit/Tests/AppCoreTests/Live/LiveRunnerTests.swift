@@ -314,7 +314,7 @@ final class UpdateLog: Sendable {
             clock: rig.clock)
         let log = UpdateLog(runner.updates)
         await #expect(throws: FakeAudioPort.NoMicrophone.self) { try await runner.start() }
-        #expect(await realTimeUntil { log.ended == .microphone })
+        #expect(await realTimeUntil { log.ended == .microphoneFailed })
         #expect(backend.closed)
         #expect(!audio.microphoneOpen)
     }

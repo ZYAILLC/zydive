@@ -3,6 +3,7 @@ import AVFoundation
 import AppCore
 import Foundation
 import Synchronization
+import os
 
 public enum LiveAudioError: Error, Equatable, Sendable {
     /// A sample rate no audio format can be made for.
@@ -50,6 +51,44 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
         guard outputRate > 0, inputRate > 0,
             let player = AVAudioFormat(standardFormatWithSampleRate: Double(outputRate), channels: 1)
         else { throw LiveAudioError.badFormat }
+        do {
+            try attempt(player: player, inputRate: inputRate, voiceProcessing: voiceProcessing, onAudio: onAudio)
+        } catch let first {
+            Self.log.error("live microphone did not open (echo cancellation \(self.voiceProcessing ? "on" : "off", privacy: .public)): \(Self.describe(first), privacy: .public)")
+            // Echo cancellation fails on some devices and setups: the plain
+            // microphone still works there (headphones keep the model's
+            // voice out of it).
+            guard voiceProcessing else { throw first }
+            do {
+                try attempt(player: player, inputRate: inputRate, voiceProcessing: false, onAudio: onAudio)
+            } catch {
+                Self.log.error("live microphone did not open without echo cancellation either: \(Self.describe(error), privacy: .public)")
+                throw first
+            }
+            Self.log.notice("live microphone opened without echo cancellation")
+        }
+    }
+
+    /// Whether the open microphone has the system's echo cancellation.
+    public var echoCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return running && cancelsEcho
+    }
+    private var cancelsEcho = false
+
+    static let log = Logger(subsystem: Brand.bundleID, category: "live-audio")
+
+    /// The error's domain and code (and what it says), for the log.
+    static func describe(_ error: any Error) -> String {
+        let e = error as NSError
+        return "\(e.domain) \(e.code): \(e.localizedDescription)"
+    }
+
+    /// One try at opening the graph; on failure nothing is left running.
+    private func attempt(
+        player: AVAudioFormat, inputRate: Int, voiceProcessing: Bool, onAudio: @escaping @Sendable (Data) -> Void
+    ) throws {
         let graph = makeGraph()
         self.graph = graph
         let micFormat: AVAudioFormat?
@@ -57,12 +96,15 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
             micFormat = try graph.prepare(playerFormat: player, voiceProcessing: voiceProcessing)
         } catch {
             graph.stop()
+            self.graph = nil
             throw error
         }
         var tap: TapProcessor?
         if let micFormat {
             guard let converter = PCMConverter(toCaptureFrom: micFormat, sampleRate: Double(inputRate)) else {
                 graph.stop()
+                self.graph = nil
+                Self.log.error("live microphone format cannot be converted: \(micFormat.description, privacy: .public)")
                 throw MicrophoneError.unsupportedFormat
             }
             let t = TapProcessor(converter: converter) { chunk in onAudio(PCM16.data(chunk.samples)) }
@@ -77,10 +119,12 @@ public final class LiveAudioEngine: LiveAudioPort, @unchecked Sendable {
             graph.removeInputTap()
             graph.stop()
             tap?.close()
+            self.graph = nil
             throw error
         }
         self.tap = tap
         playerFormat = player
+        cancelsEcho = voiceProcessing
         queue.withLock { $0.count = 0 }
         running = true
     }

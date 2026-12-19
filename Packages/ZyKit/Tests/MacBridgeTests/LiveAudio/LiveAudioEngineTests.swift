@@ -27,12 +27,18 @@ final class RecordingGraph: LiveAudioGraph, @unchecked Sendable {
     private var s = State()
     let micFormat: AVAudioFormat?
     let failStart: Bool
+    let failVoiceProcessing: Bool
 
     struct StartFailed: Error {}
+    struct VoiceProcessingFailed: Error {}
 
-    init(micFormat: AVAudioFormat? = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1), failStart: Bool = false) {
+    init(
+        micFormat: AVAudioFormat? = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1), failStart: Bool = false,
+        failVoiceProcessing: Bool = false
+    ) {
         self.micFormat = micFormat
         self.failStart = failStart
+        self.failVoiceProcessing = failVoiceProcessing
     }
 
     func read<R>(_ body: (State) -> R) -> R {
@@ -43,6 +49,7 @@ final class RecordingGraph: LiveAudioGraph, @unchecked Sendable {
 
     func prepare(playerFormat: AVAudioFormat, voiceProcessing: Bool) throws -> AVAudioFormat? {
         lock.withLock { s.voiceProcessing = voiceProcessing }
+        if voiceProcessing, failVoiceProcessing { throw VoiceProcessingFailed() }
         return micFormat
     }
 
@@ -187,6 +194,26 @@ func voice(seconds: Double, rate: Double) -> Data {
         #expect(!graph.inputTapInstalled)
         #expect(!graph.isRunning)
         #expect(!engine.microphoneOpen)
+    }
+
+    @Test func withoutEchoCancellationTheMicrophoneStillOpens() throws {
+        let graph = RecordingGraph(failVoiceProcessing: true)
+        let engine = LiveAudioEngine(graph: { graph })
+        try engine.start(inputRate: 24_000, outputRate: 24_000) { _ in }
+        #expect(engine.microphoneOpen)
+        #expect(!engine.echoCancelled)
+        #expect(graph.read { $0.voiceProcessing } == false)
+        #expect(graph.isRunning)
+        engine.stop()
+    }
+
+    @Test func withEchoCancellationItSaysSo() throws {
+        let graph = RecordingGraph()
+        let engine = LiveAudioEngine(graph: { graph })
+        try engine.start(inputRate: 24_000, outputRate: 24_000) { _ in }
+        #expect(engine.echoCancelled)
+        engine.stop()
+        #expect(!engine.echoCancelled)
     }
 
     @Test func interruptDropsEverythingQueuedAndLaterVoiceStillPlays() throws {

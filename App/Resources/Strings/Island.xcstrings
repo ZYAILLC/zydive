@@ -2845,6 +2845,24 @@
         }
       }
     },
+    "island.live.ended.microphoneFailed" : {
+      "comment" : "Live conversation: the microphone is allowed but did not open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live could not open the microphone. Check the input in System Settings > Sound, close other apps that use it, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时对话打不开麦克风。请检查“系统设置 > 声音 > 输入”，关掉正在占用麦克风的应用，然后再试一次。"
+          }
+        }
+      }
+    },
     "island.live.ended.quiet" : {
       "comment" : "A live conversation ended by itself after 10 quiet minutes; %@ is the vendor.",
       "extractionState" : "manual",

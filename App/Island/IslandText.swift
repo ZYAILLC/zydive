@@ -107,6 +107,7 @@ enum IslandText {
         "island.failed.title", "island.unverified.title", "island.listening.title", "island.listening.done", "island.listening.tapHint", "island.acting.title",
         "island.dryRun.title", "island.live.title",
         "island.live.ended.stopped", "island.live.ended.quiet", "island.live.ended.lost",
-        "island.live.ended.microphone", "island.live.ended.unavailable", "island.live.ended.refused",
+        "island.live.ended.microphone", "island.live.ended.microphoneFailed", "island.live.ended.unavailable",
+        "island.live.ended.refused",
     ]
 }

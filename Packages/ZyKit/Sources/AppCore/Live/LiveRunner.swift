@@ -10,8 +10,11 @@ public enum LiveEnd: String, Hashable, Sendable, CaseIterable {
     case quiet
     /// The vendor ended the session and it could not be resumed.
     case lost
-    /// The microphone could not be opened (no permission, no device).
+    /// The microphone is not allowed (System Settings > Privacy & Security).
     case microphone
+    /// The microphone is allowed but did not open (the device or its audio
+    /// setup failed).
+    case microphoneFailed
     /// No realtime vendor is set up (no key for one that has a realtime model).
     case unavailable
     /// The vendor refused to start (key, consent, model, network).
@@ -157,7 +160,7 @@ public actor LiveRunner {
         do {
             try audio.start(inputRate: limits.audioSampleRate, outputRate: limits.outputSampleRate) { micSink.yield($0) }
         } catch {
-            await finish(.microphone)
+            await finish(.microphoneFailed)
             throw error
         }
         state = .running
