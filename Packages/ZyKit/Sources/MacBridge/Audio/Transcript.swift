@@ -82,13 +82,31 @@ public enum ContextualStrings {
 }
 
 /// The language speech is recognized in. It follows the "speaking language"
-/// setting and only affects recognition, never the interface language.
+/// setting; with none ("Follow system") it follows the system's languages,
+/// unless the user switched the interface away from English.
 public enum SpeechLanguage {
-    /// The locale to listen in: the setting when there is one, otherwise the
-    /// first of the system's preferred languages, otherwise US English.
-    public static func locale(setting: String?, preferredLanguages: [String] = systemLanguages()) -> Locale {
+    /// The locale to listen in: the setting when there is one; otherwise,
+    /// when the interface language is not English (English is everyone's
+    /// default, so it says nothing about how the user speaks), that language,
+    /// in the system's regional form when the system lists one; otherwise the
+    /// first of the system's preferred languages; otherwise US English.
+    ///
+    /// `interface`: the interface language (BCP 47, `en` or `zh-Hans`).
+    public static func locale(
+        setting: String?, interface: String? = nil, preferredLanguages: [String] = systemLanguages()
+    ) -> Locale {
         if let s = setting?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty {
             return Locale(identifier: s)
+        }
+        if let chosen = interface?.trimmingCharacters(in: .whitespacesAndNewlines), !chosen.isEmpty {
+            let wanted = SpokenLanguage.Tag(chosen)
+            if wanted.base != "en" {
+                let match = preferredLanguages.first { language in
+                    let tag = SpokenLanguage.Tag(language)
+                    return tag.base == wanted.base && (wanted.script == nil || tag.script == wanted.script)
+                }
+                return Locale(identifier: match ?? chosen)
+            }
         }
         if let first = preferredLanguages.first, !first.isEmpty {
             return Locale(identifier: first)
@@ -96,10 +114,12 @@ public enum SpeechLanguage {
         return Locale(identifier: "en-US")
     }
 
-    /// The locale speech recognition listens in: `locale(setting:)` mapped
-    /// to a locale the recognizer has (`zh-Hans` becomes `zh-CN`).
-    public static func recognitionLocale(setting: String?, preferredLanguages: [String] = systemLanguages()) -> Locale {
-        let language = locale(setting: setting, preferredLanguages: preferredLanguages).identifier
+    /// The locale speech recognition listens in: `locale(setting:interface:)`
+    /// mapped to a locale the recognizer has (`zh-Hans` becomes `zh-CN`).
+    public static func recognitionLocale(
+        setting: String?, interface: String? = nil, preferredLanguages: [String] = systemLanguages()
+    ) -> Locale {
+        let language = locale(setting: setting, interface: interface, preferredLanguages: preferredLanguages).identifier
         return Locale(identifier: SpokenLanguage.speechLocale(for: language))
     }
 
