@@ -67,10 +67,33 @@ case .vendor(let id, let name):
     model = VendorBenchModel(id: id, model: name, catalog: catalog, consents: RunConsent(addresses))
 }
 
+// Spoken requests: said by this Mac's voices, heard by the chosen recognizer.
+var voice: SpokenRequests?
+if let source = options.voice {
+    let catalog: VendorCatalog
+    do {
+        catalog = try VendorCatalog.bundled()
+    } catch {
+        fail(text(.errorModelUnavailable, "--voice \(source.rawValue)", "\(error)"), status: 2)
+    }
+    if source == .openai, !options.consent {
+        let address = SpokenRequests.openAIAddress(catalog)?.description ?? "OpenAI"
+        print(text(.voiceConsentQuestion, address), terminator: " ")
+        fflush(stdout)
+        guard readLine()?.trimmingCharacters(in: .whitespaces).lowercased() == "yes" else {
+            fail(text(.errorConsentRefused), status: 2)
+        }
+    }
+    switch SpokenRequests.make(source, catalog: catalog) {
+    case .success(let spoken): voice = spoken
+    case .failure(let failure): fail(text(.errorModelUnavailable, "--voice \(source.rawValue)", "\(failure)"), status: 2)
+    }
+}
+
 let environment: any FixtureEnvironment =
     options.fixtureKind == .simulated ? SimEnvironment() : LiveEnvironment()
 
-let report = await BenchRunner.run(options, model: model, environment: environment) { step in
+let report = await BenchRunner.run(options, model: model, environment: environment, voice: voice) { step in
     FileHandle.standardError.write(Data("… \(step)\n".utf8))
 }
 print(ReportPrinter(outputLanguage).render(report))

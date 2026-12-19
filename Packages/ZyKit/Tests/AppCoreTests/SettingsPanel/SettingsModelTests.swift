@@ -229,6 +229,7 @@ struct SettingsHarness {
         h.model.setReadAnswersAloud(true)
         h.model.setVoiceIdentifier("com.apple.voice.premium.en-US.Zoe")
         h.model.setSpokenLanguage("zh-Hans")
+        h.model.setRecognizer(.openai)
         guard case .voice(let v) = h.sink.last(.voice) else {
             Issue.record("no voice effect")
             return
@@ -236,6 +237,7 @@ struct SettingsHarness {
         #expect(v.readAnswersAloud)
         #expect(v.voiceIdentifier == "com.apple.voice.premium.en-US.Zoe")
         #expect(v.spokenLanguage == "zh-Hans")
+        #expect(v.recognizer == .openai)
         #expect(h.saved.voice == v)
     }
 

@@ -198,6 +198,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model: model, launcher: launcher, readAloud: effects.readAloud, neverLook: neverLook,
             sounds: effects.promptSounds, commonWords: { words.words })
         voice.settings = store.current.voice
+        let speechConsents = ConsentStore(settings: store)
+        let openAI = (try? VendorCatalog.bundled())?[OpenAITranscription.vendorID]
+        voice.cloudTranscriber = {
+            guard let openAI, let cloud = OpenAITranscription.ready(vendor: openAI, consents: speechConsents) else { return nil }
+            return { wav, hints in try await cloud.transcribe(wav: wav, hints: hints) }
+        }
         voice.interfaceLanguage = { [store] in store.current.language.rawValue }
         effects.onVoiceInput = { [weak voice] in voice?.settings = $0 }
         model.onTalk = { [weak voice, weak model] in

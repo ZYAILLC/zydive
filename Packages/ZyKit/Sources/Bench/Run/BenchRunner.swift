@@ -7,7 +7,7 @@ public enum BenchRunner {
     /// `progress` hears a short line per step (fixed English, for the terminal).
     public static func run(
         _ options: BenchOptions, model: any BenchModel, environment: any FixtureEnvironment,
-        clock: any SessionClock = SystemSessionClock(), now: Date = Date(),
+        clock: any SessionClock = SystemSessionClock(), now: Date = Date(), voice: SpokenRequests? = nil,
         progress: @Sendable (String) -> Void = { _ in }
     ) async -> BenchReport {
         // 1. Calibration, on the built-in picture only.
@@ -35,8 +35,23 @@ public enum BenchRunner {
                 for language in options.languages {
                     for n in 1...options.runs {
                         progress("\(id.rawValue) \(language.rawValue) \(n)/\(options.runs)")
+                        var request = task.request(language)
+                        var spoken: SpokenCheck?
+                        if let voice {
+                            // Said aloud and heard: the task gets what was heard.
+                            switch await voice.hear(request, language) {
+                            case .success(let check):
+                                spoken = check
+                                request = check.heard
+                            case .failure(let failure):
+                                runs.append(.notRun(task, language, run: n, reason: "voice: \(failure)"))
+                                continue
+                            }
+                        }
                         let planner = model.taskPlanner(task, language, coordinates: coordinates)
-                        runs.append(await environment.run(task, language, run: n, planner: planner))
+                        var record = await environment.run(task, language, run: n, planner: planner, request: request)
+                        record.spoken = spoken
+                        runs.append(record)
                     }
                 }
             }
@@ -59,7 +74,7 @@ public enum BenchRunner {
             model: BenchReport.Model(
                 argument: model.choice.label, vendor: model.info.vendor, model: model.info.model,
                 displayName: model.info.displayName),
-            fixture: environment.kind, calibration: calibration, calibrationSkipped: calibrationSkipped, tasks: runs,
+            fixture: environment.kind, voice: voice?.source, calibration: calibration, calibrationSkipped: calibrationSkipped, tasks: runs,
             tasksSkipped: tasksSkipped, summary: runs.isEmpty ? nil : TaskSummary(runs),
             speed: SpeedReport(instant: options.skip.contains(.speed) ? [] : instant, runs: options.skip.contains(.speed) ? [] : runs),
             speedSkipped: speedSkipped)

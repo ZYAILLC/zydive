@@ -19,6 +19,10 @@ public struct ReportPrinter: Sendable {
         out.append("")
         out.append(contentsOf: tasks(report))
         out.append("")
+        if report.voice != nil {
+            out.append(contentsOf: voice(report))
+            out.append("")
+        }
         out.append(contentsOf: speed(report))
         return out.joined(separator: "\n")
     }
@@ -69,6 +73,28 @@ public struct ReportPrinter: Sendable {
             if summary.unauthorized { out.append(text(.tasksUnauthorized)) }
             if !summary.complete { out.append(text(.tasksPartial)) }
             out.append(text(summary.verified ? .tasksVerified : .tasksNotVerified))
+        }
+        return out
+    }
+
+    /// How each spoken request was heard.
+    func voice(_ report: BenchReport) -> [String] {
+        var out = ["-- " + text(.voiceHeading, report.voice?.rawValue ?? "")]
+        var rows: [[String]] = [[text(.columnTask), text(.columnLanguage), text(.columnErrorRate), text(.columnRecognize), text(.columnHeard)]]
+        let spoken = report.tasks.compactMap { r in r.spoken.map { (r, $0) } }
+        for (r, s) in spoken {
+            rows.append([
+                r.task.rawValue, r.language.rawValue, s.exact ? text(.voiceExact) : String(format: "%.0f%%", s.errorRate * 100),
+                Self.ms(s.recognizeMs), s.heard,
+            ])
+        }
+        out.append(contentsOf: Self.table(rows))
+        if !spoken.isEmpty {
+            let exact = spoken.filter { $0.1.exact }.count
+            let mean = spoken.map(\.1.errorRate).reduce(0, +) / Double(spoken.count)
+            let times = spoken.map(\.1.recognizeMs).sorted()
+            out.append(
+                text(.voiceTotal, String(exact), String(spoken.count), String(format: "%.1f%%", mean * 100), Self.ms(times[times.count / 2])))
         }
         return out
     }

@@ -1,5 +1,6 @@
 import AppCore
 import MacBridge
+import Providers
 import SwiftUI
 
 /// Voice: recognition on this Mac, the spoken language and its speech
@@ -15,6 +16,24 @@ struct VoicePage: View {
     static let spokenLanguages = ["en-US", "en-GB", "zh-CN", "zh-TW", "zh-HK", "ja-JP", "ko-KR", "fr-FR", "de-DE", "es-ES"]
 
     private var spoken: String? { services.settings.settings.voice.spokenLanguage }
+    @State private var askingOpenAI = false
+
+    private var recognitionDetail: String {
+        guard services.settings.settings.voice.recognizer == .openai else {
+            return l10n("settings.voice.recognition.detail")
+        }
+        return services.models?.hasOpenAIKey == true
+            ? l10n("settings.voice.recognition.openai.detail") : l10n("settings.voice.recognition.openai.noKey")
+    }
+
+    /// OpenAI is used only after the user agreed to send recordings there.
+    private func chooseRecognizer(_ recognizer: VoiceSettings.Recognizer) {
+        if recognizer == .openai, let models = services.models, !models.openAIVoiceAgreed {
+            askingOpenAI = true
+            return
+        }
+        services.settings.setRecognizer(recognizer)
+    }
 
     /// The language recognition uses: the chosen one, else a non-English
     /// interface language, else the system's, as hold-to-talk resolves it.
@@ -26,8 +45,15 @@ struct VoicePage: View {
         let s = services.settings
         SettingsPageScaffold(title: l10n("settings.nav.voice")) {
             SettingsSection(title: l10n("settings.voice.listening")) {
-                SettingsRow(title: l10n("settings.voice.recognition"), detail: l10n("settings.voice.recognition.detail")) {
-                    Chip(text: l10n("settings.voice.recognition.onDevice"))
+                SettingsRow(title: l10n("settings.voice.recognition"), detail: recognitionDetail) {
+                    PopUpChoice(
+                        label: l10n("settings.voice.recognition"),
+                        options: [
+                            .init(value: VoiceSettings.Recognizer.system, title: l10n("settings.voice.recognition.onDevice")),
+                            .init(value: VoiceSettings.Recognizer.openai, title: l10n("settings.voice.recognition.openai")),
+                        ],
+                        selection: s.settings.voice.recognizer,
+                        choose: chooseRecognizer)
                 }
                 SettingsRow(title: l10n("settings.voice.microphone"), detail: l10n("settings.voice.microphone.detail")) {
                     PopUpChoice(
@@ -76,6 +102,16 @@ struct VoicePage: View {
         }
         .task {
             microphones = services.inputDevices()
+        }
+        .sheet(isPresented: $askingOpenAI) {
+            VoiceConsentSheet(host: services.models?.openAIVoiceScope?.address.host ?? "api.openai.com") { agreed in
+                if agreed, let models = services.models {
+                    models.agreeToOpenAIVoice()
+                    services.settings.setRecognizer(.openai)
+                }
+                askingOpenAI = false
+            }
+            .environment(l10n)
         }
         .task(id: spoken) {
             voices = services.voices()
@@ -328,6 +364,44 @@ struct NeverLookSheet: View {
             Button(l10n("settings.common.done"), action: close)
                 .buttonStyle(.zyPrimary)
                 .keyboardShortcut(.defaultAction)
+        }
+    }
+}
+
+/// "Send your recordings to OpenAI?": shown before OpenAI recognition is
+/// first used.
+struct VoiceConsentSheet: View {
+    let host: String
+    let answer: (Bool) -> Void
+    @Environment(L10n.self) private var l10n
+
+    var body: some View {
+        SettingsSheet(
+            title: l10n("settings.voice.consent.title"),
+            subtitle: l10n("settings.voice.consent.subtitle", host, Brand.appName)
+        ) {
+            VStack(alignment: .leading, spacing: 0) {
+                line("settings.voice.consent.voice", "settings.voice.consent.voice.detail")
+                line("settings.voice.consent.hints", "settings.voice.consent.hints.detail", last: true)
+            }
+        } buttons: {
+            Button(l10n("settings.common.cancel")) { answer(false) }
+                .buttonStyle(.zyPlain)
+                .keyboardShortcut(.cancelAction)
+            Button(l10n("settings.consent.agree")) { answer(true) }
+                .buttonStyle(.zyPrimary)
+        }
+    }
+
+    private func line(_ title: String, _ detail: String, last: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(l10n(title)).font(ZyFont.bodyEmphasized).foregroundStyle(SurfaceColors.ink).frame(width: 110, alignment: .leading)
+            Text(l10n(detail)).font(ZyFont.caption).foregroundStyle(SurfaceColors.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 9)
+        .overlay(alignment: .bottom) {
+            if !last { Rectangle().fill(SurfaceColors.line).frame(height: 1) }
         }
     }
 }

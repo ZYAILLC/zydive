@@ -21,6 +21,8 @@ public struct BenchOptions: Sendable {
     public var outputLanguage: BenchLanguage = .english
     /// The person running the bench agreed on the command line to send to a real model.
     public var consent = false
+    /// Say each request aloud and give the task what this recognizer heard.
+    public var voice: VoiceSource?
     public var help = false
 
     public init() {}
@@ -95,6 +97,10 @@ public struct BenchOptions: Sendable {
                 guard let l = BenchLanguage(argument: v) else { throw UsageError(.errorBadValue, arg, v) }
                 o.outputLanguage = l
             case "--consent": o.consent = true
+            case "--voice":
+                let v = try value(arg)
+                guard let source = VoiceSource(rawValue: v) else { throw UsageError(.errorBadValue, arg, v) }
+                o.voice = source
             case "--help", "-h": o.help = true
             default: throw UsageError(.errorUnknownOption, arg)
             }

@@ -431,6 +431,25 @@ public final class ModelsModel {
         }
     }
 
+    // MARK: - Voice recognition
+
+    /// What OpenAI recognition sends, as a consent scope; nil when the table
+    /// has no OpenAI.
+    public var openAIVoiceScope: ConsentScope? {
+        vendor(OpenAITranscription.vendorID).flatMap(OpenAITranscription.scope(for:))
+    }
+
+    /// An OpenAI key is saved.
+    public var hasOpenAIKey: Bool { keys[OpenAITranscription.vendorID] != nil }
+
+    /// The user agreed to send recordings to OpenAI.
+    public var openAIVoiceAgreed: Bool { openAIVoiceScope.map { consents.check($0).isGranted } ?? false }
+
+    /// The user agreed in the "Send your recordings to OpenAI?" notice.
+    public func agreeToOpenAIVoice() {
+        if let scope = openAIVoiceScope { consents.grant(scope) }
+    }
+
     // MARK: - Live conversations
 
     /// The realtime models a live conversation can use: those of vendors

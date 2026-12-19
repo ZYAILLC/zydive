@@ -266,7 +266,8 @@ public actor PushToTalk {
         case .failure(let failure):
             return transcript.finish { _ in .failed(failure) }
         case .success(let running):
-            let ended = await value(of: running.reader, within: limits.finalizeBudget, clock: clock)
+            let budget = running.session.settleBudget ?? limits.finalizeBudget
+            let ended = await value(of: running.reader, within: budget, clock: clock)
             if ended == nil {
                 // Out of time: keep what was heard so far.
                 await running.session.cancel()

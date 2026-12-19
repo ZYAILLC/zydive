@@ -60,6 +60,13 @@ public enum BenchKey: String, Sendable, CaseIterable {
     case metricReaction
     case metricFirstToken
     case noSamples
+    // Voice
+    case voiceHeading
+    case columnErrorRate
+    case columnRecognize
+    case columnHeard
+    case voiceExact
+    case voiceTotal
     // Environments
     case fixtureSimulated
     case fixtureLive
@@ -94,6 +101,7 @@ public enum BenchKey: String, Sendable, CaseIterable {
     case errorConsentRefused
     case errorWriteFailed
     case consentQuestion
+    case voiceConsentQuestion
     case usage
 }
 
@@ -122,6 +130,12 @@ public struct BenchText: Sendable {
 
     static let english: [BenchKey: String] = [
         .title: "Model bench",
+        .voiceHeading: "Spoken requests (heard by %@)",
+        .columnErrorRate: "Errors",
+        .columnRecognize: "Recognition",
+        .columnHeard: "Heard",
+        .voiceExact: "exact",
+        .voiceTotal: "Word for word: %@ of %@; mean character errors %@; median recognition after speaking %@",
         .modelLine: "Model: %@",
         .fixtureLine: "FixtureApp: %@",
         .calibrationHeading: "Calibration (built-in 1280×800 image, 9 numbered buttons)",
@@ -188,6 +202,8 @@ public struct BenchText: Sendable {
         .errorSimNeedsFake: "The simulated FixtureApp works with the fake model only; real models need --fixture live",
         .errorConsentRefused: "Nothing was sent: you did not agree",
         .errorWriteFailed: "Could not write %@: %@",
+        .voiceConsentQuestion:
+            "This sends each request, spoken by this Mac's voices, as audio to OpenAI at %@ to turn it into text. Type yes to agree:",
         .consentQuestion:
             "This sends the built-in calibration image and screenshots of FixtureApp (no other app) with the task texts to %@ at %@. Type yes to agree:",
         .usage: """
@@ -203,12 +219,20 @@ public struct BenchText: Sendable {
               --out FILE         where to write the results JSON
               --lang LANG        output language: en (default) or zh-Hans
               --consent          agree to send to a real model without asking
+              --voice SOURCE     say each request aloud and run what was heard:
+                                 system (this Mac) or openai (needs an OpenAI key)
             Live runs need ZY_LIVE_TESTS=1: they open FixtureApp and drive it.
             """,
     ]
 
     static let chinese: [BenchKey: String] = [
         .title: "模型测试",
+        .voiceHeading: "语音请求（由 %@ 识别）",
+        .columnErrorRate: "错字率",
+        .columnRecognize: "识别耗时",
+        .columnHeard: "听到的内容",
+        .voiceExact: "完全一致",
+        .voiceTotal: "逐字一致：%@ / %@；平均错字率 %@；说完到出字中位数 %@",
         .modelLine: "模型：%@",
         .fixtureLine: "测试应用：%@",
         .calibrationHeading: "校准（内置 1280×800 测试图，9 个带编号的按钮）",
@@ -275,6 +299,7 @@ public struct BenchText: Sendable {
         .errorSimNeedsFake: "模拟的测试应用只能配假模型；真实模型请用 --fixture live",
         .errorConsentRefused: "没有发送任何内容：你没有同意",
         .errorWriteFailed: "无法写入 %@：%@",
+        .voiceConsentQuestion: "这会把每个请求用本机语音念出来，以音频形式发给 OpenAI（%@）转成文字。同意请输入 yes：",
         .consentQuestion: "这会把内置校准图、测试应用（不含其他应用）的截图和任务文字发给 %@（%@）。同意请输入 yes：",
         .usage: """
             用法：scripts/bench.sh [参数]
@@ -289,6 +314,8 @@ public struct BenchText: Sendable {
               --out 文件         结果 JSON 写到哪里
               --lang 语言        输出语言：en（默认）或 zh-Hans
               --consent          同意发给真实模型，不再询问
+              --voice 来源       把每个请求念出来，按听到的内容执行：
+                                 system（本机识别）或 openai（需要 OpenAI key）
             真实运行需要 ZY_LIVE_TESTS=1：会打开测试应用并操作它。
             """,
     ]

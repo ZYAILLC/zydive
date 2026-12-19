@@ -14,7 +14,8 @@ stored, this notice changes with it.
   and your request to the AI you chose, straight from your Mac, and only
   after you agree. Password fields and apps you never want seen are
   blacked out first.
-- Voice from the talk shortcut is recognized on your Mac. Recordings and
+- Voice from the talk shortcut is recognized on your Mac, unless you turn
+  on OpenAI recognition and agree to send recordings there. Recordings and
   screenshots are kept in memory only and never written to disk.
 - API keys and sign-ins stay in your Mac's Keychain. Logs never contain
   what you asked, typed or saw.
@@ -40,7 +41,8 @@ these checks.
 ZyDive never sends: recordings from the talk shortcut, your clipboard, the
 names of the apps installed on your Mac (used only on your Mac, for
 example to match "open X"), your common words, your history, or files on
-your Mac (except what is visible on the screen).
+your Mac (except what is visible on the screen). The one exception is
+OpenAI recognition, if you turn it on (see Voice below).
 
 Instant commands ("open Safari", "scroll down") run without any model, and
 nothing is sent for them.
@@ -88,6 +90,7 @@ You are asked again when:
 
 - you switch to another vendor, or add a server at a new address;
 - you start a live conversation, because it also sends your voice;
+- you turn on OpenAI recognition, because it sends your recordings;
 - a new kind of content would be sent;
 - the wording of the notice changes.
 
@@ -103,6 +106,14 @@ Until you choose a model, nothing is sent anywhere.
 - **Talk shortcut.** Your voice is recognized by macOS on your Mac. The
   microphone is on only while you hold the shortcut. The audio stays in
   memory and is dropped afterwards; only the recognized text is used.
+- **OpenAI recognition (optional).** In Settings > Voice you can choose
+  OpenAI instead, which tells the language by itself. It needs an OpenAI
+  API key and your agreement. After you release the talk shortcut, the
+  recording goes straight to OpenAI (api.openai.com), with the names of
+  your apps and your common words as hints so they come out right. While
+  you speak, words are still recognized on your Mac and shown on the
+  island; if OpenAI cannot be reached, that text is used. The recording is
+  not saved.
 - **Speech models.** If macOS does not yet have the speech model for your
   language, you can download it in Settings > Voice. macOS downloads it
   from Apple.

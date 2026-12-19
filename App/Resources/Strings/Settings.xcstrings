@@ -7687,6 +7687,114 @@
         }
       }
     },
+    "settings.voice.consent.hints" : {
+      "comment" : "Consent line title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hints"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提示词"
+          }
+        }
+      }
+    },
+    "settings.voice.consent.hints.detail" : {
+      "comment" : "Consent line detail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names of your apps and your common words, so they come out right."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的应用名称和常用词，用来让它们识别得更准。"
+          }
+        }
+      }
+    },
+    "settings.voice.consent.subtitle" : {
+      "comment" : "Sheet subtitle. 1: vendor host, 2: app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each recording goes straight to OpenAI (%1$@), never through a %2$@ server. Nothing is sent until you hold the talk key."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每段录音直接发给 OpenAI（%1$@），不经过%2$@的服务器。不按说话键时不会发送任何内容。"
+          }
+        }
+      }
+    },
+    "settings.voice.consent.title" : {
+      "comment" : "Sheet title before the first recording goes to OpenAI.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send your recordings to OpenAI?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把录音发给 OpenAI？"
+          }
+        }
+      }
+    },
+    "settings.voice.consent.voice" : {
+      "comment" : "Consent line title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your voice"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的声音"
+          }
+        }
+      }
+    },
+    "settings.voice.consent.voice.detail" : {
+      "comment" : "Consent line detail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you say while holding the talk key. It isn't kept on this Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说话键时说的话。录音不会留在这台 Mac 上。"
+          }
+        }
+      }
+    },
     "settings.voice.listening" : {
       "comment" : "Section heading.",
       "extractionState" : "manual",
@@ -7863,6 +7971,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "系统识别"
+          }
+        }
+      }
+    },
+    "settings.voice.recognition.openai" : {
+      "comment" : "Choice: OpenAI turns speech into text and tells the language itself.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI (any language)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI（自动分辨语言）"
+          }
+        }
+      }
+    },
+    "settings.voice.recognition.openai.detail" : {
+      "comment" : "Row detail when OpenAI recognition is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After you release the talk key, the recording goes to OpenAI, which tells Chinese from English by itself. Words show on this Mac while you speak."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "松开说话键后，录音发给 OpenAI，它会自己分辨中文和英文。说话时先显示本机识别的文字。"
+          }
+        }
+      }
+    },
+    "settings.voice.recognition.openai.noKey" : {
+      "comment" : "Row detail when OpenAI recognition is chosen but no OpenAI key is saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an OpenAI API key under Models to use this. Until then, this Mac recognizes your speech."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要先在“模型”里添加 OpenAI API key。在那之前，由本机识别。"
           }
         }
       }

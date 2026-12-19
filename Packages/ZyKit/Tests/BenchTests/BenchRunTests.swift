@@ -81,7 +81,9 @@ import Testing
             return
         }
         #expect(await LiveEnvironment().unavailableReason() == LiveTests.offReason)
-        let record = await LiveEnvironment().run(AcceptanceTask.task(.t1), .en, run: 1, planner: FakeSolutions.planner(.t1, .en))
+        let record = await LiveEnvironment().run(
+            AcceptanceTask.task(.t1), .en, run: 1, planner: FakeSolutions.planner(.t1, .en),
+            request: AcceptanceTask.task(.t1).request(.en))
         #expect(record.verdict.problems.first?.code == .notRun)
         #expect(await LiveEnvironment().instantLatencies(count: 3).isEmpty)
     }
@@ -277,7 +279,7 @@ struct UnavailableEnvironment: FixtureEnvironment {
     static let reason = "FixtureApp is not available here"
     var kind: FixtureKind { .live }
     func unavailableReason() async -> String? { Self.reason }
-    func run(_ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner) async -> TaskRunRecord {
+    func run(_ task: AcceptanceTask, _ language: TaskLanguage, run: Int, planner: any Planner, request: String) async -> TaskRunRecord {
         Issue.record("must not run")
         return .notRun(task, language, run: run, reason: Self.reason)
     }

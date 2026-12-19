@@ -31,6 +31,12 @@ tested against the real services are marked *not yet tested*; see
   a routine that starts by its name.
 - Custom instructions, memory of your requests and stated preferences, notes
   per app, and common words for speech recognition.
+- Optional OpenAI recognition for the talk shortcut (Settings > Voice): it
+  tells Chinese from English by itself, shows this Mac's words while you
+  speak, and falls back to them when OpenAI cannot be reached. Needs an
+  OpenAI API key and your agreement.
+- With the speaking language on Automatic, a Chinese interface listens in
+  Chinese even when the system lists English first.
 
 **Models**
 
