@@ -113,6 +113,18 @@ import TestSupport
         }
     }
 
+    @Test func warmingUpSendsNothingFromTheScreenAndKeepsNoTiming() async throws {
+        let clock = TestClock()
+        let planner = FakePlanner([.lines(#"{"score": 0.1, "kind": "other"}"#)], clock: clock)
+        let judge = PlannerJudge(planner: planner, clock: clock)
+        await judge.warmUp()
+        let request = try #require(planner.requests.first)
+        #expect(request.instructions == JudgePrompt.instructions(for: .risk(action: "wait 1")))
+        #expect(request.frame == nil)
+        #expect(request.table == nil)
+        #expect(judge.timings.isEmpty)
+    }
+
     @Test func aTextOnlyModelGetsNoFrame() async throws {
         let clock = TestClock()
         let planner = FakePlanner([.lines(#"{"score": 0.2, "kind": "other"}"#)], clock: clock, info: Self.textOnly())

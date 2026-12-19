@@ -390,6 +390,17 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         return supervisor.begin(mode: .background)
     }
 
+    /// Before the conversation's first step: the gate takes the safety
+    /// settings and the quick check of this moment, as a task does when it
+    /// starts (without a judge it would ask the user, or use the last task's
+    /// judge). The judge is warmed in the background so its first answer is
+    /// in time.
+    func prepareLiveGate(judge: (any Judge)?) async {
+        await wiring.gate.update(settings: effects.engine.safety)
+        await wiring.gate.setJudge(judge)
+        if let warm = judge as? PlannerJudge { Task { await warm.warmUp() } }
+    }
+
     /// Keeps capture on while the conversation runs (closing the text box
     /// elsewhere would let it cool down).
     func liveKeepsCapturing() {
@@ -418,6 +429,7 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         return LivePieces(
             grounder: planning.map { PlannerGrounder(planner: $0.planner) },
             checker: planning?.judge.map { JudgeChecker(judge: $0) },
+            judge: planning?.judge,
             request: { text in
                 AgentRequest(
                     text, mode: mode, language: SpokenLanguage.detect(text) ?? language, safety: safety, scope: scope,

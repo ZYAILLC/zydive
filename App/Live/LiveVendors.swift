@@ -9,6 +9,8 @@ struct LivePieces: Sendable {
     let grounder: (any LiveGrounder)?
     /// Answers the model's yes/no questions about the screen.
     let checker: (any LiveChecker)?
+    /// The safety gate's quick check for the conversation's steps.
+    let judge: (any Judge)?
     /// The request a task the model hands over starts with.
     let request: @Sendable (String) -> AgentRequest
 }

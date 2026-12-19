@@ -68,6 +68,8 @@ public enum RealtimeConversation {
         public var calls: [String]
         /// Confirmations the island stand-in was asked for, and its answer.
         public var confirmations: [String]
+        /// The quick check's calls: question, seconds and result.
+        public var judgeCalls: [String] = []
     }
 
     /// Holds `scenario` with `backend` (not yet connected).
