@@ -45,24 +45,30 @@ struct LiveVendors {
         let backend: any LiveBackend
         let scope: ConsentScope
         let recipient: String
+        /// The model answers with its voice ("Speak replies" is on);
+        /// false: its replies are shown as text only.
+        let speaks: Bool
     }
 
-    func prepare(_ plan: LivePlan, language: AppLanguage) -> Prepared? {
+    func prepare(_ plan: LivePlan, language: AppLanguage, speaks: Bool) -> Prepared? {
         guard let vendor = catalog?[plan.vendor] else { return nil }
         let recipient = vendor.names.name(for: language)
         switch plan.vendor {
         case "openai":
             guard let base = vendor.baseURL else { return nil }
-            let options = OpenAIRealtimeOptions(model: plan.model)
+            var options = OpenAIRealtimeOptions(model: plan.model)
+            options.speak = speaks
             return Prepared(
                 backend: OpenAIRealtimeBackend(vendor: vendor, transport: transport, options: options),
-                scope: ConsentScope(vendor: vendor.id, address: base, categories: options.carries), recipient: recipient)
+                scope: ConsentScope(vendor: vendor.id, address: base, categories: options.carries), recipient: recipient,
+                speaks: speaks)
         case "gemini":
             guard
                 let backend = try? GeminiLiveBackend(
                     vendor: vendor, transport: transport, options: GeminiLiveOptions(model: plan.model))
             else { return nil }
-            return Prepared(backend: backend, scope: backend.consentScope, recipient: recipient)
+            // Gemini's live models always answer in voice; it is not played.
+            return Prepared(backend: backend, scope: backend.consentScope, recipient: recipient, speaks: speaks)
         default:
             return nil
         }

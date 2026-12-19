@@ -7946,13 +7946,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replies always appear in the island too"
+            "value" : "Replies always appear in the island too. A live conversation answers with its voice only when this is on."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答始终会显示在悬浮岛上"
+            "value" : "回答始终会显示在悬浮岛上。开启后，实时对话才会用语音回答。"
           }
         }
       }

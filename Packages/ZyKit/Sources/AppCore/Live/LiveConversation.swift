@@ -59,9 +59,14 @@ public actor LiveConversation {
 
     /// `toolbox` is used by this conversation only: when it ends, the
     /// toolbox's event and note streams end too.
-    public init(backend: any LiveBackend, toolbox: LiveToolbox) {
+    let spoken: Bool
+
+    /// - Parameter spoken: the model's replies are played as its voice;
+    ///   false when they are only shown as text.
+    public init(backend: any LiveBackend, toolbox: LiveToolbox, spoken: Bool = true) {
         self.backend = backend
         self.toolbox = toolbox
+        self.spoken = spoken
         (updates, sink) = AsyncStream.makeStream(bufferingPolicy: .unbounded)
     }
 
@@ -70,7 +75,7 @@ public actor LiveConversation {
     /// no key, refused).
     public func start() async throws {
         guard !closed else { return }
-        try await backend.connect(instructions: LiveTools.instructions, tools: LiveTools.specs)
+        try await backend.connect(instructions: LiveTools.instructions(spoken: spoken), tools: LiveTools.specs)
         // Closed while connecting (the stop switch, End): nothing starts, and
         // the backend that just connected is closed again.
         guard !closed else {

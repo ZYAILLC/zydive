@@ -158,16 +158,43 @@ final class UpdateLog: Sendable {
 
     func running(
         _ backend: RunnerBackend = RunnerBackend(), audio: FakeAudioPort = FakeAudioPort(), frames: Bool = false,
-        quietLimit: Double = 600
+        quietLimit: Double = 600, spoken: Bool = true
     ) async throws -> Running {
         let rig = LiveRig()
-        let conversation = LiveConversation(backend: backend, toolbox: rig.toolbox)
+        let conversation = LiveConversation(backend: backend, toolbox: rig.toolbox, spoken: spoken)
         let runner = LiveRunner(
             conversation: conversation, audio: audio, frames: frames ? rig.frames : nil, clock: rig.clock,
-            options: LiveRunner.Options(quietLimit: quietLimit))
+            options: LiveRunner.Options(quietLimit: quietLimit, playVoice: spoken))
         let log = UpdateLog(runner.updates)
         try await runner.start()
         return Running(rig: rig, backend: backend, audio: audio, runner: runner, log: log)
+    }
+
+    // MARK: text replies
+
+    @Test func withSpokenRepliesOffNothingIsPlayedAndTheWordsStillShow() async throws {
+        let r = try await running(spoken: false)
+        r.backend.emit(.audio(Self.voice))
+        r.backend.emit(.modelTranscript("没找到这个应用"))
+        #expect(
+            await realTimeUntil {
+                r.log.all.contains { if case .modelSaid("没找到这个应用") = $0 { true } else { false } }
+            })
+        #expect(r.audio.played.isEmpty)
+        await r.runner.end()
+    }
+
+    @Test func theInstructionsSayWhetherRepliesAreSpokenAndHowToOpenApps() {
+        let spoken = LiveTools.instructions(spoken: true)
+        let written = LiveTools.instructions(spoken: false)
+        #expect(spoken == LiveTools.instructions)
+        #expect(written.contains("shown as text on screen and are not spoken"))
+        #expect(!spoken.contains("are not spoken"))
+        for text in [spoken, written] {
+            #expect(text.contains(#"open "Google Chrome""#))
+            #expect(text.contains("Never click the Dock"))
+            #expect(text.contains("your reply starts with the tool call"))
+        }
     }
 
     // MARK: barge-in

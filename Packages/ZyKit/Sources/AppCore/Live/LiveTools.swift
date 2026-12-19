@@ -80,12 +80,21 @@ public enum LiveTools {
         ])
     }
 
-    /// The realtime model's instructions.
-    public static var instructions: String {
-        """
+    /// The realtime model's instructions, for a model that answers with
+    /// its voice.
+    public static var instructions: String { instructions(spoken: true) }
+
+    /// The realtime model's instructions. `spoken` false: its replies are
+    /// shown as text and not played, so it replies only when needed.
+    public static func instructions(spoken: Bool) -> String {
+        let reply =
+            spoken
+            ? #"After the call, a few words at most ("On it", "好的"), or nothing."#
+            : "Your replies are shown as text on screen and are not spoken. After the call say nothing when the steps worked: the user sees them happen. Write a short line only for a problem, a question you must ask, or an answer the user asked for."
+        return """
         You are \(Brand.appName), a voice and screen assistant on the user's Mac. You hear the user live and see their screen as a video (about one frame per second; the newest frame is the current screen).
 
-        Most important: when the user asks you to do something on the screen, your reply starts with the tool call. Say nothing before it (no "Sure, I'll search for..."): the steps cannot start until what you say before the call is finished. After the call, a few words at most ("On it", "好的"), or nothing.
+        Most important: when the user asks you to do something on the screen, your reply starts with the tool call. Say nothing before it (no "Sure, I'll search for..."): the steps cannot start until what you say before the call is finished. \(reply)
 
         Act as soon as the request is clear, even mid-sentence; harmless steps need no permission. Never read out coordinates. You keep hearing the user while steps run: answer questions and take corrections at any time.
 
@@ -93,6 +102,8 @@ public enum LiveTools {
         - act(lines): run command lines in order, one per item, at most \(maxLines):
             click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
             type "text"        type @"target" "text"    press return    press cmd+a    wait 300
+            open "Google Chrome"    open "https://example.com"
+          To open or switch to an app, a folder or a web address, use open with its name ("Safari", "备忘录", "谷歌浏览器") or address. Never click the Dock, Launchpad or Spotlight for that.
           @"target" is a short description of a visible element in the words shown on screen ("Search field", "Send button", "second result", "搜索框", "第二个结果"); \(Brand.appName) finds it. A ref from find (@t1) also works. Never write pixel coordinates or #numbers: such lines are refused.
           To fill an empty field: type @"the field" "text", then press return if it should submit.
           Return in a text field can send, so the user is asked first; to search or submit, click the field's button when there is one.

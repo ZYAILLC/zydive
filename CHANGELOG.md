@@ -59,6 +59,10 @@ tested against the real services are marked *not yet tested*; see
   about 2 seconds after you stop. The focus check knows a field by the one
   name the focus reader reports, and a click on a button right after a
   field in the previous call still picks the button beside that field.
+- A live conversation now answers in text on the island unless "Speak
+  replies" is on in Settings > Voice, and says nothing after steps that
+  worked. It opens apps, folders and web addresses directly ("open Chrome")
+  instead of clicking for them.
 - Live conversations open the microphone again on Macs where echo
   cancellation made the audio engine fail to start (error -10875): with
   voice processing on, the speaker is now joined in its real format. If it
