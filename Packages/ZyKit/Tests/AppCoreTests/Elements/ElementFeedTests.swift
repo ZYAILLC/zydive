@@ -28,6 +28,24 @@ import TestSupport
         #expect(clock.now() == 0)
     }
 
+    /// After an action, once the screen is quiet, the task loop asks for the
+    /// frame's elements again: the reader's newer table replaces the one
+    /// read when the frame arrived.
+    @Test func rereadingReplacesTheTableOfAFrame() async throws {
+        let feed = ElementFeed(clock: ManualClock())
+        await feed.put(try S.table(S.field, id: "old", seq: 3))
+        // Without a reader nothing happens.
+        await feed.reread(FakeScreen.frame(seq: 3, width: S.w, height: S.h))
+        #expect(await feed.waitFor(seq: 3, width: S.w, height: S.h, timeout: 0)?.id == "old")
+        let newer = try S.table(S.field, id: "new", seq: 3)
+        await feed.setReread { frame in
+            await feed.readStarted(seq: frame.seq)
+            await feed.put(newer)
+        }
+        await feed.reread(FakeScreen.frame(seq: 3, width: S.w, height: S.h))
+        #expect(await feed.waitFor(seq: 3, width: S.w, height: S.h, timeout: 0)?.id == "new")
+    }
+
     @Test func theFirstTableIsWaitedForAtMostTheTimeout() async throws {
         let clock = ManualClock()
         let feed = ElementFeed(clock: clock)

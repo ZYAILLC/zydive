@@ -96,7 +96,7 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
         let feed = ElementFeed(clock: clock)
         let refresher = ElementRefresher(reader: reader, feed: feed)
         let probe = MacTargetProbe(reader: reader)
-        let screen = AppScreen(capture: capture) { frame in
+        let readElements: @Sendable (Frame) async -> Void = { frame in
             guard let app = frame.frontApp, app.pid != getpid(), let target = ProcessLookup.target(pid: app.pid) else {
                 return
             }
@@ -105,6 +105,14 @@ final class AgentLauncher: TaskLauncher, TaskGuards {
             await refresher.frameArrived(
                 ElementReadRequest(
                     frameSeq: frame.seq, mapping: frame.mapping, target: target, neverRead: neverLook.list.bundleIDs))
+        }
+        let screen = AppScreen(capture: capture, onFrame: readElements)
+        // Once the screen is quiet after an action, the task loop reads again.
+        Task {
+            await feed.setReread { frame in
+                await readElements(frame)
+                await refresher.drain()
+            }
         }
         let frames = FrameStore(clock: clock)
 

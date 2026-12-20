@@ -242,6 +242,31 @@ import Testing
         clock.advance(by: 1.5)
         #expect(await waiting.value == nil)
     }
+
+    /// A page that is loading keeps changing: the wait ends once nothing
+    /// changed for the quiet time, or at its limit.
+    @Test func waitingForQuietOutlastsALoadingPage() async {
+        let clock = TestClock()
+        let store = FrameStore(clock: clock)
+        let change = PixelRect(x: 1, y: 1, width: 5, height: 5)
+        await store.ingest(.frame(FakeScreen.frame(seq: 1, capturedAt: clock.now(), changed: change)))
+        let waiting = Task { await store.waitForQuiet(0.3, timeout: 1.5) }
+        #expect(await clock.waitForSleepers(1))
+        clock.advance(by: 0.2)
+        await store.ingest(.frame(FakeScreen.frame(seq: 2, capturedAt: clock.now(), changed: change)))
+        #expect(await clock.waitForSleepers(1))
+        clock.advance(by: 0.2)  // 0.4 s after the first change, 0.2 s after the second
+        // A heartbeat is no change and does not restart the wait.
+        await store.ingest(.frame(FakeScreen.frame(seq: 3, capturedAt: clock.now(), changed: PixelRect(x: 0, y: 0, width: 0, height: 0))))
+        #expect(await clock.waitForSleepers(1))
+        clock.advance(by: 0.1)
+        await waiting.value
+        #expect(clock.now() < 0.6)
+
+        // Already quiet: no wait at all. Never quiet: the limit ends it.
+        await store.waitForQuiet(0.3, timeout: 1.5)
+        await store.waitForQuiet(0, timeout: 1.5)
+    }
 }
 
 @Suite struct TaskStateMachineTests {

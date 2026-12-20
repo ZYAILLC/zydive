@@ -21,6 +21,14 @@ extension TaskEngine {
             reacted =
                 await deps.frames.waitForChange(afterSeq: last.frameSeq, since: last.at, timeout: limits.settleTimeout)
                 != nil
+            // Let a page that is loading finish before it is looked at.
+            if reacted {
+                await deps.frames.waitForQuiet(limits.quietAfterChange, timeout: limits.quietTimeout)
+                // The elements too: their table was read when the frame came in.
+                if let frame = await deps.frames.latest { await deps.elements?.reread(frame) }
+            } else if let before = r.table, last.line.command.expectsReaction {
+                reacted = await elementsChanged(since: before, afterSeq: last.frameSeq)
+            }
         }
         let screenChanged = await deps.frames.change(afterSeq: r.frame.seq) != nil
 
@@ -61,6 +69,28 @@ extension TaskEngine {
 
     /// The completion check. Returns how the task ends, or nil to go on
     /// (the reason is in the feedback).
+    /// No frame showed a change after an action: whether the app's elements
+    /// are other than the round was planned on. A browser can load a new
+    /// page without the capture reporting changed pixels in time; its
+    /// elements then tell. Waits for the next frame first (capture sends one
+    /// at least every heartbeat), so the screenshot planned on next is as
+    /// new as the elements.
+    func elementsChanged(since before: ElementTable, afterSeq seq: UInt32) async -> Bool {
+        guard let elements = deps.elements else { return false }
+        let end = deps.clock.now() + limits.elementsReactionWait
+        var version = await deps.frames.version
+        while await deps.frames.latestSeq <= seq {
+            let left = end - deps.clock.now()
+            if Task.isCancelled { return false }
+            if left <= 0 { break }  // no newer frame: the elements are compared all the same
+            version = await deps.frames.waitForUpdate(after: version, timeout: left)
+        }
+        guard let frame = await deps.frames.latest else { return false }
+        await elements.reread(frame)
+        let now = await elements.waitFor(seq: frame.seq, width: frame.width, height: frame.height, timeout: 0)
+        return now.map { $0.id != before.id } ?? false
+    }
+
     func verifyDone(_ summary: String, round r: RoundState, reacted: Bool) async -> RoundEnd? {
         guard let j = job else { return nil }
         // 1. The round's last action changed nothing on screen.

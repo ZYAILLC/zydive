@@ -92,6 +92,21 @@ public actor ElementFeed {
         self.store = ElementStore(capacity: capacity)
     }
 
+    /// Reads the elements of a frame again, set by whoever owns the reader.
+    private var rereader: (@Sendable (Frame) async -> Void)?
+
+    public func setReread(_ read: @escaping @Sendable (Frame) async -> Void) {
+        rereader = read
+    }
+
+    /// Reads the elements under `frame` again and returns when the table is
+    /// in. A table is read when its frame arrives, and an app can be behind
+    /// its own pixels then (Chrome lists the old page for a moment after a
+    /// new one is drawn); the task loop asks again once the screen is quiet.
+    public func reread(_ frame: Frame) async {
+        await rereader?(frame)
+    }
+
     public func put(_ table: ElementTable) {
         store.put(table)
         wakeAll()

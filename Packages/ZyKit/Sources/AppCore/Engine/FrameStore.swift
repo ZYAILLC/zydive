@@ -156,6 +156,23 @@ public actor FrameStore {
         }
     }
 
+    /// Waits until no frame showing a change has arrived for `quiet`
+    /// seconds, at most `timeout` seconds. A page that is still loading
+    /// after a click keeps changing; planning on its first changed frame
+    /// shows the model the old page.
+    public func waitForQuiet(_ quiet: Double, timeout: Double) async {
+        guard quiet > 0, timeout > 0 else { return }
+        let end = clock.now() + timeout
+        var seen = version
+        while !Task.isCancelled {
+            let lastChange = recent.last(where: Self.showsChange)?.capturedAt ?? -.infinity
+            let now = clock.now()
+            let left = min(lastChange + quiet - now, end - now)
+            if left <= 0 { return }
+            seen = await waitForUpdate(after: seen, timeout: left)
+        }
+    }
+
     private func finish(_ id: UInt64) {
         timers.removeValue(forKey: id)?.cancel()
         waiters.removeValue(forKey: id)?.resume()

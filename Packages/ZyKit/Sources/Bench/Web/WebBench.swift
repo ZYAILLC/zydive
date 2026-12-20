@@ -76,6 +76,36 @@ struct NothingOpens: AppOpening {
     func bundleID(for name: String) async -> String? { nil }
 }
 
+/// With ZY_WEB_TRACE=1: writes what each round was shown (the listed
+/// elements and the context) and what the model replied to standard error,
+/// to see why a round went wrong. Only the test pages are ever in it.
+struct TracingPlanner: Planner {
+    let inner: any Planner
+    var info: ModelInfo { inner.info }
+
+    func stream(_ request: PlanRequest) -> AsyncThrowingStream<PlanEvent, any Error> {
+        let source = inner.stream(request)
+        let at = request.frame.map { String(format: "%.2f", $0.capturedAt) } ?? "-"
+        let shown = "frame \(request.frame?.seq ?? 0) captured \(at), \(request.table?.count ?? 0) elements\n\(request.context)"
+        return AsyncThrowingStream { continuation in
+            let task = Task {
+                var reply = ""
+                do {
+                    for try await event in source {
+                        if case .text(let t) = event { reply += t }
+                        continuation.yield(event)
+                    }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+                FileHandle.standardError.write(Data("--- shown: \(shown)\n--- reply:\n\(reply)\n".utf8))
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}
+
 /// The web tasks with a real model in that Chrome, in background mode, with
 /// the Mac side as the app has it. Needs `ZY_LIVE_TESTS=1`, Accessibility
 /// and Screen Recording: it opens a window and posts input to it.
@@ -126,15 +156,23 @@ public enum WebBench {
         let log = TimingLog()
         let taskJudge = judge?(rig.clock)
         await rig.gate.setJudge(taskJudge)
+        let traced = ProcessInfo.processInfo.environment["ZY_WEB_TRACE"] == "1"
         let engine = TaskEngine(
             EngineDependencies(
-                planner: planner, judge: taskJudge, runner: rig.runner, userGate: island, frames: rig.frames,
+                planner: traced ? TracingPlanner(inner: planner) : planner, judge: taskJudge, runner: rig.runner, userGate: island, frames: rig.frames,
                 elements: rig.feed, probe: rig.probe, clock: rig.clock, log: log, trustsDone: trustsDone))
         let told = TellCollector(engine.events)
         let result = await TaskDriver.run(
             TaskRequest(task.request(language, pages: chrome.dir), mode: .background, language: language.rawValue),
             engine: engine, island: island, told: told, log: log, clock: rig.clock, timeout: timeout)
         let seconds = rig.clock.now() - result.startedAt
+        if traced {
+            for t in result.timings {
+                let f = { (v: Double?) in v.map { String(format: "%.2f", $0 - result.startedAt) } ?? "-" }
+                FileHandle.standardError.write(
+                    Data("--- timing \(t.round):\(t.verb) started \(f(t.startedAt)) posted \(f(t.executedAt)) reacted \(f(t.reactedAt))\n".utf8))
+            }
+        }
         try? await Task.sleep(for: .milliseconds(600))
         let title = chrome.title
         await rig.close()

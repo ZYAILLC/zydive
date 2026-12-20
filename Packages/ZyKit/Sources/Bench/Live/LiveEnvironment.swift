@@ -218,6 +218,10 @@ final class LiveRig: Sendable {
             // Only the target is read, whatever is in front.
             await refresher.frameArrived(ElementReadRequest(frameSeq: frame.seq, mapping: frame.mapping, target: target))
         }
+        await feed.setReread { frame in
+            await refresher.frameArrived(ElementReadRequest(frameSeq: frame.seq, mapping: frame.mapping, target: target))
+            await refresher.drain()
+        }
         frames = FrameStore(clock: clock)
         await frames.attach(pump)
         probe = MacTargetProbe(reader: reader)

@@ -22,6 +22,15 @@ public struct EngineLimits: Hashable, Sendable {
     public var maxLinesPerReply = 12
     /// Seconds to wait for the screen to react after the last action of a round.
     public var settleTimeout: Double = 1.5
+    /// After the screen reacted, seconds without a further change before the
+    /// next round is planned (a page that is loading keeps changing), and
+    /// the most to wait for that.
+    public var quietAfterChange: Double = 0.3
+    public var quietTimeout: Double = 1.5
+    /// When no frame showed a change after an action: seconds to wait for
+    /// the next frame before the elements are compared with those the round
+    /// was planned on.
+    public var elementsReactionWait: Double = 1.5
     /// A frame older than this (milliseconds) is stale when the screen
     /// changed near the command's point since.
     public var staleMs: Double = 1500

@@ -163,6 +163,29 @@ import Testing
         #expect(end?.outcome.state == .done)
     }
 
+    /// A browser can load a new page without the capture reporting changed
+    /// pixels in time. Other elements than the round was planned on count
+    /// as the screen reacting: the model is not told its click did nothing.
+    @Test func newElementsCountAsAReactionWhenNoFrameShowsAChange() async throws {
+        let button = UIElementInfo(id: 1, role: "AXButton", title: "Search", rect: PixelRect(x: 80, y: 190, width: 40, height: 20))
+        for pageChanges in [true, false] {
+            let h = try await Harness([.lines("click 100 200"), .lines("done \"searched\"")])
+            await h.show(elements: [button])
+            if pageChanges {
+                let feed = h.elements
+                let (w, height) = (h.screen.width, h.screen.height)
+                await feed.setReread { frame in
+                    await feed.put(
+                        ElementTable(id: "results", frameSeq: frame.seq, items: [:], truncated: false, width: w, height: height))
+                }
+            }
+            await h.start("search")
+            _ = await h.finish()
+            #expect(h.fake.requests.count == 2)
+            #expect(h.context(1).contains("No visible screen change") == !pageChanges)
+        }
+    }
+
     // 9
     @Test func nothingIsRequestedWhileCaptureIsHeld() async throws {
         let h = try await Harness([.lines("done \"read it\"")])

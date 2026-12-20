@@ -79,6 +79,13 @@ tested against the real services are marked *not yet tested*; see
   accepted one kind of write and changed nothing, are now filled by setting
   their whole value. Tested in a separate Chrome with Chrome in front and
   behind another app.
+- After a click that loads a new page, the next step is planned on the new
+  page. Chrome can draw a page before its list of controls is current, and
+  the capture does not always report the new page as a change in time; the
+  model was then shown the old controls, or told its click did nothing, and
+  tried again. Now the task waits until the screen is quiet (0.3 s without a
+  change, 1.5 s at most), reads the controls again, and counts changed
+  controls as a reaction when no frame showed one.
 - When a live model names a control that is not on screen, the result now
   lists the names that are, and the instructions tell it to pick one of
   them, never to say it did something without doing it, and to type names
