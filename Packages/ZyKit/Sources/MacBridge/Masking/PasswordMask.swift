@@ -111,6 +111,8 @@ public final class PasswordMask: FrameMasker {
         var scanning = false
         var lastRotation = -Double.infinity
         var cappedLogged = Set<pid_t>()
+        /// The detail of the last verdict when it held the frame.
+        var lastHold: String?
     }
 
     private let focus: SecureFieldMask
@@ -165,7 +167,18 @@ public final class PasswordMask: FrameMasker {
     }
 
     public func verdict(_ scope: FrameMaskScope) -> FrameMaskVerdict {
-        serial.withLock { _ in decide(scope) }
+        serial.withLock { _ in
+            let verdict = decide(scope)
+            // Why frames are held goes to the local log, once per reason.
+            var detail: String?
+            if case .hold(_, let why) = verdict { detail = why }
+            let changed = state.withLock { s -> Bool in
+                defer { s.lastHold = detail }
+                return s.lastHold != detail
+            }
+            if changed, let detail { log(detail) }
+            return verdict
+        }
     }
 
     private func decide(_ scope: FrameMaskScope) -> FrameMaskVerdict {

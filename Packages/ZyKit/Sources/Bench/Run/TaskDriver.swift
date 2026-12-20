@@ -32,6 +32,9 @@ public final class BenchIsland: UserGate {
 /// Collects what the task loop told the user.
 final class TellCollector: Sendable {
     private let told = Mutex<(texts: [String], finished: Bool)>(([], false))
+    /// Pauses and notices, in order: why a run that did not end stood still.
+    private let marks = Mutex<[String]>([])
+    var notes: [String] { marks.withLock { $0 } }
     /// The island's step rows by id, as last updated.
     private let rows = Mutex<[Int: StepUpdate]>([:])
     private let task = Mutex<Task<Void, Never>?>(nil)
@@ -41,6 +44,8 @@ final class TellCollector: Sendable {
             for await e in events {
                 switch e {
                 case .step(let update): self?.rows.withLock { $0[update.id] = update }
+                case .paused(let reason): self?.marks.withLock { $0.append("paused: \(reason)") }
+                case .notice(let notice): self?.marks.withLock { $0.append("notice: \(notice)") }
                 case .say(let text): self?.told.withLock { $0.texts.append(text) }
                 case .draw(let op):
                     // `answer "..."` reaches the island as a drawing (a card);

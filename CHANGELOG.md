@@ -86,6 +86,14 @@ tested against the real services are marked *not yet tested*; see
   tried again. Now the task waits until the screen is quiet (0.3 s without a
   change, 1.5 s at most), reads the controls again, and counts changed
   controls as a reaction when no frame showed one.
+- A task in a web page no longer stops for good with "can't check this page
+  for password fields". When the page would not say where its focus is, a
+  check of the page counted for one second, and a frame that found it too
+  old was held while a new check ran. A page that did nothing sends a frame
+  about once a second, so every frame could find the check too old and the
+  task paused after 30 seconds. The page is now checked for the frame at
+  hand; a page that fails the check, or has a password field in focus, is
+  held as before. Why frames are held is written to the local log.
 - When a live model names a control that is not on screen, the result now
   lists the names that are, and the instructions tell it to pick one of
   them, never to say it did something without doing it, and to type names

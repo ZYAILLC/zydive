@@ -155,30 +155,43 @@ public final class SecureFieldMask: @unchecked Sendable {
     }
 
     /// Focus is somewhere in this page and the page would not say where. Held
-    /// unless a check of the page under `pageTTL` old found no password field;
-    /// a page check is started when none is under `pageRefresh` old. Held on
-    /// the first frames of a page, while a check fails or times out, and
-    /// with its own reason when even the page check stops at its limit.
+    /// unless a check of the page under `pageTTL` old found no password field.
+    /// A current check is redone in the background after `pageRefresh`, so a
+    /// clean page keeps flowing while it is checked again. Without a current
+    /// check the page is checked now, for this frame: frames come only when
+    /// the screen changes or once per heartbeat, so a frame that merely
+    /// started a check and was held could find that check too old again when
+    /// the next one came, and a still page was then held for good. Held while
+    /// another check of the page runs, while a check fails or finds a
+    /// password field, and with its own reason when it stops at its limit.
     private func pageHold(_ page: Int) -> Hold? {
         lock.lock()
         let cached = pageChecks[page]
         let age = cached.map { now() - $0.at } ?? .infinity
-        let due = !pageChecking.contains(page) && age >= pageRefresh
+        let current = cached != nil && age < pageTTL
+        let due = !pageChecking.contains(page) && (!current || age >= pageRefresh)
         if due { pageChecking.insert(page) }
         lock.unlock()
-        if due {
-            background { [self] in
-                let result = checkPage(page)
-                lock.lock()
-                let t = now()
-                pageChecks = pageChecks.filter { t - $0.value.at < 10 }
-                pageChecks[page] = (t, result)
-                pageChecking.remove(page)
-                lock.unlock()
-            }
+        let check: () -> PageCheck = { [self] in
+            let result = checkPage(page)
+            lock.lock()
+            let t = now()
+            pageChecks = pageChecks.filter { t - $0.value.at < 10 }
+            pageChecks[page] = (t, result)
+            pageChecking.remove(page)
+            lock.unlock()
+            return result
         }
-        guard let cached, age < pageTTL else { return .webFieldUnknown }
-        switch cached.result {
+        let result: PageCheck
+        if current, let cached {
+            if due { background { _ = check() } }
+            result = cached.result
+        } else if due {
+            result = check()
+        } else {
+            return .webFieldUnknown  // another check of this page is running
+        }
+        switch result {
         case .clean: return nil
         case .capped: return .webPageTooLarge
         case .found, .failed: return .webFieldUnknown

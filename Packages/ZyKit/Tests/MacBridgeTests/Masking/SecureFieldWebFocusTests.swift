@@ -480,7 +480,10 @@ import AppCore
 
     @Test func aPageFlowsOnlyOnceACheckOfThatPageFoundItClean() {
         let (m, c) = mask()
-        #expect(m.verdict(.app(42)) == .hold(.webFieldUnknown))  // first frames of the page: not checked yet
+        // The first frame of the page: checked for that frame, before it is
+        // sent. (The app's other fields are scanned in the background.)
+        #expect(m.verdict(.app(42)) == .mask([]))
+        #expect(c.checked == [2])
         runAll(c)
         #expect(c.checked == [2])
         // Clean: sent, with the app's other password fields masked.
@@ -512,6 +515,28 @@ import AppCore
         #expect(late.verdict(.app(42)) == .hold(.webFieldUnknown))
     }
 
+    /// Frames come only when the screen changes or once per heartbeat. A
+    /// still page whose last check is too old is checked for the frame at
+    /// hand, not held until a later frame that would find the check too old
+    /// again: that held a page that did nothing for good.
+    @Test func aStillPageIsCheckedForEachFrameThatFindsItsCheckTooOld() {
+        let (m, c) = mask()
+        for beat in 0..<5 {
+            c.t = Double(beat) * 1.05  // each heartbeat a little later than the check counts
+            guard case .mask = m.verdict(.app(42)) else { Issue.record("held at beat \(beat)"); return }
+            runAll(c)
+        }
+        #expect(c.checked == [2, 2, 2, 2, 2])
+        // While another check of the page runs, the frame is held.
+        let (busy, bc) = mask()
+        _ = busy.verdict(.app(42))
+        bc.t = 0.6
+        _ = busy.verdict(.app(42))  // the re-check is queued and does not come back
+        bc.t = 1.7
+        #expect(busy.verdict(.app(42)) == .hold(.webFieldUnknown))
+        #expect(bc.checked == [2])
+    }
+
     @Test func eachPageCheckOutcomeHolds() {
         let cases: [(SecureFieldMask.PageCheck, SecureFieldMask.Hold)] = [
             (.found, .webFieldUnknown), (.failed, .webFieldUnknown), (.capped, .webPageTooLarge),
@@ -536,9 +561,15 @@ import AppCore
         runAll(c)
         guard case .mask = m.verdict(.app(42)) else { Issue.record("held"); return }
         page = 9
+        c.result = .found
+        #expect(m.verdict(.app(42)) == .hold(.webFieldUnknown))
+        #expect(c.checked == [2, 9])
+        c.t = 0.6
+        c.result = .clean
+        // Not clean: held, and checked again in the background.
         #expect(m.verdict(.app(42)) == .hold(.webFieldUnknown))
         runAll(c)
-        #expect(c.checked == [2, 9])
+        #expect(c.checked == [2, 9, 9])
         guard case .mask = m.verdict(.app(42)) else { Issue.record("held"); return }
     }
 

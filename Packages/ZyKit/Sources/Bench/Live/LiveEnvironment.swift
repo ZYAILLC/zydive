@@ -205,7 +205,11 @@ final class LiveRig: Sendable {
         self.quit = quit
         self.target = target
         let neverLook = NeverLookGuard(list: NeverLookList.defaults())
-        mask = PasswordMask.live(neverLook: neverLook)
+        // ZY_WEB_TRACE=1 also shows why frames were held.
+        let traced = ProcessInfo.processInfo.environment["ZY_WEB_TRACE"] == "1"
+        mask = PasswordMask.live(neverLook: neverLook) { line in
+            if traced { FileHandle.standardError.write(Data("--- mask: \(line)\n".utf8)) }
+        }
         mask.setTarget(target)
         var settings = ScreenCaptureSettings()
         settings.appWait = 3

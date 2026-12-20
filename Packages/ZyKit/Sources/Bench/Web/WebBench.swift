@@ -87,9 +87,15 @@ struct TracingPlanner: Planner {
         let source = inner.stream(request)
         let at = request.frame.map { String(format: "%.2f", $0.capturedAt) } ?? "-"
         let shown = "frame \(request.frame?.seq ?? 0) captured \(at), \(request.table?.count ?? 0) elements\n\(request.context)"
+        let asked = Date()
+        FileHandle.standardError.write(Data("--- request sent, frame \(request.frame?.seq ?? 0)\n".utf8))
         return AsyncThrowingStream { continuation in
             let task = Task {
                 var reply = ""
+                defer {
+                    let took = String(format: "%.1f", Date().timeIntervalSince(asked))
+                    FileHandle.standardError.write(Data("--- request over after \(took) s\n".utf8))
+                }
                 do {
                     for try await event in source {
                         if case .text(let t) = event { reply += t }
@@ -166,6 +172,9 @@ public enum WebBench {
             TaskRequest(task.request(language, pages: chrome.dir), mode: .background, language: language.rawValue),
             engine: engine, island: island, told: told, log: log, clock: rig.clock, timeout: timeout)
         let seconds = rig.clock.now() - result.startedAt
+        if traced, result.end == nil {
+            FileHandle.standardError.write(Data("--- not ended: asked the user \(result.askedUser); \(told.notes.joined(separator: "; "))\n".utf8))
+        }
         if traced {
             for t in result.timings {
                 let f = { (v: Double?) in v.map { String(format: "%.2f", $0 - result.startedAt) } ?? "-" }
@@ -181,7 +190,8 @@ public enum WebBench {
             seconds: seconds, rounds: (result.timings.map(\.round).max() ?? -1) + 1,
             commands: result.timings.map { "\($0.round):\($0.verb)" + ($0.failure.map { "!\($0.rawValue)" } ?? "") },
             steps: told.steps, confirmations: result.confirmations.count,
-            end: result.end.map { $0.reason.rawValue } ?? (result.askedUser ? "asked the user" : "timed out"),
+            end: result.end.map { $0.reason.rawValue }
+                ?? (result.askedUser ? "asked the user" : (["timed out"] + told.notes.suffix(2)).joined(separator: "; ")),
             finalTitle: title, told: result.told, notRun: nil)
     }
 }
