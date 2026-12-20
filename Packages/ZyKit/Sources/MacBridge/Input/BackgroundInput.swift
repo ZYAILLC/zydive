@@ -251,21 +251,11 @@ final class BackgroundInput {
             return fail(.denied, InputSession.Failure.modifiedType.detail)
         }
         var field: (any AXInputNode)?
+        var keysFirst = false
         if env.useAccessibility {
             field = explicit ?? focusedText(app: env.accessibility(pid), pid: pid)
-            if let field {
-                let t = env.clock.now()
-                switch TextEntry.insert(text, into: AXTextField(field), settle: settle) {
-                case .verified(let selected):
-                    return ok(.accessibility, selected ? "inserted" : "value set", at: t)
-                case .unverified:
-                    return fail(
-                        .replacementUnverified, "the app took the text but it could not be read back; not typed again",
-                        via: .accessibility)
-                case .notPossible:
-                    break
-                }
-            }
+            keysFirst = field.map { Self.inToolbar($0) && !$0.isSecure } ?? false
+            if let field, !keysFirst, let done = write(text, into: field) { return done }
         }
         // Key events. Characters go as Unicode strings, so an input method
         // (Pinyin, Wubi) has nothing to compose and the text arrives as is.
@@ -285,6 +275,8 @@ final class BackgroundInput {
                 return ok(.events, "typed", at: t)
             }
             if f.readValue() == before {
+                // Nothing arrived, so writing the text cannot double it.
+                if keysFirst, let done = write(text, into: readable) { return done }
                 return fail(.needsTakeover, "the app ignored the keys sent to it", via: .events)
             }
             return fail(.replacementUnverified, "keys were sent but the field shows something else; not typed again", via: .events)
@@ -292,9 +284,45 @@ final class BackgroundInput {
         return ok(.events, "typed; the field could not be read back", at: t)
     }
 
+    /// Writes `text` through accessibility. nil when the element takes no
+    /// such writes (keys are next).
+    private func write(_ text: String, into field: any AXInputNode) -> ActionResult? {
+        let t = env.clock.now()
+        switch TextEntry.insert(text, into: AXTextField(field), settle: settle) {
+        case .verified(let selected):
+            return ok(.accessibility, selected ? "inserted" : "value set", at: t)
+        case .unverified:
+            return fail(
+                .replacementUnverified, "the app took the text but it could not be read back; not typed again",
+                via: .accessibility)
+        case .notPossible:
+            return nil
+        }
+    }
+
+    /// A text field in a window's toolbar, outside any web page: a
+    /// browser's address bar, a search field. Chrome shows text written
+    /// there through accessibility but does not take it as typed, so Return
+    /// then loads nothing; such fields get keys first.
+    static func inToolbar(_ node: any AXInputNode) -> Bool {
+        var up = node.parent
+        for _ in 0..<8 {
+            guard let n = up else { return false }
+            if n.role == "AXWebArea" || n.role == kAXWindowRole { return false }
+            if n.role == kAXToolbarRole { return true }
+            up = n.parent
+        }
+        return false
+    }
+
     private func replace(_ selection: SelectedAll, text: String, pid: pid_t, requested: (any AXInputNode)?) -> ActionResult {
         guard env.useAccessibility, session.held.isEmpty else {
             return fail(.staleTarget, "the selection is gone")
+        }
+        if let node = requested ?? focusedText(app: env.accessibility(pid), pid: pid), Self.inToolbar(node), !node.isSecure,
+            let done = replaceWithKeys(selection, text: text, pid: pid, requested: requested)
+        {
+            return done
         }
         let t = env.clock.now()
         switch selection.replace(with: text, pid: pid, requested: requested, settle: settle) {
@@ -306,6 +334,31 @@ final class BackgroundInput {
             return fail(
                 .replacementUnverified, "the replacement could not be read back; not typed again", via: .accessibility)
         }
+    }
+
+    /// Types over a checked selection with keys sent to the process. nil
+    /// when the keys changed nothing (the accessibility write is next).
+    private func replaceWithKeys(
+        _ selection: SelectedAll, text: String, pid: pid_t, requested: (any AXInputNode)?
+    ) -> ActionResult? {
+        guard selection.holds(pid: pid, requested: requested) else {
+            return fail(.staleTarget, "the field or its selection changed")
+        }
+        var held = session.held
+        let planned = (try? EventPlanner.plan(Command.type(text), mapping: nil, held: &held)) ?? []
+        let t = env.clock.now()
+        do {
+            try session.postAll(planned, to: .process(pid), appOnly: true)
+        } catch {
+            return fail(error.code, error.detail, via: session.postedCount > 0 ? .events : .none)
+        }
+        // An address bar may complete what was typed, so the start counts.
+        let expected = TextEntry.normalize(text)
+        if settle.wait(selection.field, until: { TextEntry.normalize($0).hasPrefix(expected) }) != nil {
+            return ok(.events, "replaced", at: t)
+        }
+        if selection.unchanged { return nil }
+        return fail(.replacementUnverified, "keys were sent but the field shows something else; not typed again", via: .events)
     }
 
     // MARK: - Element commands (press #N, focus #N, type #N "...")

@@ -21,6 +21,8 @@ import Testing
         /// What a write reports, and whether it changes anything.
         var outcome: AXOutcome = .done
         var applies = true
+        /// Attributes whose writes are accepted and change nothing.
+        var ignores: Set<String> = []
 
         init(_ value: String = "") {
             self.value = value
@@ -37,7 +39,8 @@ import Testing
                 isSettable: { self.settable.contains($0) },
                 set: { attribute, text in
                     self.writes.append(attribute)
-                    guard self.outcome == .done || self.outcome == .ambiguous, self.applies else { return self.outcome }
+                    guard self.outcome == .done || self.outcome == .ambiguous, self.applies, !self.ignores.contains(attribute)
+                    else { return self.outcome }
                     self.value =
                         attribute == kAXValueAttribute ? text : (self.value as NSString).replacingCharacters(in: self.range, with: text)
                     self.range = NSRange(location: self.value.utf16.count, length: 0)
@@ -72,8 +75,33 @@ import Testing
         let input = Field("x")
         input.applies = false
         #expect(TextEntry.insert("hello", into: input.field(), settle: quick) == .unverified)
-        // Only the first write: no value write, and the caller types no keys.
-        #expect(input.writes == [kAXSelectedTextAttribute] && input.value == "x")
+        // Both writes changed nothing; the caller types no keys.
+        #expect(input.writes == [kAXSelectedTextAttribute, kAXValueAttribute] && input.value == "x")
+    }
+
+    /// Chrome's page fields: the selected-text write answers "done" and
+    /// changes nothing; the whole value is written next.
+    @Test func anIgnoredSelectedTextWriteIsFollowedByTheWholeValue() throws {
+        let input = Field("x")
+        input.ignores = [kAXSelectedTextAttribute]
+        #expect(TextEntry.insert("hello", into: input.field(), settle: quick) == .verified(selected: false))
+        #expect(input.writes == [kAXSelectedTextAttribute, kAXValueAttribute] && input.value == "xhello")
+
+        let replaced = Field("海棠")
+        let selection = try SelectedAll.make(field: replaced.field(), pid: 42, matchesFocus: { _ in true }).get()
+        replaced.ignores = [kAXSelectedTextAttribute]
+        #expect(try selection.replace(with: "新月", pid: 42, requested: nil, settle: quick).get() == false)
+        #expect(replaced.value == "新月")
+    }
+
+    /// A first write that left something unexpected is never followed by another.
+    @Test func aWriteThatLeftOtherTextIsNeverRetried() {
+        let input = Field("x")
+        var f = input.field()
+        let set = f.set
+        f.set = { attribute, _ in set(attribute, "?") }
+        #expect(TextEntry.insert("hello", into: f, settle: quick) == .unverified)
+        #expect(input.writes == [kAXSelectedTextAttribute] && input.value == "x?")
     }
 
     @Test func aWriteWithoutAnswerIsNeverRetried() {
@@ -158,7 +186,7 @@ import Testing
         let selection = try SelectedAll.make(field: input.field(), pid: 42, matchesFocus: { _ in true }).get()
         input.applies = false
         #expect(selection.replace(with: "新月", pid: 42, requested: nil, settle: quick).failureValue == .unverified)
-        #expect(input.writes.count == 1)
+        #expect(input.writes.count == 2 && input.value == "海棠")
     }
 
     @Test func insertCheckToleratesEditorNormalization() {

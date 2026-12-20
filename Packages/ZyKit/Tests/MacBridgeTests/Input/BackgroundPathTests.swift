@@ -138,9 +138,62 @@ import Testing
         let backend = InputTesting.axBackend(t.app, poster: poster)
         let r = await InputTesting.run(backend, .type("only once"))
         #expect(r.code == .replacementUnverified)
-        // One write, no value write, no keys.
-        #expect(t.app.actionsDone == ["write AXSelectedText name"])
+        // Both writes changed nothing; no keys.
+        #expect(t.app.actionsDone == ["write AXSelectedText name", "write AXValue name"])
         #expect(poster.count == 0 && t.field.text == "")
+    }
+
+    /// A field in a toolbar (a browser's address bar) with the app that types what it is sent.
+    func toolbarField(typing: Bool) -> (app: FakeApp, field: FakeInputNode, backend: MacInputBackend, poster: FakeAppPoster) {
+        let app = FakeApp()
+        let window = app.window(CGRect(x: 0, y: 0, width: 600, height: 600))
+        let toolbar = window.add(FakeInputNode("AXToolbar", frame: CGRect(x: 0, y: 0, width: 600, height: 40)))
+        let group = toolbar.add(FakeInputNode("AXGroup", frame: CGRect(x: 100, y: 5, width: 400, height: 30)))
+        let field = group.add(.textField("address", CGRect(x: 100, y: 5, width: 400, height: 30)))
+        app.focusedNode = field
+        let stop = InputStopSignal()
+        let poster = FakeAppPoster(stop: stop) { e in
+            guard typing, e.kind == .unicode else { return }
+            let old = field.text ?? ""
+            let r = field.range ?? NSRange(location: old.utf16.count, length: 0)
+            field.text = (old as NSString).replacingCharacters(in: r, with: e.text ?? "")
+            field.range = NSRange(location: (field.text ?? "").utf16.count, length: 0)
+        }
+        return (app, field, InputTesting.axBackend(app, stop: stop, poster: poster), poster)
+    }
+
+    /// Chrome shows text written to its address bar through accessibility
+    /// but does not load it on Return; keys are what it takes as typed.
+    @Test func aToolbarFieldIsTypedWithKeysNotWritten() async {
+        let t = toolbarField(typing: true)
+        let r = await InputTesting.run(t.backend, .type("https://example.com"))
+        #expect(r.ok && r.via == .events)
+        #expect(t.field.text == "https://example.com")
+        #expect(!t.app.actionsDone.contains { $0.hasPrefix("write") })
+        // A field in a page is still written, even under a toolbar.
+        #expect(BackgroundInput.inToolbar(t.field))
+        let page = FakeInputNode("AXWebArea")
+        (t.field.parentNode?.parentNode)?.add(page)
+        #expect(!BackgroundInput.inToolbar(page.add(.textField("q", .zero))))
+    }
+
+    @Test func aToolbarFieldThatIgnoresKeysIsWritten() async {
+        let t = toolbarField(typing: false)
+        let r = await InputTesting.run(t.backend, .type("report"))
+        #expect(r.ok && r.via == .accessibility)
+        #expect(t.field.text == "report")
+        #expect(t.poster.log.contains { $0.event.kind == .unicode })
+    }
+
+    @Test func selectAllThenTypeReplacesAToolbarFieldWithKeys() async {
+        for typing in [true, false] {
+            let t = toolbarField(typing: typing)
+            t.field.text = "old address"
+            #expect(await InputTesting.run(t.backend, .press(keys: ["cmd", "a"])).ok)
+            let r = await InputTesting.run(t.backend, .type("https://example.com"))
+            #expect(r.ok && r.via == (typing ? .events : .accessibility))
+            #expect(t.field.text == "https://example.com")
+        }
     }
 
     @Test func aFieldWithoutWritesGetsUnicodeKeysChineseIncludedExactlyOnce() async {

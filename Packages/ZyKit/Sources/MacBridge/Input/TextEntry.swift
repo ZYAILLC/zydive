@@ -63,8 +63,9 @@ enum TextWrite: Equatable {
 }
 
 /// Typing through accessibility: write the selected text, else the whole
-/// value, and read it back. A write that is not confirmed ends it: trying
-/// another way could put the text in twice.
+/// value, and read it back. A write that left the field in an unexpected
+/// state ends it: trying another way could put the text in twice. A write
+/// the app accepted without changing anything is followed by the next way.
 enum TextEntry {
     static func insert(_ text: String, into field: AXTextField, settle: TextSettle) -> TextWrite {
         guard !text.isEmpty else { return .notPossible }
@@ -82,7 +83,10 @@ enum TextEntry {
                 if settle.wait(field, until: { didInsert(text, before: before, after: $0, requireCountIncrease: false) }) != nil {
                     return .verified(selected: true)
                 }
-                return .unverified
+                // Chrome's page fields answer "done" and change nothing.
+                // Only a value that reads exactly as before goes on to the
+                // whole value, which is written as one text, not appended.
+                guard field.readValue() == before else { return .unverified }
             }
         }
         // 2) Set the whole value. Empty Chromium/Electron `contenteditable`
@@ -164,13 +168,20 @@ struct SelectedAll {
             SelectedAll(pid: pid, field: field, matchesFocus: matchesFocus, range: range, valueHash: value.hashValue))
     }
 
+    /// Whether the field, its text and the selection are as they were made.
+    func holds(pid: pid_t, requested: (any AXInputNode)?) -> Bool {
+        guard self.pid == pid, matchesFocus(requested), let value = field.readValue() else { return false }
+        return value.utf16.count == range.length && value.hashValue == valueHash && field.readRange() == range
+    }
+
+    /// Whether the field still reads as it did when everything was selected.
+    var unchanged: Bool { field.readValue().map { $0.hashValue } == valueHash }
+
     /// Replaces the selected text with `text` and checks the whole result,
     /// even when the old text already matched. Refocusing can collapse the
     /// selection, so the field, its text and the range must all be unchanged.
     func replace(with text: String, pid: pid_t, requested: (any AXInputNode)?, settle: TextSettle) -> Result<Bool, Failure> {
-        guard self.pid == pid, matchesFocus(requested), let value = field.readValue(), value.utf16.count == range.length,
-            value.hashValue == valueHash, field.readRange() == range
-        else { return .failure(.stale) }
+        guard holds(pid: pid, requested: requested) else { return .failure(.stale) }
         let expected = TextEntry.normalize(text)
         for attribute in [kAXSelectedTextAttribute, kAXValueAttribute] where field.isSettable(attribute) {
             switch field.set(attribute, text) {
@@ -179,10 +190,14 @@ struct SelectedAll {
             case .ambiguous:
                 return .failure(.unverified)
             case .done:
-                guard settle.wait(field, until: { TextEntry.normalize($0) == expected }) != nil else {
+                if settle.wait(field, until: { TextEntry.normalize($0) == expected }) != nil {
+                    return .success(attribute == kAXSelectedTextAttribute)
+                }
+                // Accepted, nothing changed (Chrome's page fields): the
+                // whole value is next. Anything else is not written again.
+                guard attribute == kAXSelectedTextAttribute, field.readValue().map({ $0.hashValue }) == valueHash else {
                     return .failure(.unverified)
                 }
-                return .success(attribute == kAXSelectedTextAttribute)
             }
         }
         return .failure(.unverified)
