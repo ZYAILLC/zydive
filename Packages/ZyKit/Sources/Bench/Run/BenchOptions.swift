@@ -35,6 +35,8 @@ public struct BenchOptions: Sendable {
     /// An OpenAI realtime model: hold live conversations with it in
     /// FixtureApp instead of running the tasks.
     public var live: String?
+    /// Run the web tasks in a separate Chrome instead of the tasks.
+    public var web = false
     public var help = false
 
     public init() {}
@@ -120,6 +122,7 @@ public struct BenchOptions: Sendable {
                 guard let source = VoiceSource(rawValue: v) else { throw UsageError(.errorBadValue, arg, v) }
                 o.voice = source
             case "--live": o.live = try value(arg)
+            case "--web": o.web = true
             case "--help", "-h": o.help = true
             default: throw UsageError(.errorUnknownOption, arg)
             }

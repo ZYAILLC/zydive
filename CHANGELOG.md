@@ -71,8 +71,14 @@ tested against the real services are marked *not yet tested*; see
   steps are caught by the fixed rules, so you are asked more often where a
   model would have decided.
 - A live conversation goes to a website by opening its address, not by
-  typing it into the browser's address bar, where Return did not always
-  take effect in the background.
+  typing it into the browser's address bar.
+- Typing in Chrome works in the background. An address typed into Chrome's
+  address bar now loads on Return: Chrome showed text written there through
+  accessibility but did not take it as typed, so text fields in a window's
+  toolbar now get key presses first. Fields on a web page, where Chrome
+  accepted one kind of write and changed nothing, are now filled by setting
+  their whole value. Tested in a separate Chrome with Chrome in front and
+  behind another app.
 - When a live model names a control that is not on screen, the result now
   lists the names that are, and the instructions tell it to pick one of
   them, never to say it did something without doing it, and to type names
@@ -187,6 +193,9 @@ tested against the real services are marked *not yet tested*; see
 - Build, test, end-to-end, bench and release packaging scripts
   (`scripts/bootstrap.sh`, `build.sh`, `test.sh`, `e2e.sh`, `bench.sh`,
   `release/package.sh`).
+- `scripts/bench.sh --web` runs five tasks (address bar, search form, link,
+  sign-up form, scroll and read) with a real model in a Chrome it starts
+  with a new, empty profile and local pages; your own browser is not opened.
 - FixtureApp, a test app the end-to-end tests drive. Tests that put windows
   on screen, post input or capture the screen run only with
   `ZY_LIVE_TESTS=1`.

@@ -195,6 +195,9 @@ public struct VendorBenchModel: BenchModel {
         planner(coordinates)
     }
 
+    /// A planner for a task outside the acceptance set (the web tasks).
+    public func planner(coordinates: CoordinateSpace) -> any Planner { planner(coordinates) }
+
     private func planner(_ coordinates: CoordinateSpace) -> any Planner {
         do {
             return try models.planner(model, coordinates: coordinates)

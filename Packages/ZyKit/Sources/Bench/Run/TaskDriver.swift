@@ -32,13 +32,24 @@ public final class BenchIsland: UserGate {
 /// Collects what the task loop told the user.
 final class TellCollector: Sendable {
     private let told = Mutex<(texts: [String], finished: Bool)>(([], false))
+    /// The island's step rows by id, as last updated.
+    private let rows = Mutex<[Int: StepUpdate]>([:])
     private let task = Mutex<Task<Void, Never>?>(nil)
 
     init(_ events: AsyncStream<EngineEvent>) {
         let t = Task { [weak self] in
             for await e in events {
                 switch e {
+                case .step(let update): self?.rows.withLock { $0[update.id] = update }
                 case .say(let text): self?.told.withLock { $0.texts.append(text) }
+                case .draw(let op):
+                    // `answer "..."` reaches the island as a drawing (a card);
+                    // labels and notes are also words the user is shown.
+                    if case .draw(let d)? = op.command, [.answer, .card].contains(d.shape), let text = d.text ?? d.label,
+                        !text.isEmpty
+                    {
+                        self?.told.withLock { $0.texts.append(text) }
+                    }
                 case .answer(let card):
                     let text = [card.title, card.body].compactMap { $0 }.joined(separator: "\n")
                     self?.told.withLock { $0.texts.append(text) }
@@ -57,6 +68,10 @@ final class TellCollector: Sendable {
     deinit { task.withLock { $0?.cancel() } }
 
     var all: [String] { told.withLock { $0.texts } }
+    /// Each step as the island showed it last, with how it ended.
+    var steps: [String] {
+        rows.withLock { $0 }.sorted { $0.key < $1.key }.map { "\($0.value.text) [\($0.value.status.rawValue)]" }
+    }
     /// The task's `finished` event arrived.
     var finished: Bool { told.withLock { $0.finished } }
 }

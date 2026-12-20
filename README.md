@@ -277,8 +277,15 @@ Not tested yet:
   Whether agy's model can see the screenshots ZyDive gives it is not known.
 - **Other AI tools.** Tested with test clients, not yet with a real
   third-party AI tool.
-- **Everyday use.** Tasks in real apps on a real desktop (browsers, Notes,
-  System Settings and so on) have not been tried systematically.
+- **Everyday use.** Tasks in a real Chrome were tried on local test pages
+  only, in a separate Chrome with an empty profile and gpt-6.1-terra: going
+  to an address through the address bar, a search form, a link, a sign-up
+  form, and scrolling a long list to read a figure. All five worked in
+  English and Chinese in the last run of each (one or two runs each), in
+  4–20 s; after a form is sent the model often spends a round or two on
+  controls of the page that is gone. Real websites, and other real apps
+  (Finder, Notes, System Settings), have not been tried in any organized
+  way.
 - **Displays.** The island was checked on a built-in notched display only,
   not on external displays.
 - **Updates.** Checking for and installing updates is built and tested

@@ -156,8 +156,14 @@ final class LiveFramePump: ScreenSource {
 /// One FixtureApp process and the Mac side wired to it.
 final class LiveRig: Sendable {
     let clock = SystemSessionClock()
-    let fixture: FixtureAppSession
-    let ax: FixtureAX
+    /// FixtureApp, when that is what this rig drives (nil for another app).
+    private let fixtureApp: FixtureAppSession?
+    /// FixtureApp and its elements. Only for rigs made with a section.
+    var fixture: FixtureAppSession {
+        guard let fixtureApp else { fatalError("this rig does not drive FixtureApp") }
+        return fixtureApp
+    }
+    var ax: FixtureAX { FixtureAX(pid: fixture.pid) }
     let target: TargetProcess
     let mask: PasswordMask
     let capture: ScreenCapture
@@ -169,6 +175,8 @@ final class LiveRig: Sendable {
     let probe: MacTargetProbe
     let gate: SafetyGate
     let runner: CommandRunner
+    /// Ends the process this rig drives.
+    private let quit: @Sendable () -> Void
 
     struct NoFixture: Error, CustomStringConvertible {
         var description: String { "ZY_FIXTURE_APP is not set or FixtureApp is gone" }
@@ -176,16 +184,25 @@ final class LiveRig: Sendable {
 
     /// `judge`: the safety gate's quick check, as the app has it; without
     /// one, unclear steps are decided by the offline word list.
-    init(section: String, language: TaskLanguage, island: any UserGate, judge: (any Judge)? = nil) async throws {
+    convenience init(section: String, language: TaskLanguage, island: any UserGate, judge: (any Judge)? = nil) async throws {
         guard let app = FixtureAppSession.appURL else { throw NoFixture() }
         // Normal windows: one-app capture takes only an app with a window at
         // the normal level.
-        fixture = try await FixtureAppSession(app: app, language: language.rawValue, section: section, floating: false)
-        ax = FixtureAX(pid: fixture.pid)
+        let fixture = try await FixtureAppSession(app: app, language: language.rawValue, section: section, floating: false)
         guard let target = ProcessLookup.target(pid: fixture.pid) else {
             fixture.terminate()
             throw NoFixture()
         }
+        try await self.init(target: target, fixture: fixture, island: island, judge: judge, quit: { fixture.terminate() })
+    }
+
+    /// A rig on any process the caller started; `quit` ends that process.
+    init(
+        target: TargetProcess, fixture: FixtureAppSession? = nil, island: any UserGate, judge: (any Judge)? = nil,
+        opener: (any AppOpening)? = nil, quit: @escaping @Sendable () -> Void
+    ) async throws {
+        fixtureApp = fixture
+        self.quit = quit
         self.target = target
         let neverLook = NeverLookGuard(list: NeverLookList.defaults())
         mask = PasswordMask.live(neverLook: neverLook)
@@ -198,14 +215,16 @@ final class LiveRig: Sendable {
         let refresher = ElementRefresher(reader: reader, feed: feed)
         self.refresher = refresher
         pump = LiveFramePump(capture.events) { frame in
-            // Only FixtureApp is read, whatever is in front.
+            // Only the target is read, whatever is in front.
             await refresher.frameArrived(ElementReadRequest(frameSeq: frame.seq, mapping: frame.mapping, target: target))
         }
         frames = FrameStore(clock: clock)
         await frames.attach(pump)
         probe = MacTargetProbe(reader: reader)
         await probe.setTarget(target)
-        let input = MacInputBackend(environment: InputEnvironment(clock: clock, neverLook: neverLook))
+        var environment = InputEnvironment(clock: clock, neverLook: neverLook)
+        if let opener { environment.opener = opener }
+        let input = MacInputBackend(environment: environment)
         let gate = SafetyGate(settings: SafetySettings(), judge: judge, clock: clock)
         self.gate = gate
         runner = CommandRunner(gate: gate, input: input, userGate: island, clock: clock, frames: frames, probe: probe)
@@ -214,7 +233,7 @@ final class LiveRig: Sendable {
         } catch {
             await frames.detach()
             mask.endSession()
-            fixture.terminate()
+            quit()
             throw error
         }
         let frames = self.frames
@@ -230,6 +249,6 @@ final class LiveRig: Sendable {
         await refresher.drain()
         mask.endSession()
         await reader.restoreManualAccessibility()
-        fixture.terminate()
+        quit()
     }
 }

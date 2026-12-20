@@ -115,6 +115,9 @@ public enum BenchKey: String, Sendable, CaseIterable {
     case liveHeard
     case liveSaid
     case liveSteps
+    case webHeading
+    case webLine
+    case webTold
     case usage
 }
 
@@ -229,6 +232,9 @@ public struct BenchText: Sendable {
         .liveHeard: "heard",
         .liveSaid: "model said",
         .liveSteps: "steps",
+        .webHeading: "Web tasks in a separate Chrome with %@",
+        .webLine: "%@ s, %@ rounds, %@ questions, ended: %@, page: %@",
+        .webTold: "told",
         .voiceConsentQuestion:
             "This sends each request, spoken by this Mac's voices, as audio to OpenAI at %@ to turn it into text. Type yes to agree:",
         .consentQuestion:
@@ -251,6 +257,8 @@ public struct BenchText: Sendable {
               --detail <value>   the image detail sent to OpenAI models (original, high, low)
               --live MODEL       hold live conversations with an OpenAI realtime model
                                  in FixtureApp (needs ZY_LIVE_TESTS=1) instead of the tasks
+              --web              run the web tasks in a Chrome this tool starts (new empty
+                                 profile, local pages; needs ZY_LIVE_TESTS=1) instead of the tasks
               --voice SOURCE     say each request aloud and run what was heard:
                                  system (this Mac) or openai (needs an OpenAI key)
             Live runs need ZY_LIVE_TESTS=1: they open FixtureApp and drive it.
@@ -344,6 +352,9 @@ public struct BenchText: Sendable {
         .liveHeard: "听到",
         .liveSaid: "模型说",
         .liveSteps: "步骤",
+        .webHeading: "用 %@ 在独立的 Chrome 里做网页任务",
+        .webLine: "%@ 秒，%@ 轮，%@ 次询问，结束：%@，页面：%@",
+        .webTold: "告诉用户",
         .voiceConsentQuestion: "这会把每个请求用本机语音念出来，以音频形式发给 OpenAI（%@）转成文字。同意请输入 yes：",
         .consentQuestion: "这会把内置校准图、测试应用（不含其他应用）的截图和任务文字发给 %@（%@）。同意请输入 yes：",
         .usage: """
@@ -364,6 +375,8 @@ public struct BenchText: Sendable {
               --detail <值>      发给 OpenAI 模型的图片清晰度（original、high、low）
               --live 模型        在 FixtureApp 里与 OpenAI 实时模型对话（需要 ZY_LIVE_TESTS=1），
                                  代替验收任务
+              --web              在本工具自己启动的 Chrome 里做网页任务（全新的空白资料、
+                                 本地网页；需要 ZY_LIVE_TESTS=1），代替验收任务
               --voice 来源       把每个请求念出来，按听到的内容执行：
                                  system（本机识别）或 openai（需要 OpenAI key）
             真实运行需要 ZY_LIVE_TESTS=1：会打开测试应用并操作它。

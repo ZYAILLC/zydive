@@ -205,6 +205,49 @@ if let source = options.voice {
     }
 }
 
+// The web tasks in a separate Chrome, instead of the tasks.
+if options.web {
+    guard let vendor = model as? VendorBenchModel else { fail(text(.errorUnknownModel, options.model.label), status: 2) }
+    if let reason = WebBench.unavailableReason() {
+        print(text(.liveNotRun, reason))
+        exit(3)
+    }
+    let coordinates = vendor.info.coordinates
+    let webJudge: (@Sendable (any SessionClock) -> (any Judge)?)? =
+        if options.checks == "judge" { { vendor.judge(clock: $0) } } else { nil }
+    // ZY_WEB_TASKS=W4,W5 runs those only (while fixing one).
+    let only = ProcessInfo.processInfo.environment["ZY_WEB_TASKS"]?.split(separator: ",").map(String.init)
+    let records: [WebRecord] = await WebBench.run(
+        tasks: WebTask.all.filter { only?.contains($0.id) ?? true }, languages: options.languages, planner: { vendor.planner(coordinates: coordinates) },
+        judge: webJudge, trustsDone: options.checks == "single",
+        progress: { FileHandle.standardError.write(Data("… \($0)\n".utf8)) })
+    print(text(.webHeading, options.model.label))
+    for r in records {
+        print("\n\(r.task) \(r.what)  \(r.language)  \(r.passed ? text(.livePassed) : text(.liveFailed))")
+        if let why = r.notRun {
+            print("  " + text(.liveNotRun, why))
+            continue
+        }
+        print("  " + text(.webLine, String(format: "%.1f", r.seconds), "\(r.rounds)", "\(r.confirmations)", r.end, r.finalTitle))
+        print("  \(text(.liveSteps)): \(r.commands.joined(separator: " "))")
+        for step in r.steps { print("    \(step)") }
+        if !r.told.isEmpty { print("  \(text(.webTold)): \(r.told.joined(separator: " | "))") }
+    }
+    let label = String(options.model.label.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "_" })
+    let path = options.out ?? "build/bench/web-\(label).json"
+    do {
+        let url = URL(filePath: path)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try encoder.encode(records).write(to: url, options: .atomic)
+        print("\n" + text(.resultsWritten, path))
+    } catch {
+        fail(text(.errorWriteFailed, path, "\(error)"), status: 1)
+    }
+    exit(records.allSatisfy(\.passed) ? 0 : 1)
+}
+
 let liveJudge: (@Sendable (any SessionClock) -> (any Judge)?)? =
     if options.checks == "judge", let vendor = model as? VendorBenchModel { { vendor.judge(clock: $0) } } else { nil }
 let environment: any FixtureEnvironment =
