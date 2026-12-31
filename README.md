@@ -347,3 +347,7 @@ Files that contain such code say so in their first line. See
 A license for ZyDive's own code has not been chosen yet; there is no
 LICENSE file in this repository so far. One will be added before the first
 release.
+
+---
+
+Made by [Z-Y](https://z-y.ai)
