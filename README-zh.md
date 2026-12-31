@@ -273,3 +273,7 @@ ZyDive 基于 Freefall（一个开源的电脑操作助手），按 MIT 许可�
 应用里也可以在“设置 > 关于”查看。
 
 ZyDive 自身代码的许可证还没有确定，本仓库目前还没有 LICENSE 文件，会在第一次发布前加上。
+
+---
+
+Made by [Z-Y](https://z-y.ai/zh)
